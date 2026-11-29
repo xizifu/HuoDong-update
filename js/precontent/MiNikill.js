@@ -37,7 +37,7 @@ const packs = function () {
                     ...[],
                 ].map(i => `Mbaby_${i}`),
                 MiNi_starCharacter: [
-                    ...['zhangzhao', 'sunjian', 'dongzhuo', 'dingfeng', 'simayi', 'zhangchunhua', 'yuanshao', 'sunshangxiang', 'xunyu', 'yuanshu'].map(i => `star_${i}`),
+                    ...['zhangrang', 'zhangzhao', 'sunjian', 'dongzhuo', 'dingfeng', 'simayi', 'zhangchunhua', 'yuanshao', 'sunshangxiang', 'xunyu', 'yuanshu'].map(i => `star_${i}`),
                     ...['ganning'].map(i => `yj_${i}`),
                 ].map(i => `Mbaby_${i}`),
                 MiNi_yueCharacter: ['zhouyu', 'xiaoqiao', 'caiwenji', 'zhoufei', 'diaochan', 'daqiao'].map(i => `Mbaby_yue_${i}`),
@@ -508,6 +508,7 @@ const packs = function () {
             Mbaby_dc_sp_zhurong: ['female', 'qun', 4, ['minimanhou', 'minitanluan'], ['name:null|null']],
             Mbaby_qiuliju: ['male', 'qun', 6, ['minikoulve', 'minisuiren'], ['name:null|null']],
             Mbaby_xingdaorong: ['male', 'qun', 6, ['minixuxie']],
+            Mbaby_star_zhangrang: ['male', 'qun', 6, ['miniduhai', 'minilingse']],
             //神
             Mbaby_shen_zhugeliang: ['male', 'shen', 3, ['qixing', 'minikuangfeng', 'minidawu'], ['shu', 'name:诸葛|亮', 'clan:琅琊诸葛氏']],
             Mbaby_shen_lvbu: ['male', 'shen', 6, ['miniwuqian', 'minishenfen'], ['qun']],
@@ -35048,6 +35049,79 @@ const packs = function () {
                     },
                 },
             },
+            // 星张让
+            miniduhai: {
+                audio: 'starduhai',
+                trigger: { target: "useCardToTargeted" },
+                filter(event, player) {
+                    return event.player != player && event.player.isIn() && event.player.getStorage('miniduhai_debuff').length < 4;
+                },
+                logTarget: 'player',
+                async cost(event, trigger, player) {
+                    const suits = lib.suit.slice().filter(suit => !trigger.player.getStorage('miniduhai_debuff').includes(suit));
+                    if (!suits.length) return;
+                    const result = await player.chooseControl(suits, 'cancel2').set('prompt', get.prompt2(event.skill, trigger.player)).set('ai', () => {
+                        const player = get.player(), target = get.event().targetx;
+                        if (get.attitude(player, target) > 0) return 'cancel2';
+                        return get.event().choices.randomGet();
+                    }).set('targetx', trigger.player).set('choices', suits).forResult();
+                    if (result?.control != 'cancel2') {
+                        event.result = {
+                            bool: true,
+                            cost_data: result.control,
+                        };
+                    }
+                },
+                async content(event, trigger, player) {
+                    const suit = event.cost_data, skill = event.name + '_debuff', target = trigger.player;
+                    player.addTempSkill(skill, { player: 'dieAfter' });
+                    target.markAuto(skill, [suit]);
+                },
+                subSkill: {
+                    debuff: {
+                        audio: 'miniduhai',
+                        charlotte: true,
+                        onremove(player, skill) {
+                            if (!game.hasPlayer(target => target != player && target.hasSkill('miniduhai'))) {
+                                game.players.forEach(target => {
+                                    target.unmarkAuto(skill, target.getStorage(skill));
+                                    delete target.storage[skill];
+                                });
+                            }
+                        },
+                        intro: { content: `已获得花色：$` },
+                        trigger: { global: 'phaseEnd' },
+                        filter(event, player) {
+                            return event.player.hasCards('h', card => event.player.getStorage('miniduhai_debuff').includes(get.suit(card, event.player)));
+                        },
+                        forced: true,
+                        logTarget: 'player',
+                        async content(event, trigger, player) {
+                            const skill = event.name, target = trigger.player, suits = target.getStorage(skill).filter(suit => target.hasCards('h', card => get.suit(card, target) == suit));
+                            target.unmarkAuto(skill, suits);
+                            await target.loseHp(suits.length);
+                            const num = lib.suit.slice().filter(suit => target.getStorage(skill).includes(suit)).length;
+                            await player.draw(num);
+                        },
+                    },
+                },
+            },
+            minilingse: {
+                audio: 'starlingse',
+                inherit: 'starlingse',
+                async content(event, trigger, player) {
+                    const card = event.cards[0], type = get.type2(card, false), target = event.targets[0];
+                    await player.give(card, target);
+                    const cards = target.getCards('he', cardx => get.type2(cardx) == type), sha = get.autoViewAs({ name: 'sha', isCard: true });
+                    const gain = cards.randomGets(3);;
+                    await player.gain(gain, target, 'giveAuto', 'bySelf');
+                    if (cards.length < 3 && target.canUse(sha, player, false, false)) {
+                        const next = target.useCard(sha, player, false);
+                        await next;
+                        if (player.hasHistory('damage', evt => evt.getParent(2) == next)) player.refreshSkill(event.name);
+                    }
+                },
+            },
             //神
             miniwuqian: {
                 derivation: 'wushuang',
@@ -50428,6 +50502,7 @@ const packs = function () {
             Mbaby_dc_sp_zhurong: 'SP欢杀祝融',
             Mbaby_qiuliju: '欢杀丘力居',
             Mbaby_xingdaorong: '欢杀邢道荣',
+            Mbaby_star_zhangrang: '欢杀星张让',
             miniweidi: '伪帝',
             miniweidi_info: '弃牌阶段结束时，你可以将其中一张弃置的牌交给一名其他角色。',
             minimingce: '明策',
@@ -50902,6 +50977,10 @@ const packs = function () {
             minisuiren_info: '当你死亡时，你可以将所有手牌交给一名其他角色。',
             minixuxie: '虚猲',
             minixuxie_info: '出牌阶段开始时，你可以减1点体力上限并令任意名距离1以内的角色各摸一张牌，然后弃置其余距离1以内的角色的各一张牌。出牌阶段结束时，若你的体力上限不为全场最多，则你加1点体力上限，然后回复1点体力并摸两张牌。',
+            miniduhai: '蠹害',
+            miniduhai_info: '当你成为其他角色使用牌的目标后，你可以选择一种花色，然后令其获得此花色的“蠹”。其回合结束时，若其手牌中有与“蠹”花色相同的牌，则其失去对应花色数点体力，然后移去这些花色的“蠹”且你摸其剩余“蠹”数张牌。',
+            minilingse: '令色',
+            minilingse_info: '出牌阶段限一次，你可交给一名其他角色一张牌，然后随机获得该角色与此牌类型相同的三张牌，若你本次以此法获得的牌数小于3，则视为其对你使用一张【杀】 。若此【杀】造成伤害，则此技能视为未发动过。',
             //神
             Mbaby_shen_lvbu: '欢杀神吕布',
             Mbaby_shen_guanyu: '欢杀神关羽',
