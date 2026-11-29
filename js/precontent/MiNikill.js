@@ -32,7 +32,7 @@ const packs = function () {
                 MiNi_sbCharacter: [
                     ...['xiahoudun', 'zhangjiao', 'zhenji', 'ganning', 'huangyueying', 'sunshangxiang', 'xuhuang', 'zhaoyun', 'liubei', 'caocao', 'huanggai', 'yuanshao', 'yujin', 'machao', 'lvmeng', 'huangzhong'].map(i => `sb_${i}`),
                     ...['xizhicai', 'huaxiong', 'guanyu'].map(i => `ol_sb_${i}`),
-                    ...['pangtong', 'dengai', 'liuxie', 'xunyu', 'lusu', 'chengyu'].map(i => `dc_sb_${i}`),
+                    ...['caoang', 'pangtong', 'dengai', 'liuxie', 'xunyu', 'lusu', 'chengyu'].map(i => `dc_sb_${i}`),
                     ...['guojia'].map(i => `yj_sb_${i}`),
                     ...[],
                 ].map(i => `Mbaby_${i}`),
@@ -162,6 +162,7 @@ const packs = function () {
             Mbaby_dc_sb_dengai: ['male', 'wei', 4, ['dcsbzhouxi', 'minishijin']],
             Mbaby_re_duji: ['male', 'wei', 3, ['miniandong', 'reyingshi']],
             Mbaby_dc_wangling: ['male', 'wei', 4, ['minijichou', 'minimouli'], ['clan:太原王氏']],
+            Mbaby_dc_sb_caoang: ['male', 'wei', 4, ['minifengmin', 'minizhiwang']],
             //蜀
             Mbaby_guanyu: ['male', 'shu', 4, ['miniwusheng']],
             Mbaby_re_guanyu: ['male', 'shu', 4, ['minirewusheng', 'minituodao', 'jsrgguanjue']],
@@ -8938,6 +8939,107 @@ const packs = function () {
                     return names.length > 5;
                 },
                 ai: { combo: 'minijichou' },
+            },
+            // 谋曹昂
+            minifengmin: {
+                audio: 'dcsbfengmin',
+                trigger: { global: ['loseAfter', 'equipAfter', 'addJudgeAfter', 'gainAfter', 'loseAsyncAfter', 'addToExpansionAfter'] },
+                filter(event, player, name, target) {
+                    return target?.isIn();
+                },
+                usable: 1,
+                forced: true,
+                getIndex(event, player) {
+                    return game.filterPlayer(target => {
+                        if (player.getStorage('minifengmin_used').includes(target)) return false;
+                        if (!Array.from({ length: 5 }).map((_, i) => i + 1).reduce((sum, i) => sum + target.countEmptySlot(i), 0)) return false;
+                        const evt = event.getl(target);
+                        return evt?.es?.length;
+                    });
+                },
+                logTarget: (event, player, name, target) => target,
+                async content(event, trigger, player) {
+                    const target = event.targets[0];
+                    player.addTempSkill(event.name + '_used');
+                    player.markAuto(event.name + '_used', [target]);
+                    await player.draw(Array.from({ length: 5 }).map((_, i) => i + 1).reduce((sum, i) => sum + target.countEmptySlot(i), 0));
+                },
+                subSkill: { used: { charlotte: true, onremove: true, intro: { content: '本回合已因$发动过【丰愍】' } } }
+            },
+            minizhiwang: {
+                audio: 'dcsbzhiwang',
+                trigger: { player: 'phaseJieshuBegin' },
+                filter(event, player) {
+                    return player.hasCards('e');
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseToDiscard('e', [1, Infinity], get.prompt2(event.skill), 'allowChooseAll', 'chooseonly').set('ai', card => {
+                        const player = get.player();
+                        if (player.hasSkill('minifengmin') && !player.getStorage('minifengmin_used').includes(player)) return 1;
+                        return 6 - get.value(card);
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    await player.discard(event.cards);
+                    const cards = Array.from(ui.discardPile.childNodes).filter(card => get.is.damageCard(card) && game.hasPlayer(current => {
+                        return current !== player && current.hasUseTarget(card, true);
+                    }));
+                    if (!cards.length) return;
+                    const result = await player.chooseButtonTarget({
+                        createDialog: ['质亡：令一名其他角色使用一张牌', cards],
+                        forced: true,
+                        filterTarget(card, player, target) {
+                            if (player === target) return false;
+                            const buttons = ui.selected.buttons;
+                            return buttons?.length && target.hasUseTarget(buttons[0].link, true);
+                        },
+                        ai1(button) {
+                            let max = 0;
+                            game.filterPlayer(current => {
+                                if (current === player || !current.hasUseTarget(button.link, true)) return false;
+                                max = Math.max(max, current.getUseValue(button.link, true));
+                            });
+                            return max;
+                        },
+                        ai2(target) {
+                            const buttons = ui.selected.buttons;
+                            if (!buttons?.length) return 0;
+                            return target.getUseValue(buttons[0].link, true);
+                        },
+                    }).forResult();
+                    if (result?.bool) {
+                        const { links: [card], targets: [target] } = result;
+                        target.addTempSkill('minizhiwang_nosource');
+                        const map = target.getStorage('minizhiwang_nosource', new Map());
+                        map.set(player, card);
+                        target.setStorage('minizhiwang_nosource', map);
+                        if (target.hasUseTarget(card, true)) {
+                            await target.chooseUseTarget(card, true, false).set('oncard', (card, target) => {
+                                const map = target.getStorage('minizhiwang_nosource', new Map());
+                                map.forEach((cardx, player) => {
+                                    if (card.cards?.includes(cardx)) map.set(player, card);
+                                });
+                                target.setStorage('minizhiwang_nosource', map);
+                            });
+                        }
+                    }
+                },
+                subSkill: {
+                    nosource: {
+                        charlotte: true,
+                        onremove: true,
+                        trigger: { source: 'damageBefore' },
+                        silent: true,
+                        filter(event, player) {
+                            const list = player.getStorage('minizhiwang_nosource', new Map());
+                            const card = list.get(event.player);
+                            return event.source && card && get.autoViewAs(card) === event.card;
+                        },
+                        async content(event, trigger, player) {
+                            delete trigger.source;
+                        },
+                    },
+                },
             },
             //蜀
             //关羽
@@ -29837,7 +29939,7 @@ const packs = function () {
                         audio: 'sbluanji',
                         trigger: { source: 'damageSource' },
                         filter(event, player) {
-                            return event.card && event.card.name == 'wanjian' && event.player.isIn() && event.player.countCards('he');
+                            return event.card && event.card.name == 'wanjian' && event.player.isIn();
                         },
                         usable: 5,
                         async cost(event, trigger, player) {
@@ -48831,6 +48933,7 @@ const packs = function () {
             Mbaby_dc_sb_dengai: '欢杀谋邓艾',
             Mbaby_re_duji: '欢杀杜幾',
             Mbaby_dc_wangling: '欢杀王凌',
+            Mbaby_dc_sb_caoang: '欢杀谋曹昂',
             miniluoshen: '洛神',
             miniluoshen_info: '准备阶段，你可以进行一次判定并获得判定牌，若判定结果为黑色，你可重复此流程。',
             minireluoshen: '洛神',
@@ -49158,6 +49261,10 @@ const packs = function () {
             minijichou_info: '结束阶段，若你本回合使用过牌且这些牌的牌名均不同，你可以观看位于弃牌堆中的这些牌，选择任意张牌并选择等量角色，将这些牌交给这些角色各一张，然后你摸X张牌（X为本回合因你使用而进入弃牌堆的牌名数）。',
             minimouli: '谋立',
             minimouli_info: `觉醒技。回合结束时，若你因${get.poptip('minijichou')}给出的牌的牌名总数大于5，你加1点体力上限并回复1点体力，然后获得${get.poptip('dczifu')}。`,
+            minifengmin: '丰愍',
+            minifengmin_info: '锁定技，每回合每名角色限一次，一名角色失去装备区的牌后，你摸等同于其装备区空缺装备栏数的牌。',
+            minizhiwang: '质亡',
+            minizhiwang_info: '结束阶段，你可以弃置装备区里的任意张牌。若你以此法弃置了牌，选择弃牌堆里的一张伤害牌并令一名其他角色使用之（此牌对你造成的伤害视为无来源）。',
             //蜀
             Mbaby_guanyu: '欢杀关羽',
             Mbaby_re_guanyu: '欢杀界关羽',
