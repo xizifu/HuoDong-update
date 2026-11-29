@@ -29815,7 +29815,7 @@ const packs = function () {
                     const evt = event.getParent(2), history = player.getHistory('gain', evtx => evtx.getParent(2).name == 'minisbluanji');
                     return evt.name == 'wanjian' && evt.getParent().player == player && event.player != player && history.reduce((list, evt) => {
                         list.addArray(evt.cards); return list;
-                    }, []).length < 3;
+                    }, []).length < 5;
                 },
                 filterCard(card, player) {
                     return !player.getStorage('minisbluanji_used').includes(get.color(card));
@@ -29839,12 +29839,41 @@ const packs = function () {
                         filter(event, player) {
                             return event.card && event.card.name == 'wanjian' && event.player.isIn() && event.player.countCards('he');
                         },
-                        usable: 3,
-                        prompt2: (event, player) => '弃置' + get.translation(event.player) + '的一张牌',
-                        check: (event, player) => get.effect(event.player, { name: 'guohe_copy2' }, player, player) > 0,
+                        usable: 5,
+                        async cost(event, trigger, player) {
+                            const target = trigger.player;
+                            const bool = !trigger.player.countCards('he');
+                            if (bool) {
+                                event.result = await player.chooseBool(get.prompt(event.skill, target), `你可以弃置${get.translation(target)}的一张牌`).set('choice', get.effect(target, { name: 'guohe_copy2' }, player, player) > 0).forResult();
+                                if (event.result.bool) event.result.cost_data = 'discard';
+                            }
+                            else {
+                                const result = await player.chooseButton([
+                                    get.prompt(event.skill, target),
+                                    [
+                                        [
+                                            ['discard', `弃置${get.translation(target)}的一张牌`],
+                                            ['draw', `令${get.translation(target)}摸两张牌`],
+                                        ],
+                                        'textbutton'
+                                    ]
+                                ]).set('ai', button => {
+                                    const { player, target } = get.event();
+                                    const link = button.link;
+                                    if (link == 'discard' && get.effect(target, { name: 'guohe_copy2' }, player, player) > 0) return 1;
+                                    if (link == 'draw' && get.effect(target, { name: 'draw' }, player, player) > 0) return 1;
+                                    return 0;
+                                }).set('target', target).forResult();
+                                event.result = {
+                                    bool: result?.bool,
+                                    cost_data: result?.links?.[0],
+                                }
+                            }
+                        },
                         logTarget: 'player',
                         content() {
-                            player.discardPlayerCard('he', trigger.player, true);
+                            if (event.cost_data == 'discard') player.discardPlayerCard('he', trigger.player, true);
+                            else trigger.player.draw(2);
                         },
                     },
                 },
@@ -50393,7 +50422,7 @@ const packs = function () {
             minihuaping: '化萍',
             minihuaping_info: '限定技。①一名其他角色死亡时，你可获得其当前拥有的所有不带有“Charlotte”标签的技能，然后你失去〖绡舞〗，移去所有“沙”并摸等量的牌。②当你死亡时，你可令一名其他角色获得〖沙舞〗和你的所有“沙”。',
             minisbluanji: '乱击',
-            minisbluanji_info: '①出牌阶段，你可以将两张手牌当【万箭齐发】使用（每种颜色的牌每回合限以此法被转化一次）。②每回合限三次，当其他角色因响应你使用的【万箭齐发】而打出【闪】时，你摸一张牌。③每回合限三次，当你使用【万箭齐发】造成伤害后，你可以弃置受伤角色的一张牌。',
+            minisbluanji_info: '①出牌阶段，你可以将两张手牌当【万箭齐发】使用（每种颜色的牌每回合限以此法被转化一次）。②每回合限五次，当其他角色因响应你使用的【万箭齐发】而打出【闪】时，你摸一张牌。③每回合限五次，当你使用【万箭齐发】造成伤害后，你可以弃置受伤角色的一张牌或令其摸两张牌。',
             minisbxueyi: '血裔',
             minisbxueyi_info: '主公技，锁定技。①你的手牌上限+2X（X为场上的群势力角色数）。②每回合限两次，当你使用牌指定群势力角色为目标后，你摸一张牌。',
             minixiongzheng: '雄争',
