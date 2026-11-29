@@ -5581,6 +5581,10 @@
             "size": 128265
         },
         {
+            "path": "image/character/Mbaby_dc_sb_caoang.jpg",
+            "size": 167204
+        },
+        {
             "path": "image/character/Mbaby_dc_sb_chengyu.jpg",
             "size": 93137
         },
@@ -5627,6 +5631,10 @@
         {
             "path": "image/character/Mbaby_dc_yanghu.jpg",
             "size": 130279
+        },
+        {
+            "path": "image/character/Mbaby_dc_zhangyi.jpg",
+            "size": 165092
         },
         {
             "path": "image/character/Mbaby_dengai.jpg",
@@ -6091,6 +6099,10 @@
         {
             "path": "image/character/Mbaby_ol_sb_xizhicai.jpg",
             "size": 155704
+        },
+        {
+            "path": "image/character/Mbaby_ol_sb_zhugeliang.jpg",
+            "size": 150114
         },
         {
             "path": "image/character/Mbaby_ol_sunjian.jpg",
@@ -6671,6 +6683,10 @@
         {
             "path": "image/character/Mbaby_star_zhangchunhua.jpg",
             "size": 139328
+        },
+        {
+            "path": "image/character/Mbaby_star_zhangrang.jpg",
+            "size": 162235
         },
         {
             "path": "image/character/Mbaby_star_zhangzhao.jpg",
@@ -9498,7 +9514,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47541
+            "size": 47566
         },
         {
             "path": "js/precontent/模板.js",
