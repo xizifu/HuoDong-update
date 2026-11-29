@@ -31,7 +31,7 @@ const packs = function () {
                 ],
                 MiNi_sbCharacter: [
                     ...['xiahoudun', 'zhangjiao', 'zhenji', 'ganning', 'huangyueying', 'sunshangxiang', 'xuhuang', 'zhaoyun', 'liubei', 'caocao', 'huanggai', 'yuanshao', 'yujin', 'machao', 'lvmeng', 'huangzhong'].map(i => `sb_${i}`),
-                    ...['xizhicai', 'huaxiong', 'guanyu'].map(i => `ol_sb_${i}`),
+                    ...['zhugeliang', 'xizhicai', 'huaxiong', 'guanyu'].map(i => `ol_sb_${i}`),
                     ...['caoang', 'pangtong', 'dengai', 'liuxie', 'xunyu', 'lusu', 'chengyu'].map(i => `dc_sb_${i}`),
                     ...['guojia'].map(i => `yj_sb_${i}`),
                     ...[],
@@ -271,6 +271,7 @@ const packs = function () {
             Mbaby_ol_jiangwan: ['male', 'shu', 3, ['olziruo', 'minixufa']],
             Mbaby_dc_sb_pangtong: ['male', 'shu', 3, ['dcsbyinmou', 'minihongce']],
             Mbaby_dc_zhangyi: ['male', 'shu', 4, ['minimurui', 'miniaoren']],
+            Mbaby_ol_sb_zhugeliang: ['male', 'shu', 3, ['olsbzhitian', 'olsbwujing', 'minisbzhijue'], ['name:诸葛|亮', 'clan:琅琊诸葛氏']],
             //吴
             Mbaby_bulianshi: ['female', 'wu', 3, ['minianxu', 'zhuiyi']],
             Mbaby_chengpu: ['male', 'wu', 4, ['minilihuo', 'minichunlao']],
@@ -17276,6 +17277,156 @@ const packs = function () {
                         charlotte: true,
                         onremove: true,
                         intro: { content: '本轮【鏖刃】已发动#次' }
+                    },
+                },
+            },
+            // 谋诸葛亮
+            minisbzhijue: {
+                audio: 'olsbzhijue',
+                zhuanhuanji: true,
+                marktext: '☯',
+                mark: true,
+                intro: {
+                    content(storage, player) {
+                        return `出牌阶段，你可以将${!storage ? '牌堆顶的一张牌当【火攻】使用' : '一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后可视为使用其中一张基本牌或普通锦囊牌'}。若你以此法未造成伤害，你摸两张牌且令${get.poptip('olsbzhitian')}可见牌与观看牌数-1（至多减至4）。`;
+                    },
+                },
+                enable: 'phaseUse',
+                filter(event, player) {
+                    const bool = player.storage.minisbzhijue;
+                    if (!bool) return event.filterCard(get.autoViewAs({ name: 'huogong' }, 'unsure'), player, event);
+                    const used = player.getStorage('minisbzhijue_used');
+                    return player.hasCards('h', card => !used.includes(get.color(card, player)));
+                },
+                chooseButton: {
+                    dialog(event, player) {
+                        const bool = player.storage.minisbzhijue;
+                        const dialog = ui.create.dialog('hidden');
+                        if (!bool) {
+                            dialog.add('智绝');
+                            dialog.add([[['锦囊', '', 'huogong']], 'vcard']);
+
+                        } else {
+                            const list = get.addNewRowList(player.getCards('h'), 'color', player);
+                            dialog.add([
+                                [[`###智绝###<div class="text center">将一种颜色的手牌置入弃牌堆，然后你可以视为使用其中一张基本牌或普通锦囊牌</div>`], 'addNewRow'],
+                                [
+                                    dialog => {
+                                        dialog.classList.add('fullheight');
+                                        dialog.forcebutton = false;
+                                        dialog._scrollset = false;
+                                    },
+                                    'handle'
+                                ],
+                                list.map(item => [Array.isArray(item) ? item : [item], 'addNewRow'])
+                            ]);
+                        }
+                        dialog.direct = true;
+                        return dialog;
+                    },
+                    filter(button, player) {
+                        if (button.link[2] == 'huogong') return true;
+                        return !player.getStorage('minisbzhijue_used').includes(button.link) && button.links.length > 0;
+                    },
+                    check(button) {
+                        if (button.link[2] == 'huogong') return true;
+                        const player = get.player();
+                        return 114514 - button.links.length;;
+                    },
+                    backup(links, player) {
+                        const bool = player.storage.minisbzhijue;
+                        const backup = get.copy(lib.skill[`minisbzhijue_${!bool ? 'yang' : 'yin'}`]);
+                        if (bool) backup.filterCard = { color: links[0] };
+                        return backup;
+                    },
+                    prompt(links, player) {
+                        const link = links[0];
+                        return `###智绝###${!player.storage.minisbzhijue ? `你可以将牌堆顶的${get.translation(_status.pileTop)}当【火攻】使用` : `你可以将所有${get.translation(link)}手牌置入弃牌堆，然后你可以视为使用其中一张基本牌或普通锦囊牌`}`;
+                    },
+                },
+                ai: {
+                    order: 5,
+                    result: { player: 1 },
+                },
+                subSkill: {
+                    used: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: { content: '本回合【智绝】已置入颜色：$' },
+                    },
+                    backup: {},
+                    yang: {
+                        audio: 'olsbzhijue',
+                        logAudio: () => ['olsbzhijue', 3],
+                        filterCard: () => false,
+                        selectCard: -1,
+                        viewAs(cards, player) {
+                            const event = get.event(), filter = event._backup.filterCard;
+                            const viewAs = {
+                                name: 'huogong',
+                                storage: { minisbzhijue: true },
+                                cards: [_status.pileTop],
+                            };
+                            if (filter(get.autoViewAs(viewAs, _status.pileTop), player, event)) return viewAs;
+                            return null;
+                        },
+                        async precontent(event, trigger, player) {
+                            player.changeZhuanhuanji('minisbzhijue');
+                            event.result.cards = get.cards(1, true);
+                            player.addTempSkill('minisbzhijue_effect');
+                        },
+                    },
+                    yin: {
+                        audio: 'olsbzhijue',
+                        logAudio: () => ['olsbzhijue4.mp3', 'olsbzhijue5.mp3'],
+                        position: 'h',
+                        selectCard: -1,
+                        lose: false,
+                        discard: false,
+                        delay: false,
+                        manualConfirm: true,
+                        async content(event, trigger, player) {
+                            player.changeZhuanhuanji('minisbzhijue');
+                            player.addTempSkill('minisbzhijue_used');
+                            player.markAuto('minisbzhijue_used', get.color(event.cards[0]));
+                            const { cards } = event;
+                            await player.loseToDiscardpile(cards);
+                            let noDamage = true;
+                            const viewAs = card => new lib.element.VCard({ name: card.name, nature: card.nature, isCard: true, storage: { minisbzhijue: true } });
+                            const cardsx = cards.filter(card => ['basic', 'trick'].includes(get.type(card)) && player.hasUseTarget(viewAs(card)));
+                            if (cardsx.length) {
+                                const result = await player.chooseButton([`智绝：你可视为使用其中一张基本牌或普通锦囊牌`, cards]).set('cards', cardsx).set('filterButton', button => get.event().cards.includes(button.link)).set('ai', button => {
+                                    const player = get.player(), card = button.link;
+                                    return player.getUseValue({ name: card.name, nature: card.nature, isCard: true });
+                                }).forResult();
+                                if (result?.links?.length) {
+                                    const card = viewAs(result.links[0]);
+                                    const next = player.chooseUseTarget(card, true);
+                                    await next;
+                                    if (game.hasPlayer2(target => target.hasHistory('damage', evt => {
+                                        return evt.card?.storage?.minisbzhijue && evt.getParent(3) == next;
+                                    }), true)) noDamage = false;
+                                }
+                            }
+                            if (noDamage) await player.useResult({ skill: 'minisbzhijue_effect' }, event);
+                        },
+                    },
+                    effect: {
+                        audio: 'olsbzhijue',
+                        logAudio(event, player) {
+                            const bool = player.getStorage('olsbzhijue', false);
+                            if (bool) return ['olsbzhijue4.mp3', 'olsbzhijue5.mp3'];
+                            return ['olsbzhijue', 3];
+                        },
+                        forced: true,
+                        trigger: { player: 'useCardAfter' },
+                        filter(event, player) {
+                            return event.skill == 'minisbzhijue_backup' && !game.hasPlayer2(target => target.hasHistory('damage', evt => evt.card == event.card), true);
+                        },
+                        async content(event, trigger, player) {
+                            await player.draw(2);
+                            if (player.countMark('olsbzhitian') < 3) player.addMark('olsbzhitian', 1, false);
+                        },
                     },
                 },
             },
@@ -48784,6 +48935,13 @@ const packs = function () {
                 let start = '转换技，锁定技。当你使用或打出一张：', end = '。';
                 return `${start}阳：${yang}；阴：${yin}${end}`;
             },
+            minisbzhijue(player, skill) {
+                const bool = player.storage[skill];
+                let yang = '将牌堆顶的一张牌当【火攻】使用', yin = '将一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后你可以视为使用其中一张基本牌或普通锦囊牌';
+                if (bool) yin = `<span class='bluetext'>${yin}</span>`; else yang = `<span class='firetext'>${yang}</span>`;
+                let start = '转换技，出牌阶段，你可以：', end = `。若你以此法未造成伤害，你摸两张牌且令${get.poptip('olsbzhitian')}可见牌与观看牌数-1（至多减至4）。`;
+                return `${start}阳：${yang}；阴：${yin}${end}`;
+            },
         },
         translate: {
             MiNi_wei: '欢乐三国杀·魏国',
@@ -49373,6 +49531,7 @@ const packs = function () {
             Mbaby_ol_jiangwan: '欢杀蒋琬',
             Mbaby_dc_sb_pangtong: '欢杀谋庞统',
             Mbaby_dc_zhangyi: '欢杀张翼',
+            Mbaby_ol_sb_zhugeliang: '欢杀谋诸葛亮',
             miniwusheng: '武圣',
             miniwusheng_info: '锁定技。①你使用红色【杀】造成的伤害+1。②回合开始时，你从牌堆或弃牌堆中获得一张红色【杀】。',
             miniguanxing: '观星',
@@ -49703,6 +49862,8 @@ const packs = function () {
             minimurui_info: '你可以于以下一项时机使用一张牌：1.每轮开始时；2.有角色死亡的回合结束后；3.回合开始时。若此牌造成了伤害，则你摸两张牌。',
             miniaoren: '鏖刃',
             miniaoren_info: `每轮限X次（X为${get.poptip('minimurui')}因你使用的牌造成过伤害的选项数），当你使用基本牌结算完毕后，你可以获得之。`,
+            minisbzhijue: '智绝',
+            minisbzhijue_info: `转换技，出牌阶段，你可以：阳：将牌堆顶的一张牌当【火攻】使用；阴：将一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后你可以视为使用其中一张基本牌或普通锦囊牌。若你以此法未造成伤害，你摸两张牌且令${get.poptip('olsbzhitian')}可见牌与观看牌数-1（至多减至4）。`,
             //吴
             Mbaby_bulianshi: '欢杀步练师',
             Mbaby_chengpu: '欢杀程普',
