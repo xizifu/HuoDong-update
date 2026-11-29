@@ -8,7 +8,7 @@ const packs = function () {
         characterSort: {
             MiNikill: {
                 MiNi_wei: ['dc_wangling', 're_duji', 'zhanghu', 'yj_majun', 'caoyi', 'lvqian', 'hanlong', 'xiahoumao', 'guohuai', 'caochong', 'caochun', 'caoying', 'dc_jiachong', 'zhugeruoxue', 'dukui', 'xinpi', 'caimaozhangyun', 'bianyue', 'caoanmin', 'zhaoang', 'zhanggong', 'simalang', 'hanhaoshihuan', 'chentai', 'zhenghun', 'guanlu', 'guanqiujian', 'dc_liuye', 'chenlin', 'wangshuang', 'yanrou', 'dc_yanghu', 'ruanyu', 'chengyu', 'jianggan', 'yuejin', 'bianfuren', 'zhugedan', 'caohong', 'yinfuren', 'kuailiangkuaiyue', 'chenqun', 'xiahoulingnv', 'wenyang', 'caozhang', 'dufuren', 'yangxiu', 'zhangchangpu', 'zhonghui', 'caoxiu', 'xunyou', 'lidian', 'zhongyao', 'caozhen', 'guohuanghou', 'xinxianying', 'xiahouyuan', 'xizhicai', 'caorui', 'xunyu', 'dengai', 'caozhi', 'caopi', 'caoang', 'zhenji', 'old_caoren', 'zhangchunhua', 'xiahoudun', 'dianwei', 'zhanghe', 'yujin', 'xuhuang'].map(i => `Mbaby_${i}`),
-                MiNi_shu: ['ol_jiangwan', 'dc_huangwudie', 'wuyi', 'ol_feiyi', 'wenyuan', 'xizheng', 'malingli', 'dc_wuban', 'pangtong', 'mifangfushiren', 'guanyue', 'xianglang', 'huanghao', 'zhaotongzhaoguang', 'wulan', 'leitong', 'zongyu', 're_mazhong', 're_dengzhi', 'dc_hujinding', 'jiangfei', 'zhangyi', 'guanzhang', 'wolongfengchu', 'wangtao', 'wangyue', 'xf_yiji', 'mizhu', 'mifuren', 'liuyong', 'ganfuren', 'lvkai', 'zhoucang', 'yangwan', 'liuchen', 'liyan', 'chendao', 'yanyan', 'xiahouba', 'huaman', 'sp_zhugeliang', 'zhugeguo', 'jianyong', 'wangping', 'mayunlu', 'guansuo', 'xiahoushi', 'shamoke', 'wuxian', 'zhugezhan', 'qinmi', 'guanyinping', 'guanyu', 'zhugeliang', 'liubei', 'machao', 'zhurong', 'zhangfei', 'zhaoyun', 'huangzhong', 'weiyan', 'liaohua', 'menghuo', 'ol_jiangwei', 'liushan', 'xin_fazheng', 'madai', 'guanping', 'liufeng', 'zhangxingcai', 'dongyun', 'xushu', 'xin_masu'].map(i => `Mbaby_${i}`),
+                MiNi_shu: ['dc_zhangyi', 'ol_jiangwan', 'dc_huangwudie', 'wuyi', 'ol_feiyi', 'wenyuan', 'xizheng', 'malingli', 'dc_wuban', 'pangtong', 'mifangfushiren', 'guanyue', 'xianglang', 'huanghao', 'zhaotongzhaoguang', 'wulan', 'leitong', 'zongyu', 're_mazhong', 're_dengzhi', 'dc_hujinding', 'jiangfei', 'zhangyi', 'guanzhang', 'wolongfengchu', 'wangtao', 'wangyue', 'xf_yiji', 'mizhu', 'mifuren', 'liuyong', 'ganfuren', 'lvkai', 'zhoucang', 'yangwan', 'liuchen', 'liyan', 'chendao', 'yanyan', 'xiahouba', 'huaman', 'sp_zhugeliang', 'zhugeguo', 'jianyong', 'wangping', 'mayunlu', 'guansuo', 'xiahoushi', 'shamoke', 'wuxian', 'zhugezhan', 'qinmi', 'guanyinping', 'guanyu', 'zhugeliang', 'liubei', 'machao', 'zhurong', 'zhangfei', 'zhaoyun', 'huangzhong', 'weiyan', 'liaohua', 'menghuo', 'ol_jiangwei', 'liushan', 'xin_fazheng', 'madai', 'guanping', 'liufeng', 'zhangxingcai', 'dongyun', 'xushu', 'xin_masu'].map(i => `Mbaby_${i}`),
                 MiNi_wu: ['sunhuan', 'gexuan', 'lvfan', 'xielingyu', 'zhupeilan', 'xugong', 'chendong', 'kanze', 're_panzhangmazhong', 'weiwenzhugezhi', 'zhangwen', 'dc_sunhanhua', 'heqi', 'lvdai', 'jiangqing', 're_guyong', 'quancong', 'yufan', 'dc_sunru', 'sunxiu', 'zhangfen', 'xuezong', 'panjun', 'luji', 'zhoufang', 'zhangxuan', 'yanjun', 'zhuhuan', 'luyusheng', 're_jsp_pangtong', 'sunhao', 'lukang', 'buzhi', 'xushi', 'zhugeke', 'zhoufei', 'zhangzhang', 'sunliang', 'sunjian', 'zhuzhi', 'bulianshi', 'chengpu', 'daqiao', 'ganning', 'huanggai', 'lusu', 'luxun', 'lvmeng', 'sunce', 'sunluban', 'sunluyu', 'sunquan', 'sunshangxiang', 'taishici', 'wuguotai', 'xiaoqiao', 'xusheng', 'old_zhoutai', 'zhouyu', 'zhugejin', 'zumao'].map(i => `Mbaby_${i}`),
                 MiNi_qun: ['xingdaorong', 'qiuliju', 'dc_sp_zhurong', 'tianfeng', 'xunchen', 'dongguiren', 'zhangren', 'kebineng', 'mangyachang', 're_hucheer', 'sp_duyu', 'ol_lisu', 'zhangchu', 'leibo', 'wangcan', 'diaochan', 'xurong', 're_taoqian', 'hejin', 'jiling', 'zhangrang', 'duanwei', 're_chendeng', 'caiyong', 'mengjie', 'dc_gaolan', 'yl_luzhi', 'tadun', 're_hansui', 'dongxie', 'fuwan', 'wutugu', 'huangfusong', 'fanchou', 'guosi', 'yanbaihu', 'dc_huangzu', 'licaiwei', 'ol_dingyuan', 'liubian', 're_pangdegong', 'zhangning', 'zhanglu', 'wangyun', 'zoushi', 'dc_huangchengyan', 'simahui', 'tw_mateng', 'laiyinger', 'sp_kongrong', 'zhujun', 'gongsunyuan', 'guotufengji', 'yanfuren', 'tangji', 'caojie', 'liangxing', 'caoxing', 'wangrong', 'hetaihou', 'zhangji', 'dongbai', 'beimihu', 'chunyuqiong', 'zhangqiying', 'fuhuanghou', 'liuxie', 'quyi', 'lijue', 'panfeng', 'liuzhang', 'jiaxu', 'zhangbao', 'zhangliang', 'gaoshun', 'caifuren', 'xuyou', 'pangde', 'yj_jushou', 'liru', 'dongzhuo', 'sp_zhangjiao', 'huatuo', 'lvbu', 'huaxiong', 'yuji', 'liubiao', 'yuanshao', 'yuanshu', 'chengong', 'zuoci'].map(i => `Mbaby_${i}`),
                 MiNi_shen: [
@@ -269,6 +269,7 @@ const packs = function () {
             Mbaby_dc_huangwudie: ['female', 'shu', 4, ['minishuangrui', 'dcfuxie']],
             Mbaby_ol_jiangwan: ['male', 'shu', 3, ['olziruo', 'minixufa']],
             Mbaby_dc_sb_pangtong: ['male', 'shu', 3, ['dcsbyinmou', 'minihongce']],
+            Mbaby_dc_zhangyi: ['male', 'shu', 4, ['minimurui', 'miniaoren']],
             //吴
             Mbaby_bulianshi: ['female', 'wu', 3, ['minianxu', 'zhuiyi']],
             Mbaby_chengpu: ['male', 'wu', 4, ['minilihuo', 'minichunlao']],
@@ -17109,6 +17110,71 @@ const packs = function () {
                             }
                         },
                     }
+                },
+            },
+            // 张翼
+            minimurui: {
+                audio: 'dcmurui',
+                trigger: {
+                    global: ['roundStart', 'phaseAfter'],
+                    player: 'phaseBegin',
+                },
+                filter(event, player, name) {
+                    return (name === 'phaseAfter' && game.getGlobalHistory('everything', evt => evt.name == 'die').length) || ['phaseBegin', 'roundStart'].includes(name);
+                },
+                direct: true,
+                clearTime: true,
+                async content(event, trigger, player) {
+                    const next = player.chooseToUse(get.prompt2(event.name)).set('addCount', false).set('logSkill', event.name)
+                    const result = await next.forResult();
+                    if (result?.bool && game.hasPlayer(current => current.hasHistory('damage', evt => evt.getParent(3) == next))) {
+                        player.addSkill(event.name + '_mark');
+                        player.markAuto(event.name + '_mark', [event.triggername]);
+                        await player.draw(2);
+                    }
+                },
+                subSkill: {
+                    mark: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: {
+                            content(storage = [], player) {
+                                if (!storage.length) return '无信息';
+                                const map = {
+                                    roundStart: '每轮开始时',
+                                    phaseAfter: '有角色死亡的回合结束后',
+                                    phaseBegin: '回合开始时',
+                                };
+                                return '已造成伤害的【暮锐】时机：<br><li>' + storage.map(item => map[item]).join('<li>');
+                            }
+                        },
+                    }
+                }
+            },
+            miniaoren: {
+                audio: 'dcaoren',
+                trigger: { player: 'useCardAfter' },
+                filter(event, player) {
+                    return player.countMark('miniaoren_used') < player.getStorage('minimurui_mark').length && get.type(event.card) === 'basic' && event.cards.someInD();
+                },
+                prompt2(event, player) {
+                    return `获得${get.translation(event.cards.filterInD())}`;
+                },
+                check(event, player) {
+                    return get.value(event.cards.filterInD()) > 0;
+                },
+                async content(event, trigger, player) {
+                    player.addTempSkill(event.name + '_used', 'roundStart');
+                    player.addMark(event.name + '_used', 1, false);
+                    await player.gain(trigger.cards.filterInD(), 'gain2');
+                },
+                ai: { combo: 'minimurui' },
+                subSkill: {
+                    used: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: { content: '本轮【鏖刃】已发动#次' }
+                    },
                 },
             },
             //吴
@@ -49170,6 +49236,7 @@ const packs = function () {
             Mbaby_dc_huangwudie: '欢杀黄舞蝶',
             Mbaby_ol_jiangwan: '欢杀蒋琬',
             Mbaby_dc_sb_pangtong: '欢杀谋庞统',
+            Mbaby_dc_zhangyi: '欢杀张翼',
             miniwusheng: '武圣',
             miniwusheng_info: '锁定技。①你使用红色【杀】造成的伤害+1。②回合开始时，你从牌堆或弃牌堆中获得一张红色【杀】。',
             miniguanxing: '观星',
@@ -49496,6 +49563,10 @@ const packs = function () {
             minixufa_info: '出牌阶段各限一次，你可以：①将至少一张手牌称为“蓄发”置于武将牌上，然后你可以将一张牌当作“蓄发”牌中的一张普通锦囊牌使用（你至多拥有二十张“蓄发”）；②移去至少一张“蓄发”牌，然后你可以将一张牌当作其中一张普通锦囊牌使用。',
             minihongce: '宏策',
             minihongce_info: '①每轮开始时，你令一名角色选择上一轮未选择的一项执行：1.弃置半数手牌（向上取整）并获得等量张伤害牌，视为使用一张【杀】；2.重铸一张手牌，视为使用一张单目标普通锦囊牌；3.摸三张牌且这些牌不计入手牌上限。②出牌阶段限一次，你可令一名角色执行你本轮〖宏策①〗选择的项。',
+            minimurui: '暮锐',
+            minimurui_info: '你可以于以下一项时机使用一张牌：1.每轮开始时；2.有角色死亡的回合结束后；3.回合开始时。若此牌造成了伤害，则你摸两张牌。',
+            miniaoren: '鏖刃',
+            miniaoren_info: `每轮限X次（X为${get.poptip('minimurui')}因你使用的牌造成过伤害的选项数），当你使用基本牌结算完毕后，你可以获得之。`,
             //吴
             Mbaby_bulianshi: '欢杀步练师',
             Mbaby_chengpu: '欢杀程普',
