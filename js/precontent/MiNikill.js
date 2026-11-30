@@ -924,7 +924,22 @@ const packs = function () {
                         }
                     },
                 },
-            }
+            },
+            minifightlongzhanCard: {
+                fullskin: true,
+                type: 'basic',
+                ai: {
+                    order: 7,
+                    useful: 9,
+                    value: 12.5,
+                    result: { player: 1 },
+                    tag: {
+                        respond: 1,
+                        respondShan: 1,
+                        damage: 1
+                    },
+                },
+            },
         },
         skill: {
             //魏
@@ -46264,9 +46279,109 @@ const packs = function () {
             },
             //战赵云
             minifightlongzhan: {
+                getNum: () => Math.min(7, Math.max(1, game.getAllGlobalHistory('everything', evt => evt.name == 'enterBattleField').length)),
                 audio: 'ext:活动武将/audio/skill:2',
                 placeSkill: true,
                 categories: () => ['战场技'],
+                trigger: { player: ['useCardAfter', 'respondAfter'] },
+                filter(event, player) {
+                    if (get.is.virtualCard(event.card)) return false;
+                    if (!ui._minifightlongzhan_changbanpo) return true;
+                    return event.skill == '_minifightlongzhanCard_skill_backup';
+                },
+                forced: true,
+                locked: false,
+                direct: true,
+                async content(event, trigger, player) {
+                    const skill = event.name;
+                    const num = get.info(skill).getNum();
+                    if (!ui._minifightlongzhan_changbanpo) {
+                        player.addMark(skill, 1, false);
+                        player.addTip(skill, `出牌${player.countMark(skill)}/${num}`, false, { width: 'fit-content' });
+                        if (player.countMark(skill) >= num) {
+                            player.clearMark(skill, false);
+                            player.removeTip(skill);
+                            player.logSkill(skill);
+                            await player.enterBattleField({
+                                skill,
+                                fieldName: 'changbanpo',
+                                fieldTranslate: '长坂坡战场',
+                            });
+                            player.addSkill(skill + '_effect');
+                            player.addMark(skill + '_effect', get.info(skill).getNum(), false);
+                            player.addTip(skill, `杀/闪${player.countMark(skill)}/${get.info(skill).getNum()}`, false, { width: 'fit-content' });
+                        }
+                    } else {
+                        player.addMark(skill, 1, false);
+                        player.addTip(skill, `杀/闪${player.countMark(skill)}/${num}`, false, { width: 'fit-content' });
+                        if (player.countMark(skill) >= num) {
+                            player.clearMark(skill, false);
+                            player.removeTip(skill);
+                            player.logSkill(skill);
+                            player.removeSkill(skill + '_effect');
+                            await player.exitBattleField({
+                                skill,
+                                fieldName: 'changbanpo',
+                                fieldTranslate: '长坂坡战场',
+                            });
+                            player.addTip(skill, `出牌${player.countMark(skill)}/${get.info(skill).getNum()}`, false, { width: 'fit-content' });
+                        }
+                    }
+                },
+                init(player, skill) {
+                    const num = get.info(skill).getNum();
+                    if (!ui._minifightlongzhan_changbanpo) player.addTip(skill, `出牌${player.countMark(skill)}/${num}`, false, { width: 'fit-content' });
+                    else player.addTip(skill, `杀/闪${player.countMark(skill)}/${num}`, false, { width: 'fit-content' });
+                },
+                onremove(player, skill) {
+                    delete player.storage[skill];
+                    player.removeTip(skill);
+                },
+                subSkill: {
+                    effect: {
+                        charlotte: true,
+                        init(player, skill) {
+                            player.addTip(skill, '长坂坡', false, { width: 'fit-content' });
+                        },
+                        onremove(player, skill) {
+                            delete player.storage[skill];
+                            player.removeTip(skill);
+                        },
+                        intro: { content: '使用【杀】的次数上限+#' },
+                        mod: {
+                            cardUsable(card, player, num) {
+                                if (card.name == 'sha') return num + player.countMark('minifightlongzhan_effect');
+                            },
+                            cardname(card) {
+                                if (['sha', 'shan'].includes(card.name) && get.position(card) === 'h') return 'minifightlongzhanCard';
+                            },
+                        },
+                        audio: 'minifightlongzhan',
+                        trigger: { player: ['useCard', 'respond'] },
+                        filter(event, player) {
+                            if (get.is.virtualCard(event.card) || event.cards.length !== 1) return false;
+                            return (event.card.name == 'sha' && game.hasPlayer(current => current != player && current.hasGainableCards(player, 'he'))) || (event.card.name == 'shan' && player.hasUseTarget({ name: 'sha', isCard: true }, null, false));
+                        },
+                        forced: true,
+                        direct: true,
+                        async content(event, trigger, player) {
+                            if (trigger.card.name == 'shan') await player.chooseUseTarget({ name: 'sha', isCard: true }, get.prompt(event.name), '你可以视为使用一张无次数限制的【杀】').set('logSkill', event.name);
+                            else {
+                                const result = await player.chooseTarget(get.prompt(event.name), '你可以获得一名其他角色的一张牌', (card, player, target) => {
+                                    return target != player && target.hasGainableCards(player, 'he');
+                                }, true).set('ai', target => {
+                                    const player = get.player();
+                                    return get.effect(target, { name: 'shunshou_copy2' }, player, player);
+                                }).forResult();
+                                if (result?.bool) {
+                                    const target = result.targets[0];
+                                    player.logSkill(event.name, target);
+                                    await player.gainPlayerCard(target, 'he', true);
+                                }
+                            }
+                        },
+                    }
+                }
             },
             minifightlixue: {
                 audio: 'ext:活动武将/audio/skill:2',
@@ -46279,6 +46394,58 @@ const packs = function () {
                     if (trigger.name.startsWith('enter')) await player.changeHujia(1, null, true);
                     else await player.draw(2);
                 }
+            },
+            _minifightlongzhanCard_skill: {
+                charlotte: true,
+                ruleSkill: true,
+                enable: ['chooseToUse', 'chooseToRespond'],
+                filter(event, player) {
+                    return ['sha', 'shan'].some(name => player.hasCards('hs', card => {
+                        if (get.name(card) != 'minifightlongzhanCard') return false;
+                        return event.filterCard(get.autoViewAs({ name, cards: [card] }, [card]), player, event);
+                    }));
+                },
+                chooseButton: {
+                    dialog(event, player) {
+                        const list = ['sha', 'shan'].filter(name => player.hasCards('hs', card => {
+                            if (get.name(card) != 'minifightlongzhanCard') return false;
+                            return event.filterCard(get.autoViewAs({ name, cards: [card] }, [card]), player, event);
+                        })).map(name => ['基本', '', name]);
+                        const dialog = ui.create.dialog('杀/闪', [list, 'vcard']);
+                        dialog.direct = true;
+                        return dialog;
+                    },
+                    check(button) {
+                        if (get.event().getParent().type != 'phase') return 1;
+                        return get.player().getUseValue({ name: button.link[2] });
+                    },
+                    prompt(links, player) {
+                        return '将一张【杀/闪】当作' + '【' + get.translation(links[0][2]) + '】使用或打出';
+                    },
+                    backup(links, player) {
+                        return {
+                            filterCard(card, player) {
+                                return get.name(card) === 'minifightlongzhanCard';
+                            },
+                            viewAs: { name: links[0][2] },
+                            position: 'hs',
+                            popname: true,
+                            check(card) {
+                                return 10 - get.value(card);
+                            },
+                        };
+                    },
+                },
+                ai: {
+                    respondSha: true,
+                    respondShan: true,
+                    skillTagFilter(player, tag, arg) {
+                        if (!player.hasCards('hs', card => get.name(card) == 'minifightlongzhanCard')) return false;
+                    },
+                    order: 10,
+                    result: { player: 1 },
+                },
+                subSkill: { backup: {} },
             },
             //隐系列
             //徐庶
@@ -47786,6 +47953,7 @@ const packs = function () {
                         }
                     },
                     real: {
+                        cardSkill: true,
                         charlotte: true,
                         trigger: { player: 'useCard0' },
                         filter(event, playe) {
@@ -51413,9 +51581,12 @@ const packs = function () {
             minifightluanji: '乱击',
             minifightluanji_info: `你将手牌摸至X张，然后使用X张手牌当【万箭齐发】使用。（X为有${get.poptip('minifightpozhan')}的角色的“迫”的点数之和）`,
             minifightlongzhan: '龙战',
-            minifightlongzhan_info: `战场技。①当你累计使用或打出至少X张牌后，进入“长坂坡战场”。②处于“界桥战场”时，你手牌中的【杀】和【闪】均视为【杀/闪】且使用【杀】的次数上限+X。当此牌当作【杀】使用或打出时，你可以获得一名其他角色的一张牌；当此牌当作【闪】使用或打出时，你可以视为对一名其他角色使用一张【杀】。③当你累计使用或打出至少X张【杀/闪】后，退出“长坂坡战场”。（X为本局游戏进入战场的次数，至少为1，至多为7）`,
+            minifightlongzhan_info: `战场技。①当你累计使用或打出至少X张非虚拟牌后，进入“长坂坡战场”。②处于“长坂坡战场”时：1.你手牌中的【杀】和【闪】均视为【杀/闪】且使用【杀】的次数上限+X；2.当你使用或打出非虚拟的实体牌数为1的【杀】/【闪】时，你可以获得一名其他角色的一张牌/视为使用一张无次数限制的【杀】。③当你累计使用或打出至少X张非虚拟【杀/闪】后，退出“长坂坡战场”。（X为本局游戏进入战场的次数，至少为1，至多为7）`,
             minifightlixue: '沥血',
             minifightlixue_info: '锁定技。一名角色进入战场时，若你的护甲数小于5，你获得1点护甲；一名角色退出战场时，你摸两张牌。',
+            minifightlongzhanCard: '杀/闪',
+            minifightlongzhanCard_info: '此牌可以当【杀】或【闪】使用或打出。',
+            _minifightlongzhanCard_skill: '杀/闪',
             //隐
             Myin_xushu: '隐徐庶',
             Myin_yuji: '隐于吉',

@@ -361,6 +361,10 @@
             "size": 65972
         },
         {
+            "path": "audio/die/Mfight_zhaoyun.mp3",
+            "size": 43982
+        },
+        {
             "path": "audio/die/Mfire_zhurong.mp3",
             "size": 53774
         },
@@ -2037,12 +2041,28 @@
             "size": 44826
         },
         {
+            "path": "audio/skill/minifightlixue1.mp3",
+            "size": 41390
+        },
+        {
+            "path": "audio/skill/minifightlixue2.mp3",
+            "size": 44238
+        },
+        {
             "path": "audio/skill/minifightlizhan1.mp3",
             "size": 78992
         },
         {
             "path": "audio/skill/minifightlizhan2.mp3",
             "size": 82753
+        },
+        {
+            "path": "audio/skill/minifightlongzhan1.mp3",
+            "size": 32142
+        },
+        {
+            "path": "audio/skill/minifightlongzhan2.mp3",
+            "size": 26414
         },
         {
             "path": "audio/skill/minifightmingtan1.mp3",
@@ -9478,7 +9498,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 3143874
+            "size": 3153631
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
