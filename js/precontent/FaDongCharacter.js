@@ -64,7 +64,7 @@ const packs = function () {
                         mod: {
                             targetEnabled(card, player, target) {
                                 if (get.mode() !== 'identity' && target.isMinHp(true) && game.hasPlayer(current => {
-                                    return current.hasSkill('bilibili_fengying') && current.getFriends(true).includes(from) && current.getEnemies(true).includes(to);
+                                    return current.hasSkill('bilibili_fengying') && current.getFriends(true).includes(target) && current.getEnemies(true).includes(player);
                                 })) return false;
                             },
                         },
@@ -323,7 +323,7 @@ const packs = function () {
             FD_fengyaojun: '凤瑶军',
             bilibili_fengying: '凤营',
             bilibili_fengying_info: '锁定技，敌方角色不能使用牌指定体力值唯一最低的友方角色。',
-            bilibili_fengying_info: '锁定技，若你的体力值为全场唯一最低，则其他角色使用牌不能指定你为目标。',
+            bilibili_fengying_info_identity: '锁定技，若你的体力值为全场唯一最低，则其他角色使用牌不能指定你为目标。',
             FD_feixiongjunyou: '飞熊军右',
             bilibili_ruiqi: '锐骑',
             bilibili_ruiqi_info: '锁定技，友方角色摸牌阶段额外摸一张牌。',
