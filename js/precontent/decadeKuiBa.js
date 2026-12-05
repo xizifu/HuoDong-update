@@ -100,7 +100,7 @@ const packs = function () {
             kuiba_linyao: {
                 mod: {
                     targetEnabled(card, player, target) {
-                        if (get.mode() == 'identity' ? get.attitude(player, target) < 0 : target.isEnemyOf(player) && get.color(card) == 'red' && get.type2(card) == 'trick') return false;
+                        if (target.isEnemiesOf(player) && get.color(card) == 'red' && get.type2(card) == 'trick') return false;
                     },
                 },
                 audio: 'ext:活动武将/audio/skill:true',
@@ -456,14 +456,17 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { global: 'damageBegin4' },
                 filter(event, player) {
-                    return event.player != player && get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    return event.player != player && event.player.isFriendsOf(player);
                 },
                 forced: true,
                 logTarget: 'player',
                 content() {
                     trigger.num--;
                     player.loseHp();
-                    if (trigger.source) trigger.source.chooseToDiscard(3, 'he', true);
+                    if (trigger.source?.isIn()) {
+                        player.line(trigger.source, 'fire');
+                        trigger.source.chooseToDiscard(3, 'he', true, 'allowChooseAll');
+                    }
                 },
             },
             kuiba_lingzhan: {
@@ -471,7 +474,7 @@ const packs = function () {
                 trigger: { global: 'damageBegin2' },
                 usable: 1,
                 filter(event, player) {
-                    return player.countCards('he') && event.source && get.mode() == 'identity' ? get.attitude(player, event.source) > 0 : event.source.isFriendOf(player);
+                    return player.countCards('he') && event.source && event.source.isFriendsOf(player);
                 },
                 forced: true,
                 logTarget: 'source',
@@ -484,7 +487,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { global: 'useCardToTargeted' },
                 filter(event, player) {
-                    return event.card && event.card.name == 'sha' && event.player.countCards('h') && get.mode() == 'identity' ? get.attitude(player, event.target) > 0 : event.target.isFriendOf(player) && get.mode() == 'identity' ? get.attitude(player, event.player) < 0 : event.player.isEnemyOf(player);
+                    return event.card && event.card.name == 'sha' && event.player.countCards('h') && event.target.isFriendsOf(player) && event.player.isEnemiesOf(player);
                 },
                 forced: true,
                 logTarget: 'player',
@@ -511,7 +514,7 @@ const packs = function () {
                     if (!event.isFirstTarget || event.card.name !== 'sha') return false;
                     return player.countDiscardableCards(player, 'he') && game.hasPlayer(target => {
                         return !event.targets.includes(target) && lib.filter.targetEnabled2(event.card, event.player, target) && lib.filter.targetInRange(event.card, event.player, target);
-                    }) && get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    }) && event.player.isFriendsOf(player);
                 },
                 check(event, player) {
                     return game.hasPlayer(target => {
@@ -541,15 +544,15 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { global: 'damageBegin4' },
                 filter(event, player) {
-                    return event.player != player && get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    return event.player != player && event.player.isFriendsOf(player);
                 },
                 forced: true,
                 logTarget: 'player',
                 content() {
                     trigger.num--;
                     player.loseHp();
-                    game.asyncDraw([player, trigger.player]);
-                    trigger.player.draw();
+                    player.draw();
+                    trigger.player.draw(2);
                 },
             },
             kuiba_shengjie: {
@@ -557,7 +560,7 @@ const packs = function () {
                 trigger: { global: 'useCardToTargeted' },
                 filter(event, player) {
                     if (event.getParent('useCard').kuiba_shengjie) return false;
-                    return event.card && get.type(event.card) == 'trick' && player.countCards('he') && get.mode() == 'identity' ? get.attitude(player, event.target) > 0 : event.target.isFriendOf(player) && get.mode() == 'identity' ? get.attitude(player, event.player) < 0 : event.player.isEnemyOf(player);
+                    return event.card && get.type(event.card) == 'trick' && player.countCards('he') && event.target.isFriendsOf(player) && event.player.isEnemiesOf(player);
                 },
                 forced: true,
                 logTarget: 'targets',
@@ -571,7 +574,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { global: 'phaseJieshuBegin' },
                 filter(event, player) {
-                    return get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    return event.player.isFriendsOf(player);
                 },
                 forced: true,
                 logTarget: 'player',

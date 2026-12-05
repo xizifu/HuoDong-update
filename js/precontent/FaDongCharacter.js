@@ -44,7 +44,7 @@ const packs = function () {
                         mod: {
                             globalFrom(from, to, distance) {
                                 if (get.mode() !== 'identity' && game.hasPlayer(current => {
-                                    return current.hasSkill('bilibili_jingqi') && current.getFriends(true).includes(from) && current.getEnemies(true).includes(to);
+                                    return current.hasSkill('bilibili_jingqi') && current.getFriends(true).includes(from) && current.getEnemies().includes(to);
                                 })) return distance - 1;
                             },
                         },
@@ -64,7 +64,7 @@ const packs = function () {
                         mod: {
                             targetEnabled(card, player, target) {
                                 if (get.mode() !== 'identity' && target.isMinHp(true) && game.hasPlayer(current => {
-                                    return current.hasSkill('bilibili_fengying') && current.getFriends(true).includes(target) && current.getEnemies(true).includes(player);
+                                    return current.hasSkill('bilibili_fengying') && current.getFriends(true).includes(target) && current.getEnemies().includes(player);
                                 })) return false;
                             },
                         },

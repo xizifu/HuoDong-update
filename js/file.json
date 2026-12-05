@@ -9482,11 +9482,11 @@
         },
         {
             "path": "js/precontent/FaDongCharacter.js",
-            "size": 20841
+            "size": 20833
         },
         {
             "path": "js/precontent/HD_chaoshikong.js",
-            "size": 53479
+            "size": 53345
         },
         {
             "path": "js/precontent/MX_feihongyinxue.js",
@@ -9514,7 +9514,7 @@
         },
         {
             "path": "js/precontent/decadeKuiBa.js",
-            "size": 35849
+            "size": 35300
         },
         {
             "path": "js/precontent/decadeQiHuan.js",
@@ -9522,7 +9522,7 @@
         },
         {
             "path": "js/precontent/decadeZhuoGui.js",
-            "size": 59311
+            "size": 58773
         },
         {
             "path": "js/precontent/hezongkangqincharacter.js",

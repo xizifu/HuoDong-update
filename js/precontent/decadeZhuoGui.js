@@ -148,11 +148,11 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { player: 'phaseZhunbeiBegin' },
                 filter(event, player) {
-                    return game.hasPlayer(current => get.mode() == 'identity' ? get.attitude(player, current) < 0 : current.isEnemyOf(player))
+                    return player.getEnemies().length;
                 },
                 forced: true,
                 logTarget(event, player) {
-                    return game.filterPlayer(current => get.mode() == 'identity' ? get.attitude(player, current) < 0 : current.isEnemyOf(player)).randomGet()
+                    return player.getEnemies().randomGet();
                 },
                 async content(event, trigger, player) {
                     const target = event.targets[0];
@@ -370,7 +370,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 triggeer: { source: 'damageBegin2' },
                 filter(event, player) {
-                    return get.mode() == 'identity' ? get.attitude(player, event.player) < 0 : event.player.isEnemyOf(player) && event.player.getAllHistory('damage').length == 0;
+                    return event.player.isEnemiesOf(player) && event.player.getAllHistory('damage').length == 0;
                 },
                 forced: true,
                 logTarget: 'player',
@@ -381,6 +381,7 @@ const packs = function () {
                     if (result.color == 'red') trigger.num++;
                     else player.addTempSkills('rewansha');
                 },
+                derivation: 'rewansha',
             },
             ZGbingyi: {
                 audio: 'ext:活动武将/audio/skill:true',
@@ -450,7 +451,7 @@ const packs = function () {
                 trigger: { global: 'phaseJieshuBegin' },
                 filter(event, player) {
                     if (event.player.getHistory('sourceDamage').length && event.player.countMark('ZGanchao') == 0) return false;
-                    return get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    return event.player.isFriendsOf(player);
                 },
                 forced: true,
                 logTarget: 'player',
@@ -464,7 +465,7 @@ const packs = function () {
                         trigger: { global: 'phaseZhunbeiBegin' },
                         filter(event, player) {
                             if (event.player.countMark('ZGanchao') == 0) return false;
-                            return get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                            return event.player.isFriendsOf(player);
                         },
                         forced: true,
                         logTarget: 'player',
@@ -482,12 +483,12 @@ const packs = function () {
                         trigger: { player: 'phaseDrawBegin2', source: 'damageBegin2' },
                         filter(event, player) {
                             if (event.name == 'phaseDraw') return !event.numFixed;
-                            return get.mode() == 'identity' ? get.attitude(player, event.player) < 0 : event.player.isEnemyOf(player);
+                            return event.player.isEnemiesOf(player);
                         },
                         forced: true,
                         logTarget: 'player',
                         content() {
-                            trigger.num += player.countMark('ZGanchao_effect');
+                            trigger.num += player.countMark(event.name);
                         },
                     },
                 },
@@ -496,7 +497,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { player: 'useCardToPlayered' },
                 filter(event, player) {
-                    return player.isPhaseUsing() && event.target.countCards('he') && get.mode() == 'identity' ? get.attitude(player, event.target) < 0 : event.target.isEnemyOf(player) && (event.card.name == 'sha' || get.type2(event.card) == 'trick');
+                    return player.isPhaseUsing() && event.target.countCards('he') && event.target.isEnemiesOf(player) && (event.card.name == 'sha' || get.type2(event.card) == 'trick');
                 },
                 forced: true,
                 logTarget: 'target',
@@ -559,7 +560,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { global: 'phaseUseBegin' },
                 filter(event, player) {
-                    return event.player.countCards('h') > event.player.maxHp && get.mode() == 'identity' ? get.attitude(player, event.player) < 0 : event.player.isEnemyOf(player);
+                    return event.player.countCards('h') > event.player.maxHp && event.player.isEnemiesOf(player);
                 },
                 forced: true,
                 logTarget: 'player',
@@ -832,7 +833,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { player: 'phaseZhunbeiBegin' },
                 forced: true,
-                lolgTaget: () => game.filterPlayer().sortBySeat(),
+                logTaget: () => game.filterPlayer().sortBySeat(),
                 async content(event, trigger, player) {
                     const sha = get.autoViewAs({ name: 'sha', isCard: true });
                     for (const target of event.targets) {
@@ -942,7 +943,7 @@ const packs = function () {
             ZGmanji: '蛮击',
             ZGmanji_info: '当你使用【杀】指定唯一目标时，你可以弃置该目标角色的一张手牌。若此牌为【杀】，你令此【杀】对其造成的伤害+1，否则你获得此牌。',
             ZGeli: '恶力',
-            ZGeli_info: '锁定技，当你对一名敌方角色造成伤害时，若此伤害是该角色第一次受到伤害，你进行一次判定：若结果为红色，此伤害+1；若结果为黑色，你于本回合获得〖完杀〗。',
+            ZGeli_info: `锁定技，当你对一名敌方角色造成伤害时，若此伤害是该角色第一次受到伤害，你进行一次判定：若结果为红色，此伤害+1；若结果为黑色，你于本回合获得${get.poptip('rewansha')}。`,
             ZGbingyi: '病疑',
             ZGbingyi_info: '锁定技，每回合限一次，当你失去最后的手牌时，己方所有角色将手牌摸至六张。',
             ZGsuoxue: '索穴',
