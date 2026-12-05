@@ -4576,14 +4576,18 @@ const packs = function () {
                     player: 'enterGame',
                 },
                 filter(event, player) {
-                    if (!game.hasPlayer(target => target !== player && !target.hasSkill('lzdianhu2'))) return false;
+                    if (!game.hasPlayer(target => target !== player)) return false;
                     return event.name !== 'phase' || game.phaseNumber === 0;
                 },
                 forced: true,
                 content() {
                     'step 0'
+                    if (!game.hasPlayer(target => target !== player)) {
+                        event.finish();
+                        return;
+                    }
                     player.chooseTarget('请选择【点虎】的目标', lib.translate.lzdianhu_info, (card, player, target) => {
-                        return target != player && !target.hasSkill('lzdianhu2');
+                        return target != player;
                     }, true).set('ai', target => {
                         var att = get.attitude(_status.event.player, target);
                         if (att < 0) return -att + 3;
@@ -4594,7 +4598,7 @@ const packs = function () {
                         var target = result.targets[0];
                         player.line(target, 'green');
                         game.log(target, '成为了', '#g【点虎】', '的目标');
-                        target.setStorage('lzdianhu_mark', player, true);
+                        target.markAuto('lzdianhu_mark', [player]);
                         target.addSkill('lzdianhu_mark');
                     }
                 },
@@ -4602,10 +4606,10 @@ const packs = function () {
                 subSkill: {
                     draw: {
                         audio: 'xinfu_dianhu',
-                        trigger: { player: 'damageEnd' },
+                        trigger: { global: 'damageSource' },
                         filter(event, player) {
-                            if (!event.source?.isIn() || event.player.storage.lzdianhu_mark !== player) return false;
-                            return get.mode() === 'identity' ? get.attitude(player, event.source) > 0 : event.source.isFriendOf(player);
+                            if (!event.source?.isIn() || !event.player.getStorage('lzdianhu_mark').includes(player)) return false;
+                            return event.source.isFriendsOf(player);
                         },
                         forced: true,
                         logTarget: 'source',
@@ -4613,12 +4617,11 @@ const packs = function () {
                         content() {
                             trigger.source.draw();
                         },
-                        onremove: true,
                     },
                     mark: {
                         charlotte: true,
                         onremove: true,
-                        mark: 'character',
+                        mark: 'characters',
                         intro: { content: '当你受到来自$及其友方角色的1点伤害后，伤害来源摸一张牌' },
                     },
                 },
