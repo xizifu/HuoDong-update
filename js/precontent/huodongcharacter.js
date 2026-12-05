@@ -4549,14 +4549,15 @@ const packs = function () {
                     },
                 },
                 //这么臭的苏飞有存在的必要吗
+                //牢骚哥经典350234
                 ai: { threaten: 4.1145141919810 },
             },
             lztunjiang: {
                 audio: 'sptunjiang',
                 trigger: { global: 'phaseJieshuBegin' },
                 filter(event, player) {
-                    if (!event.player.hasHistory('damage')) return false;
-                    return get.mode() === 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    if (event.player.hasHistory('sourceDamage')) return false;
+                    return event.player.isFriendsOf(player);
                 },
                 async cost(event, trigger, player) {
                     event.result = await player.chooseTarget((card, player, target) => {
