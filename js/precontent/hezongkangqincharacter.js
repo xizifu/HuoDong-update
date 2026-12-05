@@ -295,7 +295,7 @@ const packs = function () {
                 async content(event, trigger, player) {
                     for (const target of event.targets.sortBySeat()) {
                         if (!target.isIn()) continue;
-                        const result = target.countDiscardableCards(target, 'h') ? await target.choosePlayerCard('h', '弃置一张手牌或失去1点体力', target).set('ai', card => {
+                        const result = target.countDiscardableCards(target, 'h') ? await target.chooseToDiscard('h', get.translation(player) + '对你发动了【掌政】', '弃置一张手牌或点击“取消”失去1点体力').set('ai', card => {
                             const player = get.player();
                             if (get.tag(card, 'recover') && player.hasValueTarget(card)) return 0;
                             if (get.effect(player, { name: 'losehp' }, player, player) > 0) return 0;

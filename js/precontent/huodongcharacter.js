@@ -12808,9 +12808,7 @@ const packs = function () {
                     const targets = event.targets.sortBySeat();
                     const bool = event.name != 'bollianhe_choice';
                     if (bool) {
-                        for (const target of targets) {
-                            await target.link(true);
-                        }
+                        for (const target of targets) await target.link(true);
                     }
                     const map = await game.chooseAnyOL(targets, get.info('bollianhe').chooseButtonx, [player]).forResult();
                     const list = [[], []];
@@ -12821,11 +12819,8 @@ const packs = function () {
                         const str = get.translation(player);
                         const controls = { 'draw': `令${str}摸一张牌`, 'gain': `令${str}获得其一张牌并翻面` }[choice];
                         game.log(target, '选择了', '#y' + controls);
-                        if (choice == 'draw') {
-                            list[0].push(target);
-                        } else {
-                            list[1].push(target);
-                        }
+                        if (choice == 'draw') list[0].push(target);
+                        else list[1].push(target);
                     }
                     if (list[0].length) {
                         for (const target of list[0].sortBySeat()) {
@@ -12857,7 +12852,7 @@ const packs = function () {
                         ], 'textbutton']
                     ], true).set('filterButton', button => {
                         const { player, source } = get.event();
-                        return button.link != 'gain' || player.countGainableCards(source, player !== source ? 'he' : 'e');
+                        return button.link != 'gain' || player.countGainableCards(source, 'he');
                     }).set('ai', button => {
                         const { player, source } = get.event();
                         const target = get.event().getParent().player;
