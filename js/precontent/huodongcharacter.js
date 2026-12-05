@@ -4687,7 +4687,7 @@ const packs = function () {
                 },
                 init(player, skill) {
                     player.addSkill(`${skill}_mark`);
-                    let list = game.filterPlayer2(i => i.isFriendOf(player), [], true);
+                    let list = player.getFriends(true, true);
                     let num = list.reduce((sum, i) => {
                         i.getAllHistory('sourceDamage', evt => sum += evt.num);
                         return sum;
@@ -4732,7 +4732,6 @@ const packs = function () {
                         audio: 'xinfu_xingzhao',
                         trigger: { global: 'phaseDiscardBefore' },
                         filter(event, player) {
-                            let list = game.filterPlayer2(i => i.isFriendOf(player), [], true);
                             return player.countMark('lzxingzhao') >= 6 && player.getFriends(true).includes(event.player);
                         },
                         forced: true,
@@ -4746,7 +4745,6 @@ const packs = function () {
                         audio: 'xinfu_xingzhao',
                         trigger: { global: 'roundStart' },
                         filter(event, player) {
-                            let list = game.filterPlayer2(i => i.isFriendOf(player), [], true);
                             return player.countMark('lzxingzhao') >= 12;
                         },
                         forced: true,
@@ -4754,7 +4752,7 @@ const packs = function () {
                         animationColor: 'water',
                         content() {
                             const me = game.me._trueMe || game.me;
-                            const winners = game.filterPlayer2(i => i.isFriendOf(player), [], true);
+                            const winners = player.getFriends();
                             game.over(player === me || winners.includes(me));
                         },
                     },
@@ -14674,7 +14672,7 @@ const packs = function () {
             lz_tangzi: '龙舟唐咨',
             lz_tangzi_ab: '唐咨',
             lzxingzhao: '兴棹',
-            lzxingzhao_info: '锁定技，若本局游戏中所有友方角色造成的伤害数不小于：<br><li>2，所有友方角色视为拥有技能〖恂恂〗；<br><li>4，所有友方角色使用装备牌时摸一张牌；<br><li>6，所有友方角色跳过弃牌阶段；<br><li>12，每轮开始时，你所属的阵营直接获得游戏胜利。',
+            lzxingzhao_info: `锁定技，若本局游戏中所有友方角色造成的伤害数不小于：<br><li>2，所有友方角色视为拥有${get.poptip('xz_xunxun')}；<br><li>4，所有友方角色使用装备牌时摸一张牌；<br><li>6，所有友方角色跳过弃牌阶段；<br><li>12，每轮开始时，你所属的阵营直接获得游戏胜利。`,
             boss_tz: '等阶特权·玩家方',
             boss_tz_sha: '出杀',
             boss_tz_sha_info: '出【杀】次数+1。',
