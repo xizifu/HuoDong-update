@@ -496,7 +496,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { global: 'phaseJieshuBegin' },
                 filter(event, player) {
-                    return event.player.countCards('he') && get.mode() == 'identity' ? get.attitude(player, event.player) > 0 : event.player.isFriendOf(player);
+                    return event.player.countCards('he') && event.player.isEnemiesOf(player);
                 },
                 forced: true,
                 logTarget: 'player',
