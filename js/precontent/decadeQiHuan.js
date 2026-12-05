@@ -580,18 +580,20 @@ const packs = function () {
                     var cards = [];
                     game.countPlayer(function (current) {
                         if (current == player || current.group != 'qun') return false;
-                        var evt = event.getl(current);
+                        var evt = trigger.getl(current);
                         if (evt?.cards2?.someInD('d')) cards.addArray(evt.cards2.filterInD('d'));
                     });
                     var card = cards.randomGet();
                     player.gain(card);
                     var targets = game.filterPlayer(function (current) {
                         if (current == player || current.group != 'qun') return false;
-                        var evt = event.getl(current);
+                        var evt = trigger.getl(current);
                         return evt?.cards2.filterInD('d').includes(card);
                     });
                     if (targets.length) {
-                        for (var i of targets) player.gain(i.getCards('hej').randomGets(1), i, 'giveAuto');
+                        for (const target of targets) {
+                            if (target.hasCards('hej')) player.gain(target.getCards('hej').randomGets(1), target, 'giveAuto');
+                        }
                     }
                 },
             },
