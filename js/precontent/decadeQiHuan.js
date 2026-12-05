@@ -97,19 +97,22 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:true',
                 trigger: { player: 'phaseUseBegin' },
                 filter(event, player) {
-                    return player.getEnemies().length > 0;
+                    const nanman = get.autoViewAs({ name: 'nanman', isCard: true });
+                    return player.getEnemies().some(current => player.canUse(nanman, current));
                 },
                 forced: true,
-                content() {
-                    'step 0'
-                    player.chooseUseTarget({ name: 'nanman' }, true, []);
-                    'step 1'
+                async content(event, trigger, player) {
+                    const nanman = get.autoViewAs({ name: 'nanman', isCard: true });
+                    const enemies = player.getEnemies().filter(current => player.canUse(nanman, current));
+                    if (!enemies.length) return;
+                    const next = player.useCard(nanman, enemies);
+                    await next;
                     if (!player.hasHistory('sourceDamage', function (evt) {
-                        var card = evt.card;
+                        const card = evt.card;
                         if (!card || card.name != 'nanman') return false;
-                        var evtx = evt.getParent('useCard');
-                        return evtx.card == card && evtx.getParent() == event;
-                    })) player.draw(3);
+                        const evtx = evt.getParent('useCard');
+                        return evtx.card == card && evtx == next;
+                    })) await player.draw(3);
                 },
             },
             QH_andu: {
