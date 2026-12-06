@@ -576,6 +576,7 @@ const packs = function () {
             Mnian_zhouyu: ['male', 'wu', 4, ['mininiansuhui', 'mininianchongzou', 'mininianying_Mnian_zhouyu']],
             Mnian_caopi: ['male', 'wei', 3, ['mininiandengji', 'mininianchengming', 'mininianying_Mnian_caopi', 'mininiansongwei'], ['zhu']],
             Mnian_sunquan: ['male', 'wu', 4, ['mininianquanheng', 'mininianrencai', 'mininianying_Mnian_sunquan'], ['forbidai']],
+            Mnian_dongzhuo: ['male', 'qun', 6, ['mininianlifan', 'mininianshucai', 'mininianying_Mnian_dongzhuo']],
             //战
             Mfight_huangzhong: ['male', 'shu', 4, ['minifightdingjun', 'minifightlizhan']],
             Mfight_zhangliao: ['male', 'wei', 4, ['minifightbiaoxi', 'minifightpozhen']],
@@ -44556,6 +44557,151 @@ const packs = function () {
                     if (result?.bool && result.cards?.length) await target.recast(result.cards);
                 },
             },
+            // 念董卓
+            mininianlifan: {
+                audio: 'ext:活动武将/audio/skill:2',
+                trigger: {
+                    global: 'roundStart',
+                    source: 'damageSource',
+                },
+                async content(event, trigger, player) {
+
+                },
+            },
+            mininianshucai: {
+                audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                usable: 1,
+                filter(event, player) {
+                    return game.hasPlayer(current => current != player);
+                },
+                filterTarget: lib.filter.notMe,
+                selectTarget: [1, 3],
+                multitarget: true,
+                multiline: true,
+                async content(event, trigger, player) {
+                    const { targets } = event;
+                    await game.asyncDraw(targets);
+                    player.addSkill(event.name + '_effect');
+                    player.markAuto(event.name + '_effect', targets);
+                },
+                ai: {
+                    order: 10,
+                    result: {
+                        player: 0.3,
+                        target: -1,
+                    },
+                },
+                subSkill: {
+                    effect: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: { content: '已给$钱' },
+                        trigger: { global: 'useCard1' },
+                        filter(event, player) {
+                            return player.getStorage('mininianshucai_effect').includes(event.player);
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            const target = trigger.player;
+                            player.unmarkAuto(event.name, [target]);
+                            if (!player.getStorage(event.name).length) player.removeSkill(event.name);
+                            player.when({ global: 'useCardAfter' }).filter(evt => evt == trigger && target.isIn()).step(async () => {
+                                const cards = target.getCards('h', card => lib.filter.canBeGained(card, target, player));
+                                if (cards.length) await player.gain(cards.randomGet(), target, 'giveAuto');
+                                const result = await player.chooseButton([
+                                    `疏财：你可以选择任意项`,
+                                    [
+                                        [
+                                            ['discard', `随机弃置一张手牌`],
+                                            ['draw', `令${get.translation(target)}摸一张牌`],
+                                            ['damage', '你受到1点伤害'],
+                                            ['recover', `令${get.translation(target)}回复1点体力`],
+                                        ],
+                                        'textbutton'
+                                    ]
+                                ]).set('selectButton', [1, 4]).set('allowChooseAll', true).set('filterButton', (button) => {
+                                    const { link } = button, { player, target } = get.event();
+                                    if (link == 'discard') return player.hasCards('h');
+                                    if (link == 'recover') return target.isDamaged();
+                                    return true;
+                                }).set('ai', button => {
+                                    const { link } = button, { player, target } = get.event();
+                                    if (link == 'discard' && get.effect(player, { name: 'guohe_copy', position: 'h' }, player, player) > 0) return 1;
+                                    if (link == 'draw' && get.effect(target, { name: 'draw' }, player, player) > 0) return 2;
+                                    if (link == 'damage' && get.damageEffect(target, player, player) > 0) return 2;
+                                    if (link == 'recover' && get.recoverEffect(target, player, player) > 0) return 2;
+                                    return 0;
+                                }).set('target', target).forResult();
+                                if (result?.bool) {
+                                    for (const link of result.links) {
+                                        if (link == 'discard') await player.randomDiscard('h');
+                                        else if (link == 'draw') await target.draw();
+                                        else if (link == 'damage') await player.damage();
+                                        else if (link == 'recover') await target.recover();
+                                    }
+                                }
+                            }).assign({ audio: 'mininianshucai', popup: true }).translation('疏财');
+                        },
+                    }
+                }
+            },
+            mininianying_Mnian_dongzhuo: {
+                audio: 'ext:活动武将/audio/skill:2',
+                trigger: {
+                    player: 'gainAfter',
+                    global: 'loseAsyncAfter',
+                },
+                getIndex(event, player) {
+                    return game.filterPlayer((current) => {
+                        if (current == player) return false;
+                        return event.getl?.(current)?.cards2?.some(card => event.getg?.(player)?.includes(card));
+                    }).sortBySeat();
+                },
+                filter(event, player, name, target) {
+                    return Object.keys(lib.skill).some(i => !player.getStorage('mininianying_Mnian_dongzhuo').includes(i) && get.info(i)?.nianyingSkill && get.info(i).nianyingFilter(event, player, name, target));
+                },
+                nianyingSkill: ['反攻倒算', '令当前回合角色对你指定的一名角色使用一张无次数限制的【杀】'],
+                nianyingFilter(event, player, name, target) {
+                    const currentPhase = _status.currentPhase;
+                    return currentPhase?.isIn() && get.itemtype(target) == 'player' && game.hasPlayer(current => current.inRange(target));
+                },
+                usable: 1,
+                async cost(event, trigger, player) {
+                    const skills = Object.keys(lib.skill).filter(i => !player.getStorage(event.skill).includes(i) && get.info(i)?.nianyingSkill && get.info(i).nianyingFilter(trigger, player, event.triggername, event.indexedData)).map(i => [i, get.info(i).nianyingSkill[0], get.info(i).nianyingSkill[1]]);
+                    const result = await player.chooseControl(skills.map(i => i[1]), 'cancel2')
+                        .set('prompt', get.prompt(event.skill)).set('prompt2', '选择一项念影效果执行')
+                        .set('displayIndex', false)
+                        .set('choiceList', skills.map(i => {
+                            return '<div class="skill">' + i[1] + (i[0] !== event.skill ? '（限定）' : '') + '</div><div>' + i[2] + '</div>';
+                        })).set('ai', () => get.event().controls.randomGet()).forResult();
+                    if (result?.control && result.control !== 'cancel2' && typeof result.index === 'number') event.result = { bool: true, cost_data: skills[result.index] };
+                },
+                async content(event, trigger, player) {
+                    const choice = event.cost_data;
+                    player.popup(choice[1]);
+                    game.log(player, '选择了', '#g' + choice[1]);
+                    if (choice[0] !== event.name) player.markAuto(event.name, [choice[0]]);
+                    await lib.skill[choice[0]].nianyingContent(player, event.indexedData);
+                },
+
+                async nianyingContent(player, target) {
+                    const currentPhase = _status.currentPhase;
+                    if (!currentPhase?.isIn()) return;
+                    player.line(currentPhase);
+                    const sha = get.autoViewAs({ name: 'sha', isCard: true });
+                    const result = await currentPhase.chooseToUse(function (card, player, event) {
+                        if (get.name(card) !== 'sha') return false;
+                        return lib.filter.filterCard.apply(this, arguments);
+                    }, `反攻倒算：对${get.translation(target)}使用一张【杀】，或令${get.translation(player)}视为对你使用一张【杀】`).set('filterTarget', function (card, player, target) {
+                        const source = get.event().sourcex;
+                        if (target !== source && !ui.selected.targets.includes(source)) return false;
+                        return lib.filter.filterTarget.apply(this, arguments);
+                    }).set('targetRequired', true).set('complexSelect', true).set('complexTarget', true).set('sourcex', player).set('addCount', false).forResult();
+                    if (!result?.bool && player.canUse(sha, currentPhase, false)) await player.useCard(sha, currentPhase, false);
+                },
+            },
             //战
             //战黄忠
             minifightdingjun: {
@@ -51458,6 +51604,7 @@ const packs = function () {
             Mnian_zhouyu: '念周瑜',
             Mnian_caopi: '念曹丕',
             Mnian_sunquan: '念孙权',
+            Mnian_dongzhuo: '念董卓',
             mininiandingluan: '定乱',
             mininiandingluan_info: `每回合限一次，回合开始时或当你受到伤害时，若默认势力和场上的势力的并集存在非蜀势力和你此前未因“定乱”成功的势力，则你可以进行一次${get.poptip({
                 id: 'mininiandingluan_定乱',
@@ -51526,6 +51673,12 @@ const packs = function () {
             mininianrencai_info: '每回合限一次，一名角色重铸牌时，你可以选择一项：①使用本次进入弃牌堆的一张牌，然后获得其余进入弃牌堆的牌；②获得本次进入弃牌堆的牌。',
             mininianying_Mnian_sunquan: '念影',
             mininianying_Mnian_sunquan_info: '每回合限一次，一名角色回复或失去体力后，你可以选择一个存在“念影”效果的技能的“念影”效果执行。',
+            mininianlifan: '理烦',
+            mininianlifan_info: '①每轮开始时或当你造成伤害后，你可以进行一次“理烦”，然后你可以令一名角色获得本次梳理出的“烦”。②当有“烦”的角色死亡时，你可以转移其所有的“烦”至一名其他角色。',
+            mininianshucai: '疏财',
+            mininianshucai_info: '出牌阶段限一次，你可以令至多三名其他角色各摸一张牌；然后当其下次使用牌后，你随机获得其一张牌且可以选择任意项：1.你随机弃置一张手牌；2.令其摸一张牌；2.你受到1点伤害；4.令其回复1点体力。',
+            mininianying_Mnian_dongzhuo: '念影',
+            mininianying_Mnian_dongzhuo_info: '每回合限一次，当你获得其他角色的牌后，你可以选择一个存在“念影”效果的技能的“念影”效果执行。',
             //战
             Mfight_huangzhong: '战黄忠',
             Mfight_zhangliao: '战张辽',
@@ -52392,6 +52545,13 @@ const packs = function () {
             '#ext:活动武将/audio/skill/minifightlixue1': '出阵一身血，回马再争锋。',
             '#ext:活动武将/audio/skill/minifightlixue2': '来回皆血路，征蹄作鼓声。',
             '#ext:活动武将/audio/die/Mfight_zhaoyun:die': '若早绝其后路，何至于此。',
+            '#ext:活动武将/audio/skill/mininianlifan1': '小惠如钩，恩义如线，债织的慢，财收的紧！',
+            '#ext:活动武将/audio/skill/mininianlifan2': '债网缠身，不理其烦，一一梳之，如穴得气。',
+            '#ext:活动武将/audio/skill/mininianshucai1': '疏财于外，敛权于内，施小惠而执大柄。',
+            '#ext:活动武将/audio/skill/mininianshucai2': '吾以财为兵，以债为域；疏之愈广，收之愈固。',
+            '#ext:活动武将/audio/skill/mininianying_Mnian_dongzhuo1': '本利已积，情面已尽；今日清算，欠少收多！',
+            '#ext:活动武将/audio/skill/mininianying_Mnian_dongzhuo2': '天下皆可争，唯欠债还钱不可争！',
+            '#ext:活动武将/audio/die/Mnian_dongzhuo:die': '此债不销！此债不销！',
         },
     };
     MiNikill_sight();//加载欢杀界面逻辑

@@ -441,6 +441,10 @@
             "size": 64989
         },
         {
+            "path": "audio/die/Mnian_dongzhuo.mp3",
+            "size": 58752
+        },
+        {
             "path": "audio/die/Mnian_lvbu.mp3",
             "size": 60788
         },
@@ -1095,10 +1099,6 @@
         {
             "path": "audio/effect/throw.mp3",
             "size": 6939
-        },
-        {
-            "path": "audio/skill/Mnian_caopi.mp3",
-            "size": 64989
         },
         {
             "path": "audio/skill/QH_andu.mp3",
@@ -2921,6 +2921,14 @@
             "size": 48404
         },
         {
+            "path": "audio/skill/mininianlifan1.mp3",
+            "size": 93600
+        },
+        {
+            "path": "audio/skill/mininianlifan2.mp3",
+            "size": 97056
+        },
+        {
             "path": "audio/skill/mininianquanheng1.mp3",
             "size": 60768
         },
@@ -2935,6 +2943,14 @@
         {
             "path": "audio/skill/mininianrencai2.mp3",
             "size": 50112
+        },
+        {
+            "path": "audio/skill/mininianshucai1.mp3",
+            "size": 87264
+        },
+        {
+            "path": "audio/skill/mininianshucai2.mp3",
+            "size": 92160
         },
         {
             "path": "audio/skill/mininiansongwei1.mp3",
@@ -2967,6 +2983,14 @@
         {
             "path": "audio/skill/mininianying_Mnian_caopi2.mp3",
             "size": 58002
+        },
+        {
+            "path": "audio/skill/mininianying_Mnian_dongzhuo1.mp3",
+            "size": 90144
+        },
+        {
+            "path": "audio/skill/mininianying_Mnian_dongzhuo2.mp3",
+            "size": 73728
         },
         {
             "path": "audio/skill/mininianying_Mnian_lvbu1.mp3",
@@ -7421,6 +7445,10 @@
             "size": 144904
         },
         {
+            "path": "image/character/Mnian_dongzhuo.jpg",
+            "size": 132310
+        },
+        {
             "path": "image/character/Mnian_lvbu.jpg",
             "size": 148483
         },
@@ -9498,7 +9526,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 3153631
+            "size": 3165004
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9534,7 +9562,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47566
+            "size": 47584
         },
         {
             "path": "js/precontent/模板.js",
