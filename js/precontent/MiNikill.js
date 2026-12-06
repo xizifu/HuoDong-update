@@ -41,13 +41,16 @@ const packs = function () {
                     ...['ganning'].map(i => `yj_${i}`),
                 ].map(i => `Mbaby_${i}`),
                 MiNi_yueCharacter: ['zhouyu', 'xiaoqiao', 'caiwenji', 'zhoufei', 'diaochan', 'daqiao'].map(i => `Mbaby_yue_${i}`),
-                MiNi_miaoKill: ['bulianshi', 'mayunlu', 'guanyinping', 'caoying', 'caiwenji', 'diaochan', 'caifuren', 'zhangxingcai', 'zhurong', 'huangyueying', 'daqiao', 'wangyi', 'zhangchunhua', 'zhenji', 'sunshangxiang', 'xiaoqiao', 'lvlingqi'].map(i => `Mmiao_${i}`),
+                MiNi_miaoKill: ['dongbai', 'bulianshi', 'mayunlu', 'guanyinping', 'caoying', 'caiwenji', 'diaochan', 'caifuren', 'zhangxingcai', 'zhurong', 'huangyueying', 'daqiao', 'wangyi', 'zhangchunhua', 'zhenji', 'sunshangxiang', 'xiaoqiao', 'lvlingqi'].map(i => `Mmiao_${i}`),
                 MiNi_nianKill: ['sunquan', 'caopi', 'zhugeliang', 'lvbu', 'zhouyu'].map(i => `Mnian_${i}`),
                 MiNi_fightKill: ['huangzhong', 'zhangliao', 'luxun', 'dianwei', 'machao', 'jiangwei', 'lvmeng', 'yuanshao', 'zhaoyun'].map(i => `Mfight_${i}`),
                 MiNi_yinKill: ['jiaxu', 'yuji', 'xushu'].map(i => `Myin_${i}`),
                 MiNi_fireKill: ['zhurong'].map(i => `Mfire_${i}`),
                 MiNi_qingKill: ['lvdiao', 'lvbu', 'diaochan'].map(i => `Mqing_${i}`),
-                MiNi_yuKill: ['ganfuren', 'bianfuren', 'wuguotai', 'caifuren'].map(i => `Myu_${i}`),
+                MiNi_yuKill: [
+                    ...['ganfuren', 'bianfuren', 'wuguotai', 'caifuren'].map(i => `Myu_${i}`),
+                    ...['sunluban', 'sunluyu'].map(i => `Mhu_${i}`),
+                ],
                 MiNi_shengzhiyifa: ['jingwei', 'sunwukong', 'dalanmao', 'libai', 'change', 'nvwa', 'tunxingmenglix', 'xiaoshan'].map(i => `Mbaby_${i}`),
             },
         },
@@ -570,6 +573,7 @@ const packs = function () {
             Mmiao_guanyinping: ['female', 'shu', 4, ['minimiaowuji', 'minimiaohuxiao', 'minidoumao']],
             Mmiao_mayunlu: ['female', 'shu', 4, ['minimiaoyuma', 'minimiaofengpo', 'minidoumao']],
             Mmiao_bulianshi: ['female', 'wu', 3, ['minimiaoanxu', 'minimiaozhuiyi', 'minidoumao']],
+            Mmiao_dongbai: ['female', 'qun', 3, ['minimiaolianzhu', 'minimiaoxiahui', 'minidoumao']],
             //念
             Mnian_zhugeliang: ['male', 'shu', 3, ['mininiandingluan', 'mininianliaoyuan', 'mininianying_Mnian_zhugeliang'], ['name:诸葛|亮', 'clan:琅琊诸葛氏']],
             Mnian_lvbu: ['male', 'qun', 5, ['mininiantazhen', 'mininiandoupo', 'mininianying_Mnian_lvbu']],
@@ -602,6 +606,8 @@ const packs = function () {
             Myu_bianfuren: ['female', 'wei', 3, ['miniyuqingxiao', 'miniyulingyu'], ['name:卞|null']],
             Myu_wuguotai: ['female', 'wu', 3, ['miniyushiyu', 'miniyuquanyu'], ['name:吴|null']],
             Myu_caifuren: ['female', 'qun', 3, ['miniyujiaoyin', 'miniyumeiyu'], ['name:蔡|null']],
+            Mhu_sunluban: ['female', 'wu', 3, ['minihuyingning', 'minihuzhanghu'], ['extraCharacter:Mhu_sunluyu']],
+            Mhu_sunluyu: ['female', 'wu', 3, ['minihuhubu', 'minihurenyou'], ['extraCharacter:Mhu_sunluban']],
         },
         characterIntro: {
             Mbaby_change: '嫦娥，中国古代神话中的人物，又名恒我、恒娥、姮娥、常娥、素娥，羿之妻，因偷吃了不死药而飞升至月宫。嫦娥的故事最早出现在商朝卦书 《归藏》。而嫦娥奔月的完整故事最早记载于西汉《淮南子·览冥训》。东汉时期，嫦娥与羿的夫妻关系确立，而嫦娥在进入月宫后变成了捣药的蟾蜍。南北朝以后，嫦娥的形象回归为女儿身。汉画像中，嫦娥人头蛇身，头梳高髻，身着宽袖长襦，身后长尾上饰有倒钩状细短羽毛。南北朝以后，嫦娥的形象被描绘成绝世美女。南朝陈后主陈叔宝曾把宠妃张丽华比作嫦娥。唐朝诗人白居易曾用嫦娥夸赞邻家少女不可多得的容貌。',
@@ -41191,6 +41197,13 @@ const packs = function () {
                 },
                 derivation: 'minidoumao',
             },
+            // 喵董白
+            minimiaolianzhu: {
+                audio: 'ext:活动武将/audio/skill:2',
+            },
+            minimiaoxiahui: {
+                audio: 'ext:活动武将/audio/skill:2',
+            },
             //念
             mininiandingluan: {
                 audio: 'ext:活动武将/audio/skill:2',
@@ -49139,6 +49152,20 @@ const packs = function () {
                     }
                 }
             },
+            // 虎孙鲁班
+            minihuyingning: {
+                audio: 'ext:活动武将/audio/skill:2',
+            },
+            minihuzhanghu: {
+                audio: 'ext:活动武将/audio/skill:2',
+            },
+            // 虎孙鲁育
+            minihuhubu: {
+                audio: 'ext:活动武将/audio/skill:2',
+            },
+            minihurenyou: {
+                audio: 'ext:活动武将/audio/skill:2',
+            },
         },
         dynamicTranslate: {
             minizhongjian(player) {
@@ -49349,7 +49376,7 @@ const packs = function () {
             MiNi_yinKill: '欢乐三国杀·隐系列',
             MiNi_fireKill: '欢乐三国杀·焰系列',
             MiNi_qingKill: '欢乐三国杀·七夕系列',
-            MiNi_yuKill: '欢乐三国杀·御系列',
+            MiNi_yuKill: '欢乐三国杀·盟系列',
             MiNi_shengzhiyifa: '欢乐三国杀·限时地主',
             //牌
             miniyanxiao_card: '言笑',
@@ -50960,7 +50987,7 @@ const packs = function () {
             minilianzhu: '连诛',
             minilianzhu_info: '出牌阶段限一次，你可将一张牌交给一名其他角色。若此牌为红色，你摸两张牌或回复1点体力。若此牌为黑色，目标角色选择一项：①弃置两张牌；②令你摸两张牌。',
             minixiahui: '黠慧',
-            minixiahui_info: '锁定技，①你的黑色牌不计入手牌上限。②当有其他角色获得你的黑色牌后，其于下次扣减体力前不能使用，打出，弃置这些牌。③一名其他角色的回合结束时，若其本回合失去过“黠慧”牌，则其失去1点体力。',
+            minixiahui_info: '锁定技。①你的黑色牌不计入手牌上限。②当有其他角色获得你的黑色牌后，其于下次扣减体力前不能使用，打出，弃置这些牌。③一名其他角色的回合结束时，若其本回合失去过“黠慧”牌，则其失去1点体力。',
             minilveming: '掠命',
             minilveming_info: '出牌阶段限一次，你可以选择一名装备区牌数不大于你的的角色，令其选择一个点数，然后你进行判定：若点数相同，你对其造成2点伤害；若点数不同，则你随机获得其区域内的一张牌。',
             minitunjun: '屯军',
@@ -51522,6 +51549,7 @@ const packs = function () {
             Mmiao_guanyinping: '喵关银屏',
             Mmiao_mayunlu: '喵马云騄',
             Mmiao_bulianshi: '喵步练师',
+            Mmiao_dongbai: '喵董白',
             minidoumao: '逗猫',
             minidoumao_info: '①回合开始时，你可以弃置一张牌并选择一名其他角色，你失去〖逗猫〗并令其获得〖逗猫〗，然后其摸一张牌。②回合结束时，你弃置一张牌。',
             minimiaobeige: '悲歌',
@@ -51598,6 +51626,10 @@ const packs = function () {
             minimiaoanxu_info: `出牌阶段开始或结束时，你可以令一名角色获得另一名角色区域内的一张牌，若：1.获得牌的角色拥有${get.poptip('minidoumao')}，你摸两张牌并令其回复1点体力；2.失去牌的角色拥有${get.poptip('minidoumao')}，你获得其一张牌并令其失去1点体力。`,
             minimiaozhuiyi: '追忆',
             minimiaozhuiyi_info: `当你进入濒死状态时，你可以令一名不为令你进入濒死的角色的其他角色摸三张牌并回复1点体力。若你拥有${get.poptip('minidoumao')}，你可以选择自己为目标，然后发动${get.poptip('minidoumao')}；否则你可以获得${get.poptip('minidoumao')}。`,
+            minimiaolianzhu: '连诛',
+            minimiaolianzhu_info: `①出牌阶段限一次，你可以展示并交给一名其他角色一张牌，称为“连诛”牌。②当其他角色获得“连诛”牌后，其选择一项（若其拥有${get.poptip('minidoumao')}，则改为你选择一项）：1.交给你另一张牌，然后将“连诛”牌交给其上家；2.交给你另两张牌，然后将“连诛”牌交给你。然后你摸X张牌（X为此次传递流程中此牌经过的角色数）。③你使用”连诛“牌无法响应且可指定任意拥有过其的角色为额外目标。`,
+            minimiaoxiahui: '黠慧',
+            minimiaoxiahui_info: `锁定技。①你的黑色牌不计入手牌上限（若你拥有${get.poptip('minidoumao')}则改为所有牌）。②当其他角色获得“连诛”牌或你的牌后，其不能使用、打出、弃置这些牌直到其体力值减少。③你对本回合拥有过“连诛”牌的角色使用牌无距离和次数限制。`,
             //念
             Mnian_zhugeliang: '念诸葛亮',
             Mnian_lvbu: '念吕布',
@@ -51831,12 +51863,14 @@ const packs = function () {
             miniqingzhan_info: '出牌阶段限一次，你可以选择一名其他角色A，你与其轮流选择一项：1.对对方使用一张无距离和次数限制的【杀】；2.失去1点体力。若A为你的“情敌”，则重复此流程直到你与其中的一名角色进入濒死。',
             miniqingyuan: '情援',
             miniqingyuan_info: '锁定技。①当你对一名角色造成伤害后或成为一名角色使用的伤害牌的目标时，你摸一张牌，若该角色为你的“情敌”，则你随机弃置其一张手牌。②每轮开始时，你可以选择一名没有〖情援〗的非“情敌”角色，直到本轮结束，你失去〖情援①〗，其获得〖情援①〗。',
-            //御
+            //盟
             Myu_ganfuren: '御甘夫人',
             Myu_bianfuren: '御卞夫人',
             Myu_wuguotai: '御吴国太',
             Myu_wuguotai_ab: '御吴夫人',
             Myu_caifuren: '御蔡夫人',
+            Mhu_sunluban: '虎孙鲁班',
+            Mhu_sunluyu: '虎孙鲁育',
             miniyushuming: '淑鸣',
             miniyushuming_info: '当你使用与你使用的上一张牌花色不同的牌时，你可以弃置一名其他角色的一张牌，若弃置的牌与你使用的牌花色相同，则你摸一张牌。',
             miniyuxianyu: '贤御',
@@ -51865,6 +51899,24 @@ const packs = function () {
                 let suits = ['heart', 'diamond', 'spade', 'club'].filter(suit => (game.getExtensionConfig('活动武将', `miniyumeiyu_suit`) || ['spade']).includes(suit)).map(suit => get.translation(suit)).join('');
                 return `出牌阶段限一次。你可以将任意张花色相同的${suits}牌当结算等量次的【顺手牵羊】使用，你以此此法获得的牌不计入你的手牌上限，且当失去最后一张以此法获得的牌后，你回复1点体力或令本技能本阶段发动次数+1。`;
             })(),
+            minihuyingning: '嘤咛',
+            minihuyingning_info: `①出牌阶段限三次，你可以将两张花色或类别相同的牌当【无中生有】使用。本回合以此法获得四种花色的牌后，令你和一名其他角色的非锁定技本回合失效。②你的【无中生有】摸牌数+1。`,
+            minihuzhanghu: '仗虎',
+            minihuzhanghu_info: `当你受到伤害后，你可以摸一张牌，然后你可以交给一名其他角色任意张手牌，并将手牌摸至全场最多（最多摸至五张）。然后若你拥有${get.poptip({
+                id: 'characterx_Mhu_sunluyu',
+                name: '虎孙鲁育',
+                type: 'character',
+                dialog: 'characterDialog',
+            })}，你可以变更武将牌为其。`,
+            minihuhubu: '虎步',
+            minihuhubu_info: '每回合每种牌名限一次，出牌阶段，你可以重铸一张基本牌。若本回合你以此法重铸了：两张牌，你可令一名角色回复1点体力；三张牌，你可对一名角色造成1点伤害。',
+            minihurenyou: '仁悠',
+            minihurenyou_info: `每回合限三次，当你造成伤害后，你可以获得手牌不少于你的一名其他角色一张手牌，并令一名角色将手牌弃至全场最少。然后若你拥有${get.poptip({
+                id: 'characterx_Mhu_sunluban',
+                name: '虎孙鲁班',
+                type: 'character',
+                dialog: 'characterDialog',
+            })}，你可以变更武将牌为其。`,
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/minidoumao1': '喵～呜～',
@@ -52552,6 +52604,21 @@ const packs = function () {
             '#ext:活动武将/audio/skill/mininianying_Mnian_dongzhuo1': '本利已积，情面已尽；今日清算，欠少收多！',
             '#ext:活动武将/audio/skill/mininianying_Mnian_dongzhuo2': '天下皆可争，唯欠债还钱不可争！',
             '#ext:活动武将/audio/die/Mnian_dongzhuo:die': '此债不销！此债不销！',
+            '#ext:活动武将/audio/skill/minimiaolianzhu1': '入我钳网者，债自连之，逃不掉哦。',
+            '#ext:活动武将/audio/skill/minimiaolianzhu2': '收一网而赢满仓。',
+            '#ext:活动武将/audio/skill/minimiaoxiahui1': '尔等如鱼吞饵，我自提线。',
+            '#ext:活动武将/audio/skill/minimiaoxiahui2': '驭人如弄雀，取利若秋收。',
+            '#ext:活动武将/audio/die/Mmiao_dongbai:die': '欺我年幼，来日爷爷登门，连本带利一并收！',
+            '#ext:活动武将/audio/skill/minihuyingning1': '歌音换羽移宫，换得满座欢容。',
+            '#ext:活动武将/audio/skill/minihuyingning2': '一歌令人悲，再歌令人喜，忧乐如转指。',
+            '#ext:活动武将/audio/skill/minihuzhanghu1': '含羞倚笑不成歌，敛袖回身仗虎和。',
+            '#ext:活动武将/audio/skill/minihuzhanghu2': '回身顿趾迅且轻，徘徊复进为新声。',
+            '#ext:活动武将/audio/die/Mhu_sunluban:die': '舞罢香无迹，歌残翠未收……',
+            '#ext:活动武将/audio/skill/minihuhubu1': '踏地为节，缓则回春，急则夺息。',
+            '#ext:活动武将/audio/skill/minihuhubu2': '足尖轻点，福泽自生。',
+            '#ext:活动武将/audio/skill/minihurenyou1': '花开次第，先后争妍，下面看姐姐表演！',
+            '#ext:活动武将/audio/skill/minihurenyou2': '莫嫌此舞短，新花胜旧花。',
+            '#ext:活动武将/audio/die/Mhu_sunluyu:die': '舞尽歌阑，小女子先退下了……',
         },
     };
     MiNikill_sight();//加载欢杀界面逻辑
@@ -52601,6 +52668,7 @@ const packs = function () {
             else if (MiNikill.translate[i].startsWith('焰')) MiNikill.translate[i + '_prefix'] = '焰';
             else if (MiNikill.translate[i].startsWith('情')) MiNikill.translate[i + '_prefix'] = '情';
             else if (MiNikill.translate[i].startsWith('御')) MiNikill.translate[i + '_prefix'] = '御';
+            else if (MiNikill.translate[i].startsWith('虎')) MiNikill.translate[i + '_prefix'] = '虎';
         }
     }
     lib.namePrefix.set('喵', {
@@ -52626,6 +52694,10 @@ const packs = function () {
     lib.namePrefix.set('御', {
         color: '#f9b9e4',
         showName: '♘',
+    });
+    lib.namePrefix.set('虎', {
+        color: '#f9b883',
+        showName: '🐯',
     });
     lib.namePrefix.set('欢杀', {
         color: '#ff6a6a',

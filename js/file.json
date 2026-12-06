@@ -369,6 +369,14 @@
             "size": 53774
         },
         {
+            "path": "audio/die/Mhu_sunluban.mp3",
+            "size": 50400
+        },
+        {
+            "path": "audio/die/Mhu_sunluyu.mp3",
+            "size": 47808
+        },
+        {
             "path": "audio/die/Mmiao_bulianshi.mp3",
             "size": 33408
         },
@@ -391,6 +399,10 @@
         {
             "path": "audio/die/Mmiao_diaochan.mp3",
             "size": 48787
+        },
+        {
+            "path": "audio/die/Mmiao_dongbai.mp3",
+            "size": 66816
         },
         {
             "path": "audio/die/Mmiao_guanyinping.mp3",
@@ -2257,6 +2269,14 @@
             "size": 15483
         },
         {
+            "path": "audio/skill/minihuhubu1.mp3",
+            "size": 45216
+        },
+        {
+            "path": "audio/skill/minihuhubu2.mp3",
+            "size": 29952
+        },
+        {
             "path": "audio/skill/minihuimin1.mp3",
             "size": 69350
         },
@@ -2291,6 +2311,30 @@
         {
             "path": "audio/skill/minihuoxin2.mp3",
             "size": 15670
+        },
+        {
+            "path": "audio/skill/minihurenyou1.mp3",
+            "size": 56736
+        },
+        {
+            "path": "audio/skill/minihurenyou2.mp3",
+            "size": 37728
+        },
+        {
+            "path": "audio/skill/minihuyingning1.mp3",
+            "size": 43488
+        },
+        {
+            "path": "audio/skill/minihuyingning2.mp3",
+            "size": 59904
+        },
+        {
+            "path": "audio/skill/minihuzhanghu1.mp3",
+            "size": 64512
+        },
+        {
+            "path": "audio/skill/minihuzhanghu2.mp3",
+            "size": 69120
         },
         {
             "path": "audio/skill/minijiangchi_Mnian_caopi.mp3",
@@ -2681,6 +2725,14 @@
             "size": 43568
         },
         {
+            "path": "audio/skill/minimiaolianzhu1.mp3",
+            "size": 60192
+        },
+        {
+            "path": "audio/skill/minimiaolianzhu2.mp3",
+            "size": 33120
+        },
+        {
             "path": "audio/skill/minimiaolieren1.mp3",
             "size": 41433
         },
@@ -2791,6 +2843,14 @@
         {
             "path": "audio/skill/minimiaowuji2.mp3",
             "size": 28839
+        },
+        {
+            "path": "audio/skill/minimiaoxiahui1.mp3",
+            "size": 44928
+        },
+        {
+            "path": "audio/skill/minimiaoxiahui2.mp3",
+            "size": 42912
         },
         {
             "path": "audio/skill/minimiaoxianzhou1.mp3",
@@ -7373,6 +7433,14 @@
             "size": 140705
         },
         {
+            "path": "image/character/Mhu_sunluban.jpg",
+            "size": 178670
+        },
+        {
+            "path": "image/character/Mhu_sunluyu.jpg",
+            "size": 183962
+        },
+        {
             "path": "image/character/Mmiao_bulianshi.jpg",
             "size": 162422
         },
@@ -7395,6 +7463,10 @@
         {
             "path": "image/character/Mmiao_diaochan.jpg",
             "size": 124527
+        },
+        {
+            "path": "image/character/Mmiao_dongbai.jpg",
+            "size": 116202
         },
         {
             "path": "image/character/Mmiao_guanyinping.jpg",
@@ -9526,7 +9598,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 3165004
+            "size": 3170738
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9562,7 +9634,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47584
+            "size": 47632
         },
         {
             "path": "js/precontent/模板.js",
