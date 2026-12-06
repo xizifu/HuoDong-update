@@ -44577,8 +44577,292 @@ const packs = function () {
                     global: 'roundStart',
                     source: 'damageSource',
                 },
+                frequent: true,
                 async content(event, trigger, player) {
-
+                    const CHARS = ['贪', '嗔', '痴', '慢', '疑', '恶'];
+                    const COLORS = ['#5fa8ff', '#b388ff', '#ff9ec9', '#93e07a', '#ffd84d', '#ff6f61'];
+                    const TIME_LIMIT = 30;
+                    event.videoId = lib.status.videoId++;
+                    if (player.isUnderControl()) game.swapPlayerAuto(player);
+                    game.broadcastAll((player, videoId) => {
+                        if (game.me !== player) {
+                            const dialog = ui.create.dialog(`${get.translation(player)}正在进行“理烦”...`);
+                            dialog.videoId = videoId;
+                            dialog.open();
+                        }
+                    }, player, event.videoId);
+                    const playerPlay = function (player, gid, CHARS, COLORS, TIME_LIMIT) {
+                        const { promise, resolve } = Promise.withResolvers();
+                        const N = CHARS.length;
+                        const SLOTS = N + 2;
+                        const W = 720, H = 448, TOP_Y = 40, BOTTOM_Y = 402, MARGIN = 60;
+                        const topGap = (W - MARGIN * 2) / Math.max(1, N - 1);
+                        const slotGap = (W - MARGIN * 2) / (SLOTS - 1);
+                        const topX = i => MARGIN + i * topGap;
+                        const slotX = s => MARGIN + s * slotGap;
+                        let slot, guard = 0;
+                        const crossCount = a => { let c = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if ((i - j) * (a[i] - a[j]) < 0) c++; return c; };
+                        const emptiesOf = a => { const u = {}; for (let i = 0; i < N; i++) u[a[i]] = 1; const o = []; for (let p = 0; p < SLOTS; p++) if (!u[p]) o.push(p); return o; };
+                        do {
+                            slot = [...Array(N).keys()];
+                            for (let s = 0, steps = N * 16 + 12; s < steps; s++) { const e = emptiesOf(slot); if (!e.length) break; slot[Math.floor(Math.random() * N)] = e[Math.floor(Math.random() * e.length)]; }
+                            if (crossCount(slot) >= Math.max(4, Math.floor((N * (N - 1)) / 4))) break;
+                            guard++;
+                        } while (guard < 400);
+                        if (crossCount(slot) === 0) for (let s = 0; s < N * 8; s++) { const e = emptiesOf(slot); if (!e.length) break; slot[Math.floor(Math.random() * N)] = e[Math.floor(Math.random() * e.length)]; }
+                        const mask = ui.create.div('.lifan-mask', ui.window);
+                        const panel = ui.create.div('.lifan-panel', mask);
+                        const title = ui.create.div('.lifan-title', panel);
+                        title.innerHTML = '理烦';
+                        const canvas = document.createElement('canvas');
+                        canvas.className = 'lifan-canvas';
+                        panel.appendChild(canvas);
+                        const hint = ui.create.div('.lifan-hint', panel);
+                        hint.innerHTML = '拖动绳头放入空槽，解开所有互相缠绕的绳子';
+                        const timeText = ui.create.div('.lifan-time', panel);
+                        timeText.innerHTML = '剩余 ' + TIME_LIMIT + 's';
+                        const DPR = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+                        canvas.width = W * DPR;
+                        canvas.height = H * DPR;
+                        const ctx = canvas.getContext('2d');
+                        ctx.scale(DPR, DPR);
+                        canvas.style.touchAction = 'none';
+                        const phases = [], layerOf = [];
+                        for (let i = 0; i < N; i++) {
+                            phases.push(Math.random() * Math.PI * 2);
+                            layerOf.push(Math.random());
+                        }
+                        const crossing = i => { for (let j = 0; j < N; j++) if (j !== i && (i - j) * (slot[i] - slot[j]) < 0) return true; return false; };
+                        let dragIndex = -1, dragX = 0, finished = false, rafId = 0;
+                        let retracting = false, retractT = 0, retractStart = 0, pendingResult = null;
+                        const RETRACT_MS = 650, AFTER_MS = 320;
+                        const startTime = performance.now();
+                        const countUnlocked = () => { let c = 0; for (let i = 0; i < N; i++) if (!crossing(i)) c++; return c; };
+                        const resolvedList = () => { const list = []; for (let i = 0; i < N; i++) if (!crossing(i)) list.push(CHARS[i]); return list; };
+                        const startRetract = () => {
+                            if (retracting || finished) return;
+                            retracting = true;
+                            retractStart = performance.now();
+                            const list = resolvedList();
+                            pendingResult = { bool: list.length > 0, list };
+                        };
+                        const finalize = () => {
+                            if (finished) return;
+                            finished = true;
+                            if (rafId) cancelAnimationFrame(rafId);
+                            mask.remove();
+                            game.resume();
+                            _status.imchoosing = false;
+                            resolve(pendingResult || { bool: false, list: [] });
+                        };
+                        const bottomOf = i => {
+                            let bx = dragIndex === i ? dragX : slotX(slot[i]);
+                            let by = BOTTOM_Y;
+                            if (retracting && !crossing(i)) {
+                                bx += (topX(i) - bx) * retractT;
+                                by += (TOP_Y - by) * retractT;
+                            }
+                            return { x: bx, y: by };
+                        };
+                        const ropePts = i => {
+                            const tx = topX(i);
+                            const inb = bottomOf(i);
+                            const bx = inb.x, by = inb.y;
+                            const dx = bx - tx, hh = by - TOP_Y;
+                            const len = Math.hypot(dx, hh) || 1;
+                            const nx = -hh / len, ny = dx / len;
+                            const bumps = [];
+                            if (!(retracting && !crossing(i))) {
+                                for (let j = 0; j < N; j++) {
+                                    if (j === i) continue;
+                                    const bxj = dragIndex === j ? dragX : slotX(slot[j]);
+                                    if ((i - j) * (bx - bxj) >= 0) continue;
+                                    const denom = dx * hh - hh * (bxj - topX(j));
+                                    let t = Math.abs(denom) > 1e-6 ? ((topX(j) - tx) * hh) / denom : 0.5;
+                                    if (!isFinite(t)) t = 0.5;
+                                    t = Math.max(0.12, Math.min(0.88, t));
+                                    bumps.push({ t, sign: layerOf[i] > layerOf[j] ? 1 : -1 });
+                                }
+                            }
+                            const amp = bumps.length ? 16 : 0;
+                            const M = 25, pts = [];
+                            for (let k = 0; k <= M; k++) {
+                                const u = k / M, win = Math.sin(Math.PI * u);
+                                let off = Math.sin(u * Math.PI * 2.2 + phases[i]) * amp * win;
+                                off += Math.sin(u * Math.PI * 4.7 + phases[i] * 1.7) * amp * 0.4 * win;
+                                for (let q = 0; q < bumps.length; q++) {
+                                    off += bumps[q].sign * 15 * Math.exp(-Math.pow((u - bumps[q].t) / 0.085, 2)) * win;
+                                }
+                                pts.push([tx + dx * u + nx * off, TOP_Y + hh * u + ny * off]);
+                            }
+                            return pts;
+                        };
+                        const drawPath = (pts, color, width) => {
+                            ctx.beginPath();
+                            ctx.moveTo(pts[0][0], pts[0][1]);
+                            for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+                            ctx.strokeStyle = color;
+                            ctx.lineWidth = width;
+                            ctx.lineCap = 'round';
+                            ctx.lineJoin = 'round';
+                            ctx.stroke();
+                        };
+                        const render = () => {
+                            ctx.clearRect(0, 0, W, H);
+                            for (let s = 0; s < SLOTS; s++) {
+                                let used = false;
+                                for (let i = 0; i < N; i++) if (slot[i] === s) { used = true; break; }
+                                const X = slotX(s);
+                                ctx.beginPath();
+                                ctx.arc(X, BOTTOM_Y, 11, 0, Math.PI * 2);
+                                ctx.fillStyle = used ? '#2a2118' : '#161009';
+                                ctx.fill();
+                                ctx.lineWidth = 2;
+                                ctx.strokeStyle = used ? '#6b5a44' : '#8a7450';
+                                ctx.setLineDash(used ? [] : [4, 4]);
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                            }
+                            const order = [...Array(N).keys()].sort((a, b) => layerOf[a] - layerOf[b]);
+                            for (let oi = 0; oi < order.length; oi++) {
+                                const i = order[oi];
+                                const pts = ropePts(i);
+                                drawPath(pts, '#120b06', 15);
+                                drawPath(pts, COLORS[i], 10);
+                                drawPath(pts, 'rgba(255,255,255,0.22)', 3);
+                            }
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            for (let i = 0; i < N; i++) {
+                                const X = topX(i), Y = TOP_Y;
+                                ctx.beginPath();
+                                ctx.arc(X, Y, 20, 0, Math.PI * 2);
+                                ctx.fillStyle = 'rgba(0,0,0,0.55)';
+                                ctx.fill();
+                                ctx.lineWidth = 3;
+                                ctx.strokeStyle = COLORS[i];
+                                ctx.stroke();
+                                ctx.fillStyle = '#fff';
+                                ctx.font = 'bold 18px "shousha",sans-serif';
+                                ctx.fillText(CHARS[i], X, Y + 1);
+                            }
+                            for (let i = 0; i < N; i++) {
+                                const b = bottomOf(i);
+                                ctx.beginPath();
+                                ctx.arc(b.x, b.y, 13, 0, Math.PI * 2);
+                                ctx.fillStyle = COLORS[i];
+                                ctx.fill();
+                                ctx.lineWidth = 3;
+                                ctx.strokeStyle = crossing(i) ? 'rgba(0,0,0,0.4)' : '#ffe680';
+                                ctx.stroke();
+                            }
+                        };
+                        const canvasPos = ev => {
+                            const r = canvas.getBoundingClientRect();
+                            return { x: (ev.clientX - r.left) * (W / (r.width || W)), y: (ev.clientY - r.top) * (H / (r.height || H)) };
+                        };
+                        const nearestBall = (x, y) => {
+                            let bi = -1, bd = 22;
+                            for (let i = 0; i < N; i++) {
+                                const bx = dragIndex === i ? dragX : slotX(slot[i]);
+                                const d = Math.hypot(x - bx, y - BOTTOM_Y);
+                                if (d < bd) { bd = d; bi = i; }
+                            }
+                            return bi;
+                        };
+                        const onDown = ev => {
+                            if (finished) return;
+                            const p = canvasPos(ev);
+                            const i = nearestBall(p.x, p.y);
+                            if (i >= 0) {
+                                dragIndex = i;
+                                dragX = Math.max(slotX(0), Math.min(slotX(SLOTS - 1), p.x));
+                                try { canvas.setPointerCapture(ev.pointerId); } catch (e) { }
+                                ev.preventDefault();
+                            }
+                        };
+                        const onMove = ev => {
+                            if (finished || dragIndex < 0) return;
+                            const p = canvasPos(ev);
+                            dragX = Math.max(slotX(0), Math.min(slotX(SLOTS - 1), p.x));
+                            ev.preventDefault();
+                        };
+                        const onUp = ev => {
+                            if (finished || dragIndex < 0) return;
+                            const p = canvasPos(ev);
+                            const used = {};
+                            for (let i = 0; i < N; i++) used[slot[i]] = 1;
+                            let best = -1, bd = Infinity;
+                            for (let s = 0; s < SLOTS; s++) {
+                                if (used[s]) continue;
+                                const d = Math.abs(slotX(s) - p.x);
+                                if (d < bd) { bd = d; best = s; }
+                            }
+                            if (best >= 0 && best !== slot[dragIndex] && bd < slotGap * 0.95) slot[dragIndex] = best;
+                            dragIndex = -1;
+                            ev.preventDefault();
+                        };
+                        canvas.addEventListener('pointerdown', onDown);
+                        canvas.addEventListener('pointermove', onMove);
+                        canvas.addEventListener('pointerup', onUp);
+                        canvas.addEventListener('pointercancel', onUp);
+                        const frame = now => {
+                            if (finished) return;
+                            if (retracting) {
+                                const p = Math.min(1, (now - retractStart) / RETRACT_MS);
+                                retractT = p;
+                                render();
+                                if (p >= 1) {
+                                    setTimeout(finalize, AFTER_MS);
+                                    return;
+                                }
+                                rafId = requestAnimationFrame(frame);
+                                return;
+                            }
+                            render();
+                            const left = Math.max(0, TIME_LIMIT * 1000 - (now - startTime));
+                            timeText.textContent = '剩余 ' + Math.ceil(left / 1000) + 's ｜ 已解开 ' + countUnlocked() + '/' + N;
+                            if (now - startTime > 300 && countUnlocked() >= N) {
+                                startRetract();
+                                rafId = requestAnimationFrame(frame);
+                                return;
+                            }
+                            if (left <= 0) {
+                                startRetract();
+                                rafId = requestAnimationFrame(frame);
+                                return;
+                            }
+                            rafId = requestAnimationFrame(frame);
+                        };
+                        game.pause();
+                        rafId = requestAnimationFrame(frame);
+                        return promise;
+                    };
+                    let next;
+                    if (event.isMine()) next = playerPlay(player, event.videoId, CHARS, COLORS, TIME_LIMIT);
+                    else if (event.isOnline()) {
+                        const { promise, resolve } = Promise.withResolvers();
+                        event.player.send(playerPlay, player, event.videoId, CHARS, COLORS, TIME_LIMIT);
+                        event.player.wait(async (result) => resolve(result));
+                        game.pause();
+                        next = promise;
+                    }
+                    else next = Promise.resolve({ bool: true, list: CHARS.slice() });
+                    const result = await next;
+                    game.resume();
+                    game.broadcastAll((videoId) => {
+                        const dialog = get.idDialog(videoId);
+                        if (dialog) dialog.close();
+                    }, event.videoId);
+                    const list = Array.isArray(result?.list) ? result.list : [];
+                    if (list.length) {
+                        player.popup(list.join(''), 'fire');
+                        game.log(player, '本次', '#g理烦', '解开绳索', `#y${list.join('')}`);
+                    }
+                    else {
+                        player.popup('杯具', 'fire');
+                        game.log('但', player, '本次并未解开任意绳索！');
+                    }
                 },
             },
             mininianshucai: {
@@ -51706,7 +51990,11 @@ const packs = function () {
             mininianying_Mnian_sunquan: '念影',
             mininianying_Mnian_sunquan_info: '每回合限一次，一名角色回复或失去体力后，你可以选择一个存在“念影”效果的技能的“念影”效果执行。',
             mininianlifan: '理烦',
-            mininianlifan_info: '①每轮开始时或当你造成伤害后，你可以进行一次“理烦”，然后你可以令一名角色获得本次梳理出的“烦”。②当有“烦”的角色死亡时，你可以转移其所有的“烦”至一名其他角色。',
+            mininianlifan_info: `①每轮开始时或当你造成伤害后，你可以进行一次${get.poptip({
+                id: 'mininianlifan_理烦',
+                name: '“理烦”',
+                info: '在规定时间内解开“烦”对应的绳索，解开所有绳索后或时间结束后，以解开的绳索对应的“烦”作为本次“理烦”结果',
+            })}。，然后你可以令一名角色获得本次梳理出的“烦”。②当有“烦”的角色死亡时，你可以转移其所有的“烦”至一名其他角色。`,
             mininianshucai: '疏财',
             mininianshucai_info: '出牌阶段限一次，你可以令至多三名其他角色各摸一张牌；然后当其下次使用牌后，你随机获得其一张牌且可以选择任意项：1.你随机弃置一张手牌；2.令其摸一张牌；2.你受到1点伤害；4.令其回复1点体力。',
             mininianying_Mnian_dongzhuo: '念影',

@@ -11680,7 +11680,7 @@ const packs = function () {
                 nobracket: true,
                 trigger: { player: 'damageEnd' },
                 filter(event, player) {
-                    return event.source?.isIn() && !event.source.hasSkill('bilibili_aozhouchiyuan');
+                    return event.source?.isIn() && !event.source.hasSkill('bilibili_aozhouchiyuan', null, null, false);
                 },
                 forced: true,
                 logTarget: 'source',
@@ -11711,9 +11711,10 @@ const packs = function () {
                     source: 'damageSource',
                 },
                 filter(event, player, name) {
-                    if (name.endsWith('Source')) return event.player.isIn() && !event.player.hasSkill('bilibili_jingzhongbaoguo');
-                    if (event[name.endsWith('1') ? 'source' : 'player'] === event[name.endsWith('1') ? 'player' : 'source']) return false;
-                    return get.nameList(event[name.endsWith('1') ? 'source' : 'player']).includes('bilibili_kuangshen');
+                    if (name.endsWith('Source')) return event.player.isIn() && !event.player.hasSkill('bilibili_jingzhongbaoguo', null, null, false);
+                    const target = event[name.endsWith('1') ? 'source' : 'player'];
+                    if (!target?.isIn() || target === event[name.endsWith('1') ? 'player' : 'source']) return false;
+                    return get.nameList(target).includes('bilibili_kuangshen');
                 },
                 forced: true,
                 logTarget(event, player, name) {

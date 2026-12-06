@@ -5330,7 +5330,7 @@
         },
         {
             "path": "extension.css",
-            "size": 11346
+            "size": 15189
         },
         {
             "path": "extension.js",
@@ -9598,7 +9598,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 3170738
+            "size": 3188891
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9630,7 +9630,7 @@
         },
         {
             "path": "js/precontent/huodongcharacter.js",
-            "size": 951910
+            "size": 951970
         },
         {
             "path": "js/precontent/index.js",

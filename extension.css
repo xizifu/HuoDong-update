@@ -558,3 +558,199 @@ td.dengjie-game > .button.character > .score.lose {
 .handcards.miniyinyince > .card.miniyinyince > * {
 	visibility: hidden !important;
 }
+
+/*理烦解绳*/
+.lifan-mask {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.55);
+	z-index: 60;
+	overflow: hidden;
+	-webkit-user-select: none;
+	user-select: none;
+	touch-action: none;
+}
+
+.lifan-panel {
+	position: relative;
+	width: 780px;
+	height: 560px;
+	box-sizing: border-box;
+	background: radial-gradient(circle at 50% 0%, rgba(96, 74, 52, 0.5), rgba(0, 0, 0, 0) 70%), linear-gradient(180deg, #3a2d3f, #241b2b);
+	border: 2px solid #7a6242;
+	border-radius: 14px;
+	box-shadow:
+		0 0 30px rgba(0, 0, 0, 0.75),
+		inset 0 0 40px rgba(0, 0, 0, 0.55);
+	overflow: hidden;
+}
+
+/*弹窗背景（显式设置，避免主题下背景丢失）*/
+.dialog.lifan-window {
+	background: radial-gradient(circle at 50% 0%, rgba(96, 74, 52, 0.55), rgba(0, 0, 0, 0) 70%), linear-gradient(180deg, #3a2d3f, #241b2b) !important;
+	border: 2px solid #7a6242 !important;
+	border-radius: 14px !important;
+	box-shadow:
+		0 0 30px rgba(0, 0, 0, 0.75),
+		inset 0 0 40px rgba(0, 0, 0, 0.55) !important;
+}
+
+.dialog.lifan-window > .content-container,
+.dialog.lifan-window > .content-container > .content {
+	background: transparent !important;
+	overflow: hidden !important;
+}
+
+.lifan-canvas {
+	position: absolute;
+	left: 30px;
+	top: 36px;
+	width: 720px;
+	height: 448px;
+	border-radius: 8px;
+}
+
+.lifan-board {
+	position: absolute;
+	left: 30px;
+	top: 44px;
+	touch-action: none;
+}
+
+.lifan-svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.lifan-top-token {
+	position: absolute;
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	border: 3px solid #ffffff;
+	background: rgba(0, 0, 0, 0.55);
+	color: #ffffff;
+	font-family: "shousha";
+	font-size: 24px;
+	line-height: 40px;
+	text-align: center;
+	text-shadow: 0 0 3px #000;
+	box-sizing: border-box;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.lifan-peg {
+	position: absolute;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: #2a2118;
+	border: 2px solid #6b5a44;
+	box-sizing: border-box;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.lifan-ball {
+	position: absolute;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	border: 3px solid rgba(0, 0, 0, 0.35);
+	box-sizing: border-box;
+	cursor: grab;
+	touch-action: none;
+	z-index: 3;
+	transition: box-shadow 0.15s;
+}
+
+.lifan-ball.dragging {
+	cursor: grabbing;
+	z-index: 6;
+	box-shadow: 0 0 12px 3px rgba(255, 255, 255, 0.7);
+}
+
+.lifan-ball.resolved {
+	box-shadow: 0 0 12px 3px #ffe680;
+}
+
+.lifan-bar {
+	position: absolute;
+	left: 130px;
+	top: 480px;
+	width: 520px;
+	height: 12px;
+	background: #3a2f22;
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.lifan-bar-fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	width: 100%;
+	background: linear-gradient(90deg, #ffd84d, #ff8a3d);
+}
+
+.lifan-hint {
+	position: absolute;
+	left: 0;
+	top: 492px;
+	width: 100%;
+	text-align: center;
+	color: #f3e6cf;
+	font-family: "shousha";
+	font-size: 18px;
+	text-shadow: 0 0 3px #000;
+}
+
+.lifan-time {
+	position: absolute;
+	left: 0;
+	top: 516px;
+	width: 100%;
+	text-align: center;
+	color: #ffe680;
+	font-family: "shousha";
+	font-size: 16px;
+}
+
+.lifan-title {
+	position: absolute;
+	left: 0;
+	top: 10px;
+	width: 100%;
+	text-align: center;
+	color: #ffe680;
+	font-family: "shousha";
+	font-size: 24px;
+	letter-spacing: 4px;
+	text-shadow: 0 0 6px #000;
+}
+
+.lifan-peg.empty {
+	background: #150f0a;
+	border-style: dashed;
+	border-color: #8a7450;
+	box-shadow: inset 0 0 8px rgba(255, 216, 77, 0.35);
+}
+
+.lifan-board.dragging-mode .lifan-peg.empty {
+	border-color: #ffd84d;
+	box-shadow: 0 0 12px 2px rgba(255, 216, 77, 0.85);
+}
+
