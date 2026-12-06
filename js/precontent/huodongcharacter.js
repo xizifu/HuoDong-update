@@ -40,7 +40,7 @@ const packs = function () {
             bilibili_zhengxuan: ['male', 'qun', 3, ['bilibili_zhengjing'], ['character:zhengxuan', 'die:zhengxuan', 'name:郑|玄']],
             bilibili_sunhanhua: ['female', 'wu', 3, ['bilibili_chongxu', 'miaojian', 'shhlianhua'], ['character:sunhanhua', 'die:sunhanhua', 'name:孙|寒华']],
             bilibili_lonelypatients: ['male', 'key', 4, ['bilibili_meihua', 'bilibili_zhengyou'], ['clan:活动群', 'name:独孤|null']],
-            bilibili_kuangshen: ['male', 'key', '110/110/3', ['bilibili_ouda', 'bilibili_huigun', 'bilibili_xiufu'], ['clan:宿舍群|肘击群', 'extraCharacter:bilibili_daishu:bilibili_yuefei', 'unseen']],
+            bilibili_kuangshen: ['male', 'key', '110/110/3', ['bilibili_ouda', 'bilibili_huigun', 'bilibili_xiufu'], ['clan:宿舍群|肘击群', 'extraCharacter:bilibili_daishu:bilibili_yuefei']],
             bilibili_daishu: ['male', 'bilibili_sushe', '110/110/3', ['bilibili_aozhouchiyuan'], ['unseen']],
             bilibili_yuefei: ['male', 'bilibili_zhouji', '110/110/3', ['bilibili_jingzhongbaoguo'], ['unseen']],
             bilibili_shen_guojia: ['male', 'wei', '9/9/5', ['stianyi', 'resghuishi', 'bilibili_huishi'], ['doublegroup:shen:wei:wu', 'die:shen_guojia']],
@@ -11424,16 +11424,306 @@ const packs = function () {
                 },
             },
             bilibili_ouda: {
+                locked: false,
+                mod: { maxHandcardFinal: () => 0 },
+                trigger: {
+                    player: 'useCardAfter',
+                    global: 'roundEnd',
+                },
+                filter(event, player) {
+                    if (event.name === 'useCard') {
+                        return game.hasPlayer(target => {
+                            if (target === player) return false;
+                            return target.hasCard(card => {
+                                if (get.position(card) === 'h' && _status.connectMode) return true;
+                                if (typeof get.number(card) !== 'number') return false;
+                                return get.name(card) === event.card.name && lib.filter.cardDiscardable(card, target);
+                            }, 'he');
+                        });
+                    }
+                    if (Math.floor(player.getHp() / 11.03) < 1) return false;
+                    return !player.hasRoundHistory('useSkill', evt => evt.skill === 'bilibili_ouda');
+                },
+                async cost(event, trigger, player) {
+                    if (trigger.name === 'useCard') {
+                        const targetsx = game.filterPlayer(target => {
+                            if (target === player) return false;
+                            return target.hasCard(card => {
+                                if (get.position(card) === 'h' && _status.connectMode) return true;
+                                if (typeof get.number(card) !== 'number') return false;
+                                return get.name(card) === trigger.card.name && lib.filter.cardDiscardable(card, target);
+                            }, 'he');
+                        });
+                        const resultx = await player.chooseCardOL({
+                            prompt: get.prompt(event.skill),
+                            prompt2: `弃置一张【${get.translation(trigger.card.name)}】，对${get.translation(trigger.player)}造成此牌点数点伤害`,
+                            list: targetsx,
+                            filterCard(card, player) {
+                                if (typeof get.number(card) !== 'number') return false;
+                                return get.name(card) === get.event().namex && lib.filter.cardDiscardable(card, player);
+                            },
+                            namex: trigger.card.name,
+                        }).set('ai', card => {
+                            const { player, source } = get.event();
+                            return get.attitude(player, source) < 0 && get.damageEffect(source, player, player) > 0 ? 7 - get.value(card) : 0;
+                        }).set('source', player).set('aiCard', player => {
+                            const { namex: name, source } = get.event();
+                            const cards = player.getCards('he', card => {
+                                if (typeof get.number(card) !== 'number') return false;
+                                return get.name(card) === name && lib.filter.cardDiscardable(card, player);
+                            }), bool = cards.length > 0 && get.attitude(player, source) < 0 && get.damageEffect(source, player, player) > 0;
+                            return { bool, cards: [cards.randomGet()] };
+                        }).forResult();
+                        if (resultx?.length) {
+                            let list = [];
+                            for (let i = 0; i < targetsx.length; i++) {
+                                const result = resultx[i];
+                                if (result?.bool && result.cards?.length) list.push([targetsx[i], result.cards]);
+                            }
+                            const targets = list.map(list => list[0]).sortBySeat();
+                            if (targets.length > 0) event.result = { bool: true, targets, cost_data: list };
+                        }
+                    }
+                    else event.result = { bool: true };
+                },
+                async content(event, trigger, player) {
+                    if (trigger.name === 'useCard') {
+                        for (const [target, cards] of event.cost_data) {
+                            await target.discard(cards);
+                            await target.line(player);
+                            target.addExpose(0.3);
+                            await player.damage(get.number(cards[0], target), target);
+                        }
+                    }
+                    else await player.damage(Math.floor(player.getHp() / 11.03), 'nosource');
+                },
             },
             bilibili_huigun: {
+                trigger: { player: 'phaseEnd' },
+                filter(event, player) {
+                    return player.hasHistory('useCard', evt => ['basic', 'trick'].includes(get.type(evt.card)));
+                },
+                forced: true,
+                async content(event, trigger, player) {
+                    let history = [...player.getHistory('useCard', evt => ['basic', 'trick'].includes(get.type(evt.card)))].reverse();
+                    while (history.length) {
+                        let evt = history.shift(), card = new lib.element.VCard({ name: evt.card.name, nature: evt.card.nature });
+                        if (player.hasUseTarget(card) || (get.info(card).notarget && lib.filter.cardEnabled(card, player))) {
+                            const result = await player.chooseUseTarget(card, true, false).forResult();
+                            if (result?.bool) continue;
+                        }
+                        await player.draw(8);
+                        await player.chooseToDiscard(24);
+                        return;
+                    }
+                    await player.draw(24);
+                    await player.chooseToDiscard(8);
+                },
             },
             bilibili_xiufu: {
+                limited: true,
+                trigger: { player: ['changeHpEnd', 'loseMaxHpEnd'] },
+                filter(event, player) {
+                    return player.getHp() < 10;
+                },
+                forced: true,
+                skillAnimation: true,
+                animationColor: 'water',
+                async content(event, trigger, player) {
+                    player.awakenSkill(event.name);
+                    const list = ['bilibili_daishu', 'bilibili_yuefei'];
+                    for (let i = 0; i < list.length; i++) {
+                        const fellow = await game.addPlayerOL(player, list[i], null, !!i, { animate: false });
+                        if (get.itemtype(fellow) !== 'player') continue;
+                        game.addGlobalSkill('autoswap');
+                        fellow.addSkill('bilibili_laosaozhipao_die');
+                        player.addSkill(`${event.name}_change`);
+                        game.broadcastAll((player, target) => {
+                            target.bilibili_lianbingOwner = player;
+                            if (get.config('single_control')) target._trueMe = player;
+                            target.identity = 'bilibili_shibing';
+                            const bgImage = player.node?.avatar?.style?.backgroundImage;
+                            if (bgImage) {
+                                const matches = bgImage.matchAll(/url\(["']?([^"')]+)["']?\)/g);
+                                let onload = false;
+                                for (const match of matches) {
+                                    const src = match[1];
+                                    if (match[1]) {
+                                        const testImg = new Image();
+                                        testImg.onload = function () {
+                                            if (onload) return;
+                                            onload = true;
+                                            const node = target.node.identity.firstChild;
+                                            node.innerHTML = '';
+                                            node.style.width = '30px';
+                                            node.style.height = '30px';
+                                            node.style.backgroundImage = `url(${src})`;
+                                            node.style.backgroundSize = '200% auto';
+                                            node.style.backgroundPosition = '50% 10%';
+                                            node.style.borderRadius = '50%';
+                                        };
+                                        testImg.src = src;
+                                        if (onload) break;
+                                    }
+                                }
+                            }
+                            if (target.ai) {
+                                target.ai.identity_mark = 'finished';
+                                if (typeof player.ai?.shown === 'number') target.ai.shown = player.ai.shown;
+                            }
+                            target.dieAfter = function () { };
+                            if (typeof player.side === 'boolean') target.side = player.side;
+                            target.ai.modAttitudeFrom = function (from, to) {
+                                if (to === from.bilibili_lianbingOwner) return 114514;
+                                return get.attitude(from.bilibili_lianbingOwner || from, to.bilibili_lianbingOwner || to);
+                            };
+                            target.ai.modAttitudeTo = function (from, to, att) {
+                                if (from === to.bilibili_lianbingOwner) return 114514;
+                                return get.attitude(from.bilibili_lianbingOwner || from, to.bilibili_lianbingOwner || to);
+                            };
+                            if (_status._bilibili_lianbingOwner) return;
+                            _status.bilibili_lianbingOwner = true;
+                            //检测游戏胜负
+                            if (typeof game.checkResult === 'function') {
+                                const origin_checkResult = game.checkResult;
+                                game.checkResult = function () {
+                                    const player = game.me._trueMe || game.me;
+                                    if (game.players.filter(i => i !== player).every(i => i.bilibili_lianbingOwner === (player.bilibili_lianbingOwner || player))) game.over(true);
+                                    return origin_checkResult.apply(this, arguments);
+                                };
+                            }
+                            if (typeof game.checkOnlineResult === 'function') {
+                                const origin_checkOnlineResult = game.checkOnlineResult;
+                                game.checkOnlineResult = function (player) {
+                                    if (game.players.filter(i => i !== player).every(i => i.bilibili_lianbingOwner === (player.bilibili_lianbingOwner || player))) return true;
+                                    return origin_checkOnlineResult.apply(this, arguments);
+                                };
+                            }
+                            //敌友判定
+                            //实际上只是友方，敌方不用写
+                            if (typeof lib.element.player.getFriends === 'function') {
+                                const origin_getFriends = lib.element.player.getFriends;
+                                const getFriends = function (func, includeDie) {
+                                    const player = this;
+                                    return [
+                                        ...origin_getFriends.apply(this, arguments),
+                                        ...game[includeDie ? 'filterPlayer2' : 'filterPlayer'](target => {
+                                            return (target.bilibili_lianbingOwner || target) === (player.bilibili_lianbingOwner || player);
+                                        }),
+                                    ].filter(i => i !== player || func === true).unique().sortBySeat(player);
+                                };
+                                lib.element.player.getFriends = getFriends;
+                                [...game.players, ...game.dead].forEach(i => (i.getFriends = getFriends));
+                            }
+                            if (typeof lib.element.player.isFriendOf === 'function') {
+                                const origin_isFriendOf = lib.element.player.isFriendOf;
+                                const isFriendOf = function (player) {
+                                    if ((this.bilibili_lianbingOwner || this) === (player.bilibili_lianbingOwner || player)) return true;
+                                    return origin_isFriendOf.apply(this, arguments);
+                                };
+                                lib.element.player.isFriendOf = isFriendOf;
+                                [...game.players, ...game.dead].forEach(i => (i.isFriendOf = isFriendOf));
+                            }
+                            if (typeof lib.element.player.getEnemies === 'function') {
+                                const origin_getEnemies = lib.element.player.getEnemies;
+                                const getEnemies = function (func, includeDie) {
+                                    if (this.bilibili_lianbingOwner) return this.bilibili_lianbingOwner.getEnemies(func, includeDie);
+                                    else {
+                                        const player = this;
+                                        return [
+                                            ...origin_getEnemies.apply(this, arguments),
+                                            ...game[includeDie ? 'filterPlayer2' : 'filterPlayer'](target => {
+                                                return origin_getEnemies.apply(this, arguments).includes(target.bilibili_lianbingOwner || target);
+                                            }),
+                                        ].filter(i => player != (i.bilibili_lianbingOwner || i)).unique().sortBySeat(player);
+                                    }
+                                };
+                                lib.element.player.getEnemies = getEnemies;
+                                [...game.players, ...game.dead].forEach(i => (i.getEnemies = getEnemies));
+                            }
+                        }, player, fellow);
+                        fellow.$draw(4);
+                        fellow.directgain(get.cards(4));
+                    }
+                },
+                subSkill: {
+                    change: {
+                        charlotte: true,
+                        trigger: {
+                            player: 'damageBegin4',
+                            source: 'damageBegin4',
+                        },
+                        filter(event, player) {
+                            if (event.player === player && game.hasPlayer(target => target.bilibili_lianbingOwner === player && get.nameList(target).includes('bilibili_daishu'))) return true;
+                            if (event.source === player && game.hasPlayer(target => target.bilibili_lianbingOwner === player && get.nameList(target).includes('bilibili_yuefei'))) return true;
+                            return false;
+                        },
+                        forced: true,
+                        popup: false,
+                        firstDo: true,
+                        async content(event, trigger, player) {
+                            trigger.cancel();
+                            let source = trigger.source, target = trigger.player;
+                            if (trigger.player === player && game.hasPlayer(target => target.bilibili_lianbingOwner === player && get.nameList(target).includes('bilibili_daishu'))) {
+                                target = game.filterPlayer(target => target.bilibili_lianbingOwner === player && get.nameList(target).includes('bilibili_daishu')).randomGet();
+                            }
+                            if (trigger.source === player && game.hasPlayer(target => target.bilibili_lianbingOwner === player && get.nameList(target).includes('bilibili_yuefei'))) {
+                                source = game.filterPlayer(target => target.bilibili_lianbingOwner === player && get.nameList(target).includes('bilibili_yuefei')).randomGet();
+                            }
+                            await target.damage(source ? source : 'nosource', trigger.nature, trigger.num).set('card', trigger.card).set('cards', trigger.cards);
+                        },
+                    },
+                },
             },
             bilibili_aozhouchiyuan: {
+                locked: true,
                 nobracket: true,
+                trigger: { player: 'damageEnd' },
+                filter(event, player) {
+                    return event.source?.isIn() && !event.source.hasSkill('bilibili_aozhouchiyuan');
+                },
+                forced: true,
+                logTarget: 'source',
+                async content(event, trigger, player) {
+                    await trigger.source.addTempSkills(event.name, { player: 'phaseBegin' });
+                },
+                global: 'bilibili_aozhouchiyuan_global',
+                subSkill: {
+                    global: {
+                        mod: {
+                            globalFrom(player, 滚木, dist) {
+                                if (!get.nameList(player).includes('bilibili_kuangshen')) return;
+                                return dist - game.countPlayer(target => target.hasSkill('bilibili_aozhouchiyuan'));
+                            },
+                            globalTo(滚木, player, dist) {
+                                if (!get.nameList(player).includes('bilibili_kuangshen')) return;
+                                return dist + game.countPlayer(target => target.hasSkill('bilibili_aozhouchiyuan'));
+                            },
+                        },
+                    },
+                },
             },
             bilibili_jingzhongbaoguo: {
+                locked: true,
                 nobracket: true,
+                trigger: {
+                    global: ['damageBegin1', 'damageBegin2'],
+                    source: 'damageSource',
+                },
+                filter(event, player, name) {
+                    if (name.endsWith('Source')) return event.player.isIn() && !event.player.hasSkill('bilibili_jingzhongbaoguo');
+                    if (event[name.endsWith('1') ? 'source' : 'player'] === event[name.endsWith('1') ? 'player' : 'source']) return false;
+                    return get.nameList(event[name.endsWith('1') ? 'source' : 'player']).includes('bilibili_kuangshen');
+                },
+                forced: true,
+                logTarget(event, player, name) {
+                    return event[name.endsWith('1') ? 'source' : 'player'];
+                },
+                async content(event, trigger, player) {
+                    const name = event.triggername;
+                    if (name.endsWith('Source')) await trigger.player.addTempSkills(event.name, { player: 'phaseEnd' });
+                    else trigger.num += name.endsWith('1') ? 1 : -1;
+                },
             },
             //吾猪万睡
             bilibili_diaowen: {
@@ -14839,11 +15129,11 @@ const packs = function () {
             bilibili_zhijiang: '植僵',
             bilibili_zhijiang_info: `出牌阶段限一次，你可以游玩5-8分钟的“植物大战僵尸”，然后获得游戏秒数的的${get.poptip('manbaout')}。`,
             bilibili_ouda: '殴打',
-            bilibili_ouda_info: '你的手牌上限为0，当你使用牌后，其他角色可以弃置一张同名牌，对你造成此牌点数点伤害；每轮结束时，若你未因此受到伤害，你受到1/11.03点无来源伤害（向下取整）。',
+            bilibili_ouda_info: '你的手牌上限为0，当你使用牌后，其他角色可以弃置一张同名牌，对你造成此牌点数点伤害；每轮结束时，若你未因此受到伤害，你受到当前体力值/11.03点无来源伤害（向下取整）。',
             bilibili_huigun: '回滚',
             bilibili_huigun_info: '锁定技，回合结束时，你视为逆序使用本回合你使用的基本牌或普通锦囊牌直到无法使用，若你因此使用完这些顺序的所有牌，你摸[24]张牌并弃置[8]张牌，否则你摸[8]张牌并弃置[24]张牌。',
             bilibili_xiufu: '修复',
-            bilibili_xiufu_info: `锁定技，限定技，当你的体力值首次小于10点后，你在上下家分别召唤${get.poptip({
+            bilibili_xiufu_info: `锁定技，限定技，当你的体力值小于10点后，你在上下家分别召唤${get.poptip({
                 id: `character_bilibili_daishu`,
                 name: `“袋鼠”`,
                 type: 'character',
