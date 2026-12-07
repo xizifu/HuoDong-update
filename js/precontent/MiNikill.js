@@ -44574,19 +44574,35 @@ const packs = function () {
             mininianlifan: {
                 initSkill(skill) {
                     if (!lib.skill[skill]) {
-                        lib.skill[skill] = {
+                        const item = skill.slice('mininianlifan_'.length)[0];
+                        const map = {
+                            贪: '当你摸牌后，$摸一张牌',
+                            嗔: '当你使用一张【杀】后，$可以使用一张【杀】',
+                            痴: '当$成为【杀】或单体锦囊的目标时，其可以将此牌的目标改为你',
+                            慢: '当你每回合首次回复体力后，$回复1点体力',
+                            疑: '当$弃牌后，你随机弃置一张牌',
+                            恶: '当$每回合首次受到伤害后，你失去1点体力',
+                        }
+                        lib.skill[skill] = ((item, map) => ({
                             charlotte: true,
+                            mark: 'character',
                             init(player, skill) {
-                                const item = skill.slice('mininianlifan_'.length)[0];
                                 const COLORS = ['#5fa8ff', '#b388ff', '#ff9ec9', '#93e07a', '#ffd84d', '#ff6f61'];
                                 player.addTip(skill, `${item}`, false, { width: 'fit-content', color: COLORS[['贪', '嗔', '痴', '慢', '疑', '恶'].indexOf(item)] });
                             },
                             onremove(player, skill) {
+                                delete player.storage[skill];
                                 player.removeTip(skill);
                             },
-                        };
-                        lib.translate[skill] = skill.slice('mininianlifan_'.length)[0];
-                        lib.translate[skill + '_bg'] = skill.slice('mininianlifan_'.length)[0];
+                            intro: {
+                                markcount(storage, player) {
+                                    return item;
+                                },
+                                content: map[item],
+                            },
+                        }))(item, map);
+                        lib.translate[skill] = item;
+                        lib.translate[skill + '_bg'] = item;
                     }
                 },
                 audio: 'ext:活动武将/audio/skill:2',
@@ -44877,7 +44893,7 @@ const packs = function () {
                         game.log(player, '本次', '#g理烦', '解开绳索', `#y${list.join('')}`);
                         for (const item of list) {
                             const skill = `mininianlifan_${item}`;
-                            const prompt2 = lib.skill[skill].intro.content.replace(/\$/g, '其');
+                            const prompt2 = lib.skill[skill].introx.replace(/\$/g, '其');
                             const result = await player.chooseTarget(`理烦：令一名角色获得“${item}”`, prompt2, true).set('skillx', skill).set('ai', target => {
                                 const { player, skillx } = get.event();
                                 return lib.skill[skill].ai_effect(player, target);
@@ -44886,9 +44902,9 @@ const packs = function () {
                                 const target = result.targets[0];
                                 player.line(target, 'fire');
                                 player.addSkill(skill);
-                                player.markAuto(skill, [target]);
                                 const mark = `mininianlifan_${item}_${player.playerid}`;
                                 game.broadcastAll(lib.skill.mininianlifan.initSkill, mark);
+                                target.storage[mark] = player;
                                 target.addSkill(mark);
                             }
                         }
@@ -44898,16 +44914,21 @@ const packs = function () {
                         game.log('但', player, '本次并未解开任意绳索！');
                     }
                 },
+                onremove(player, skill) {
+                    game.countPlayer(current => {
+                        ['贪', '嗔', '痴', '慢', '疑', '恶'].forEach(current => current.removeSkill(`mininianlifan_${item}_${player.playerid}`))
+                    });
+                },
                 group: 'mininianlifan_move',
                 subSkill: {
                     move: {
                         audio: 'mininianlifan',
                         trigger: { global: 'die' },
                         filter(event, player) {
-                            return event.player != player && ['贪', '嗔', '痴', '慢', '疑', '恶'].some(item => player.getStorage(`mininianlifan_${item}`).includes(event.player)) && game.hasPlayer(current => current != player && current != event.player);
+                            return event.player != player && ['贪', '嗔', '痴', '慢', '疑', '恶'].some(item => Object.keys(event.player.storage).some(skill => skill.startsWith(`mininianlifan_${item}_${player.playerid}`))) && game.hasPlayer(current => current != player && current != event.player);
                         },
                         async cost(event, trigger, player) {
-                            const list = ['贪', '嗔', '痴', '慢', '疑', '恶'].filter(item => player.getStorage(`mininianlifan_${item}`).includes(trigger.player));
+                            const list = ['贪', '嗔', '痴', '慢', '疑', '恶'].filter(item => Object.keys(trigger.player.storage).some(skill => skill.startsWith(`mininianlifan_${item}_${player.playerid}`)));
                             event.result = await player.chooseTarget(get.prompt(event.skill), `将${get.translation(trigger.player)}的${list.join('、')}转移给一名其他角色`, (card, player, target) => {
                                 return target != player && target != get.event().target;
                             }).set('target', trigger.player).set('list', list).set('ai', target => {
@@ -44916,31 +44937,23 @@ const packs = function () {
                             }).forResult();
                         },
                         async content(event, trigger, player) {
-                            const list = ['贪', '嗔', '痴', '慢', '疑', '恶'].filter(item => player.getStorage(`mininianlifan_${item}`).includes(trigger.player));
+                            const list = ['贪', '嗔', '痴', '慢', '疑', '恶'].filter(item => Object.keys(trigger.player.storage).some(skill => skill.startsWith(`mininianlifan_${item}_${player.playerid}`)));
                             const target = event.targets[0];
                             list.forEach(item => {
-                                const skill = `mininianlifan_${item}`;
                                 const mark = `mininianlifan_${item}_${player.playerid}`;
                                 game.broadcastAll(lib.skill.mininianlifan.initSkill, mark);
-                                player.unmarkAuto(skill, [trigger.player]);
                                 trigger.player.removeSkill(mark);
-                                player.markAuto(skill, [target]);
+                                target.storage[mark] = player;
                                 target.addSkill(mark);
                             });
                         },
                     },
                     贪: {
                         charlotte: true,
-                        onremove(player, skill) {
-                            delete player.storage[skill];
-                            const mark = `mininianlifan_贪_${player.playerid}`;
-                            game.countPlayer(current => current.removeSkill(mark));
-                        },
-                        marktext: '贪',
-                        intro: { content: '当$摸牌后，你摸一张牌' },
+                        introx: '当$摸牌后，你摸一张牌',
                         trigger: { global: 'drawAfter' },
                         filter(event, player) {
-                            return event.player != player && player.getStorage('mininianlifan_贪').includes(event.player);
+                            return event.player != player && Object.keys(event.player.storage).some(skill => skill.startsWith(`mininianlifan_贪_${player.playerid}`));
                         },
                         forced: true,
                         async content(event, trigger, player) {
@@ -44952,16 +44965,10 @@ const packs = function () {
                     },
                     嗔: {
                         charlotte: true,
-                        onremove(player, skill) {
-                            delete player.storage[skill];
-                            const mark = `mininianlifan_嗔_${player.playerid}`;
-                            game.countPlayer(current => current.removeSkill(mark));
-                        },
-                        marktext: '嗔',
-                        intro: { content: '当$使用一张【杀】后，你可以使用一张【杀】' },
+                        introx: '当$使用一张【杀】后，你可以使用一张【杀】',
                         trigger: { global: 'useCardAfter' },
                         filter(event, player) {
-                            if (event.card.name !== 'sha' || !player.getStorage('mininianlifan_嗔').includes(event.player)) return false;
+                            if (event.card.name !== 'sha' || !Object.keys(event.player.storage).some(skill => skill.startsWith(`mininianlifan_嗔_${player.playerid}`))) return false;
                             return event.player.getHistory('useCard', evt => evt.card.name == 'sha').indexOf(event) === 0;
                         },
                         forced: true,
@@ -44978,17 +44985,11 @@ const packs = function () {
                     },
                     痴: {
                         charlotte: true,
-                        onremove(player, skill) {
-                            delete player.storage[skill];
-                            const mark = `mininianlifan_痴_${player.playerid}`;
-                            game.countPlayer(current => current.removeSkill(mark));
-                        },
-                        marktext: '痴',
                         trigger: { target: 'useCardToTarget' },
-                        intro: { content: '当你成为【杀】或单体锦囊的目标时，你可以将此牌的目标改为$' },
+                        introx: '当你成为【杀】或单体锦囊的目标时，你可以将此牌的目标改为$',
                         filter(event, player) {
                             if (!game.hasPlayer(current => {
-                                if (!player.getStorage('mininianlifan_痴').includes(current)) return false;
+                                if (!Object.keys(current.storage).some(skill => skill.startsWith(`mininianlifan_痴_${player.playerid}`))) return false;
                                 return !event.targets.includes(current) && lib.filter.targetEnabled2(event.card, event.player, current);
                             })) return false;
                             if (event.card.name == 'sha') return true;
@@ -44999,7 +45000,7 @@ const packs = function () {
                         usable: 1,
                         async cost(event, trigger, player) {
                             const targets = game.filterPlayer(current => {
-                                if (!player.getStorage(event.skill).includes(current)) return false;
+                                if (!Object.keys(current.storage).some(skill => skill.startsWith(`${event.skill}_${player.playerid}`))) return false;
                                 return !trigger.targets.includes(current) && lib.filter.targetEnabled2(trigger.card, trigger.player, current);
                             });
                             event.result = await player.chooseTarget(get.prompt(event.skill), `将${get.translation(trigger.card)}转移给${get.translation(targets)}${targets.length > 1 ? '其中一人' : ''}`, (card, player, target) => {
@@ -45011,7 +45012,7 @@ const packs = function () {
                         },
                         async content(event, trigger, player) {
                             trigger.targets.remove(player);
-                            trigger.getParent().triggeredTargets1.remove(player);
+                            trigger.getParent().triggeredTargets2.remove(player);
                             trigger.untrigger();
                             await game.delayx();
                             trigger.targets.push(event.targets[0]);
@@ -45023,16 +45024,10 @@ const packs = function () {
                     },
                     慢: {
                         charlotte: true,
-                        onremove(player, skill) {
-                            delete player.storage[skill];
-                            const mark = `mininianlifan_慢_${player.playerid}`;
-                            game.countPlayer(current => current.removeSkill(mark));
-                        },
-                        marktext: '慢',
-                        intro: { content: '当$每回合首次回复体力后，你回复1点体力' },
+                        introx: '当$每回合首次回复体力后，你回复1点体力',
                         trigger: { global: 'recoverAfter' },
                         filter(event, player) {
-                            if (!player.getStorage('mininianlifan_慢').includes(event.player)) return false;
+                            if (!Object.keys(event.player.storage).some(skill => skill.startsWith(`mininianlifan_慢_${player.playerid}`))) return false;
                             return game.getGlobalHistory('changeHp', evt => evt.getParent().name === 'recover' && evt.player === event.player).map(evt => evt.getParent()).indexOf(event) === 0;
                         },
                         forced: true,
@@ -45045,24 +45040,18 @@ const packs = function () {
                     },
                     疑: {
                         charlotte: true,
-                        onremove(player, skill) {
-                            delete player.storage[skill];
-                            const mark = `mininianlifan_疑_${player.playerid}`;
-                            game.countPlayer(current => current.removeSkill(mark));
-                        },
-                        marktext: '疑',
-                        intro: { content: '当你弃牌后，$随机弃置一张牌' },
+                        introx: '当你弃牌后，$随机弃置一张牌',
                         trigger: {
                             player: 'loseAfter',
                             global: 'loseAsyncAfter',
                         },
                         filter(event, player) {
-                            if (!game.hasPlayer(current => player.getStorage('mininianlifan_疑').includes(current) && current.hasCards('he'))) return false;
+                            if (!game.hasPlayer(current => Object.keys(current.storage).some(skill => skill.startsWith(`mininianlifan_疑_${player.playerid}`)) && current.hasCards('he'))) return false;
                             return event.type == 'discard' && event.getl?.(player)?.cards2?.length;
                         },
                         forced: true,
                         logTarget(event, player) {
-                            return game.filterPlayer(current => player.getStorage('mininianlifan_疑').includes(current) && current.hasCards('he')).sortBySeat();
+                            return game.filterPlayer(current => Object.keys(current.storage).some(skill => skill.startsWith(`mininianlifan_疑_${player.playerid}`)) && current.hasCards('he')).sortBySeat();
                         },
                         async content(event, trigger, player) {
                             for (const target of event.targets) await target.randomDiscard('he');
@@ -45073,20 +45062,14 @@ const packs = function () {
                     },
                     恶: {
                         charlotte: true,
-                        onremove(player, skill) {
-                            delete player.storage[skill];
-                            const mark = `mininianlifan_恶_${player.playerid}`;
-                            game.countPlayer(current => current.removeSkill(mark));
-                        },
-                        marktext: '恶',
-                        intro: { content: '当你每回合首次受到伤害后，$失去1点体力' },
+                        introx: '当你每回合首次受到伤害后，$失去1点体力',
                         trigger: { player: 'damageEnd' },
                         filter(event, player) {
-                            return player.getHistory('damage').indexOf(event) == 0 && game.hasPlayer(current => player.getStorage('mininianlifan_恶').includes(current));
+                            return player.getHistory('damage').indexOf(event) == 0 && game.hasPlayer(current => Object.keys(current.storage).some(skill => skill.startsWith(`mininianlifan_恶_${player.playerid}`)));
                         },
                         forced: true,
                         logTarget(event, player) {
-                            return game.filterPlayer(current => player.getStorage('mininianlifan_恶').includes(current)).sortBySeat();
+                            return game.filterPlayer(current => Object.keys(current.storage).some(skill => skill.startsWith(`mininianlifan_恶_${player.playerid}`))).sortBySeat();
                         },
                         async content(event, trigger, player) {
                             for (const target of event.targets) await target.loseHp();
