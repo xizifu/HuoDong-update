@@ -44625,252 +44625,10510 @@ const packs = function () {
                         }
                     }, player, event.videoId);
                     const playerPlay = function (player, gid, CHARS, COLORS, TIME_LIMIT) {
-                        const { promise, resolve } = Promise.withResolvers();
-                        const N = CHARS.length;
-                        const SLOTS = N + 2;
-                        const W = 720, H = 448, TOP_Y = 40, BOTTOM_Y = 402, MARGIN = 60;
-                        const topGap = (W - MARGIN * 2) / Math.max(1, N - 1);
-                        const slotGap = (W - MARGIN * 2) / (SLOTS - 1);
-                        const topX = i => MARGIN + i * topGap;
-                        const slotX = s => MARGIN + s * slotGap;
-                        let slot, guard = 0;
-                        const crossCount = a => { let c = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if ((i - j) * (a[i] - a[j]) < 0) c++; return c; };
-                        const emptiesOf = a => { const u = {}; for (let i = 0; i < N; i++) u[a[i]] = 1; const o = []; for (let p = 0; p < SLOTS; p++) if (!u[p]) o.push(p); return o; };
-                        do {
-                            slot = [...Array(N).keys()];
-                            for (let s = 0, steps = N * 16 + 12; s < steps; s++) { const e = emptiesOf(slot); if (!e.length) break; slot[Math.floor(Math.random() * N)] = e[Math.floor(Math.random() * e.length)]; }
-                            if (crossCount(slot) >= Math.max(4, Math.floor((N * (N - 1)) / 4))) break;
-                            guard++;
-                        } while (guard < 400);
-                        if (crossCount(slot) === 0) for (let s = 0; s < N * 8; s++) { const e = emptiesOf(slot); if (!e.length) break; slot[Math.floor(Math.random() * N)] = e[Math.floor(Math.random() * e.length)]; }
-                        const mask = ui.create.div('.lifan-mask', ui.window);
-                        const panel = ui.create.div('.lifan-panel', mask);
-                        const title = ui.create.div('.lifan-title', panel);
-                        title.innerHTML = '理烦';
-                        const canvas = document.createElement('canvas');
-                        canvas.className = 'lifan-canvas';
-                        panel.appendChild(canvas);
-                        const hint = ui.create.div('.lifan-hint', panel);
-                        hint.innerHTML = '拖动绳头放入空槽，解开所有互相缠绕的绳子';
-                        const timeText = ui.create.div('.lifan-time', panel);
-                        timeText.innerHTML = '剩余 ' + TIME_LIMIT + 's';
-                        const DPR = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-                        canvas.width = W * DPR;
-                        canvas.height = H * DPR;
-                        const ctx = canvas.getContext('2d');
-                        ctx.scale(DPR, DPR);
-                        canvas.style.touchAction = 'none';
-                        const phases = [], layerOf = [];
-                        for (let i = 0; i < N; i++) {
-                            phases.push(Math.random() * Math.PI * 2);
-                            layerOf.push(Math.random());
+                        function lifanBoot() {
+                            if (window.__LIFAN_READY && window.__lifan) return window.__lifan;
+                            let root = document.getElementById('lifan-ui');
+                            if (!root) {
+                                root = document.createElement('div');
+                                root.id = 'lifan-ui';
+                                root.classList.add('active');
+                                const panel = document.createElement('div');
+                                panel.className = 'lifan-panel';
+                                root.appendChild(panel);
+                                const title = document.createElement('div');
+                                title.className = 'lifan-title';
+                                title.textContent = '理烦';
+                                panel.appendChild(title);
+                                const wrap = document.createElement('div');
+                                wrap.className = 'lifan-canvas';
+                                panel.appendChild(wrap);
+                                const canvas = document.createElement('canvas');
+                                canvas.id = 'stage';
+                                canvas.setAttribute('aria-label', '理烦，拖动六股绳端落入空孔，解开缠绕');
+                                wrap.appendChild(canvas);
+                                const hint = document.createElement('div');
+                                hint.className = 'lifan-hint';
+                                hint.textContent = '拖动绳头放入空槽，解开所有互相缠绕的绳子';
+                                panel.appendChild(hint);
+                                const time = document.createElement('div');
+                                time.className = 'lifan-time';
+                                time.textContent = '剩余 30s';
+                                panel.appendChild(time);
+                                const intro = document.createElement('div');
+                                intro.id = 'intro';
+                                intro.className = 'overlay';
+                                root.appendChild(intro);
+                                const modeGrid = document.createElement('div');
+                                modeGrid.id = 'modeGrid';
+                                intro.appendChild(modeGrid);
+                                const levelRow = document.createElement('div');
+                                levelRow.id = 'levelRow';
+                                intro.appendChild(levelRow);
+                                const startBtn = document.createElement('button');
+                                startBtn.type = 'button';
+                                startBtn.id = 'startBtn';
+                                intro.appendChild(startBtn);
+                                const result = document.createElement('div');
+                                result.id = 'result';
+                                result.className = 'overlay hidden';
+                                root.appendChild(result);
+                                const resultTitle = document.createElement('h2');
+                                resultTitle.id = 'resultTitle';
+                                result.appendChild(resultTitle);
+                                const resultSub = document.createElement('p');
+                                resultSub.id = 'resultSub';
+                                result.appendChild(resultSub);
+                                const resultWords = document.createElement('div');
+                                resultWords.id = 'resultWords';
+                                result.appendChild(resultWords);
+                                const againBtn = document.createElement('button');
+                                againBtn.type = 'button';
+                                againBtn.id = 'againBtn';
+                                result.appendChild(againBtn);
+                                const homeBtn = document.createElement('button');
+                                homeBtn.type = 'button';
+                                homeBtn.id = 'homeBtn';
+                                result.appendChild(homeBtn);
+
+                                document.body.appendChild(root);
+                            }
+                            if (!window.__LIFAN_INJECTED) {
+                                window.__LIFAN_INJECTED = true;
+                                (function () {
+                                    "use strict"; var exports, define, module;
+                                    (function (module) {
+                                        if (typeof define === "function" && define.amd) {
+                                            define(["exports"], function (exports) {
+                                                module(exports);
+                                            });
+                                        } else if (typeof exports === "object" && exports !== null && typeof exports.nodeName !== "string") {
+                                            module(exports);
+                                        } else {
+                                            module(typeof self !== "undefined" ? self : this);
+                                        }
+                                    })(function ($rt_exports) {
+                                        let $rt_seed = 2463534242,
+                                            $rt_nextId = () => {
+                                                let x = $rt_seed;
+                                                x ^= x << 13;
+                                                x ^= x >>> 17;
+                                                x ^= x << 5;
+                                                $rt_seed = x;
+                                                return x;
+                                            },
+                                            $rt_wrapFunction0 = f =>
+                                                function () {
+                                                    return f(this);
+                                                },
+                                            $rt_wrapFunction1 = f =>
+                                                function (p1) {
+                                                    return f(this, p1);
+                                                },
+                                            $rt_wrapFunction2 = f =>
+                                                function (p1, p2) {
+                                                    return f(this, p1, p2);
+                                                },
+                                            $rt_wrapFunction3 = f =>
+                                                function (p1, p2, p3) {
+                                                    return f(this, p1, p2, p3);
+                                                },
+                                            $rt_wrapFunction4 = f =>
+                                                function (p1, p2, p3, p4) {
+                                                    return f(this, p1, p2, p3, p4);
+                                                },
+                                            $rt_mainStarter = f => (args, callback) => {
+                                                if (!args) {
+                                                    args = [];
+                                                }
+                                                let javaArgs = $rt_createArray($rt_objcls(), args.length);
+                                                for (let i = 0; i < args.length; ++i) {
+                                                    javaArgs.data[i] = $rt_str(args[i]);
+                                                }
+                                                $rt_startThread(() => {
+                                                    f.call(null, javaArgs);
+                                                }, callback);
+                                            },
+                                            $rt_eraseClinit = target => (target.$clinit = () => { }),
+                                            $dbg_class = obj => {
+                                                let cls = obj.constructor;
+                                                let arrayDegree = 0;
+                                                while (cls[$rt_meta] && cls[$rt_meta].item) {
+                                                    ++arrayDegree;
+                                                    cls = cls[$rt_meta].item;
+                                                }
+                                                let clsName = "";
+                                                if (cls[$rt_meta].primitiveKind !== 0) {
+                                                    clsName = cls[$rt_meta].name;
+                                                } else {
+                                                    clsName = cls[$rt_meta] ? cls[$rt_meta].name || "a/" + cls.name : "@" + cls.name;
+                                                }
+                                                while (arrayDegree-- > 0) {
+                                                    clsName += "[]";
+                                                }
+                                                return clsName;
+                                            },
+                                            $rt_classWithoutFields = superclass => {
+                                                if (superclass === 0) {
+                                                    return function () { };
+                                                }
+                                                if (superclass === void 0) {
+                                                    superclass = $rt_objcls();
+                                                }
+                                                return function () {
+                                                    superclass.call(this);
+                                                };
+                                            },
+                                            $rt_meta = Symbol("teavm_meta"),
+                                            $rt_cls = cls => {
+                                                if (cls[$rt_meta].classObject === null) {
+                                                    cls[$rt_meta].classObject = jl_Class_createClass(cls);
+                                                }
+                                                return cls[$rt_meta].classObject;
+                                            },
+                                            $rt_objcls = () => jl_Object,
+                                            $rt_newClassMetadata = source => {
+                                                return Object.assign({ name: null, binaryName: null, parent: null, superinterfaces: [], modifiers: 0, primitiveKind: 0, itemType: null, arrayType: null, enclosingClass: null, declaringClass: null, simpleName: null, clinit: () => { }, constructor: null, enumConstants: () => null, resolvedEnumConstants: null, reflection: null, classObject: null, assignableCache: null, valueToObject: o => o, objectToValue: o => o }, source || {});
+                                            },
+                                            $rt_createPrimitiveCls = (name, binaryName, kind, config) => {
+                                                let cls = () => { };
+                                                let meta = $rt_newClassMetadata({ name: name, binaryName: binaryName, modifiers: 1 | (1 << 4), primitiveKind: kind });
+                                                cls[$rt_meta] = meta;
+                                                if (typeof config === "function") {
+                                                    config(meta);
+                                                }
+                                                return cls;
+                                            },
+                                            $rt_booleancls = $rt_createPrimitiveCls("boolean", "Z", 1, meta => { }),
+                                            $rt_shortcls = $rt_createPrimitiveCls("short", "S", 3, meta => { }),
+                                            $rt_charcls = $rt_createPrimitiveCls("char", "C", 4, meta => { }),
+                                            $rt_intcls = $rt_createPrimitiveCls("int", "I", 5, meta => {
+                                                {
+                                                    meta.valueToObject = o => jl_Integer_valueOf(o);
+                                                }
+                                                {
+                                                    meta.objectToValue = o => jl_Integer_intValue(o);
+                                                }
+                                            }),
+                                            $rt_longcls = $rt_createPrimitiveCls("long", "J", 6, meta => { }),
+                                            $rt_doublecls = $rt_createPrimitiveCls("double", "D", 8, meta => {
+                                                {
+                                                    meta.valueToObject = o => jl_Double_valueOf(o);
+                                                }
+                                                {
+                                                    meta.objectToValue = o => jl_Double_doubleValue(o);
+                                                }
+                                            }),
+                                            $rt_voidcls = $rt_createPrimitiveCls("void", "V", 9),
+                                            $rt_numberConversionBuffer = new ArrayBuffer(16),
+                                            $rt_numberConversionDoubleArray = new Float64Array($rt_numberConversionBuffer),
+                                            $rt_numberConversionIntArray = new Int32Array($rt_numberConversionBuffer),
+                                            $rt_numberConversionLongArray = new BigInt64Array($rt_numberConversionBuffer),
+                                            $rt_doubleToRawLongBits = n => {
+                                                $rt_numberConversionDoubleArray[0] = n;
+                                                return $rt_numberConversionLongArray[0];
+                                            },
+                                            $rt_equalDoubles = (a, b) => {
+                                                if (a !== a) {
+                                                    return b !== b;
+                                                }
+                                                $rt_numberConversionDoubleArray[0] = a;
+                                                $rt_numberConversionDoubleArray[1] = b;
+                                                return $rt_numberConversionIntArray[0] === $rt_numberConversionIntArray[2] && $rt_numberConversionIntArray[1] === $rt_numberConversionIntArray[3];
+                                            },
+                                            $rt_compare = (a, b) => (a === b ? 0 : a < b ? -1 : 1),
+                                            $rt_compare_less = (a, b) => (a === b ? 0 : a > b ? 1 : -1),
+                                            $rt_imul =
+                                                Math.imul ||
+                                                function (a, b) {
+                                                    let ah = (a >>> 16) & 0xffff;
+                                                    let al = a & 0xffff;
+                                                    let bh = (b >>> 16) & 0xffff;
+                                                    let bl = b & 0xffff;
+                                                    return (al * bl + (((ah * bl + al * bh) << 16) >>> 0)) | 0;
+                                                },
+                                            $rt_udiv = (a, b) => ((a >>> 0) / (b >>> 0)) >>> 0,
+                                            $rt_umod = (a, b) => ((a >>> 0) % (b >>> 0)) >>> 0,
+                                            $rt_ucmp = (a, b) => {
+                                                a >>>= 0;
+                                                b >>>= 0;
+                                                return a < b ? -1 : a > b ? 1 : 0;
+                                            },
+                                            Long_ZERO = BigInt(0),
+                                            Long_create = (lo, hi) => BigInt.asIntN(64, BigInt.asUintN(64, BigInt(lo)) | BigInt.asUintN(64, BigInt(hi) << BigInt(32))),
+                                            Long_fromInt = val => BigInt.asIntN(64, BigInt(val | 0)),
+                                            Long_fromNumber = val => BigInt.asIntN(64, BigInt(val >= 0 ? Math.floor(val) : Math.ceil(val))),
+                                            Long_lo = val => Number(BigInt.asIntN(32, val)) | 0,
+                                            Long_eq = (a, b) => a === b,
+                                            Long_le = (a, b) => a <= b,
+                                            Long_add = (a, b) => BigInt.asIntN(64, a + b),
+                                            Long_sub = (a, b) => BigInt.asIntN(64, a - b),
+                                            Long_ucompare = (a, b) => {
+                                                a = BigInt.asUintN(64, a);
+                                                b = BigInt.asUintN(64, b);
+                                                return a < b ? -1 : a > b ? 1 : 0;
+                                            },
+                                            Long_mul = (a, b) => BigInt.asIntN(64, a * b),
+                                            Long_div = (a, b) => BigInt.asIntN(64, a / b),
+                                            Long_udiv = (a, b) => BigInt.asIntN(64, BigInt.asUintN(64, a) / BigInt.asUintN(64, b)),
+                                            Long_rem = (a, b) => BigInt.asIntN(64, a % b),
+                                            Long_and = (a, b) => BigInt.asIntN(64, a & b);
+                                        let Long_or = (a, b) => BigInt.asIntN(64, a | b),
+                                            Long_xor = (a, b) => BigInt.asIntN(64, a ^ b),
+                                            Long_shl = (a, b) => BigInt.asIntN(64, a << BigInt(b & 63)),
+                                            Long_shr = (a, b) => BigInt.asIntN(64, a >> BigInt(b & 63)),
+                                            Long_shru = (a, b) => BigInt.asIntN(64, BigInt.asUintN(64, a) >> BigInt(b & 63)),
+                                            $rt_createArray = (cls, sz) => {
+                                                let data = new Array(sz);
+                                                data.fill(null);
+                                                return new ($rt_arraycls(cls))(data);
+                                            },
+                                            $rt_wrapArray = (cls, data) => new ($rt_arraycls(cls))(data),
+                                            $rt_createUnfilledArray = (cls, sz) => new ($rt_arraycls(cls))(new Array(sz)),
+                                            $rt_createLongArrayFromData = data => {
+                                                let buffer = new BigInt64Array(data.length);
+                                                buffer.set(data);
+                                                return new $rt_longArrayCls(buffer);
+                                            },
+                                            $rt_createCharArray = sz => new $rt_charArrayCls(new Uint16Array(sz)),
+                                            $rt_createShortArrayFromData = data => {
+                                                let buffer = new Int16Array(data.length);
+                                                buffer.set(data);
+                                                return new $rt_shortArrayCls(buffer);
+                                            },
+                                            $rt_createIntArray = sz => new $rt_intArrayCls(new Int32Array(sz)),
+                                            $rt_createIntArrayFromData = data => {
+                                                let buffer = new Int32Array(data.length);
+                                                buffer.set(data);
+                                                return new $rt_intArrayCls(buffer);
+                                            },
+                                            $rt_createBooleanArray = sz => new $rt_booleanArrayCls(new Int8Array(sz)),
+                                            $rt_createDoubleArray = sz => new $rt_doubleArrayCls(new Float64Array(sz)),
+                                            $rt_createDoubleArrayFromData = data => {
+                                                let buffer = new Float64Array(data.length);
+                                                buffer.set(data);
+                                                return new $rt_doubleArrayCls(buffer);
+                                            },
+                                            $rt_arraycls = cls => {
+                                                let result = cls[$rt_meta].arrayType;
+                                                if (result === null) {
+                                                    function JavaArray(data) {
+                                                        $rt_objcls().call(this);
+                                                        this.data = data;
+                                                    }
+                                                    JavaArray.prototype = Object.create($rt_objcls().prototype);
+                                                    JavaArray.prototype.type = cls;
+                                                    JavaArray.prototype.constructor = JavaArray;
+                                                    JavaArray.prototype.toString = function () {
+                                                        let str = "[";
+                                                        for (let i = 0; i < this.data.length; ++i) {
+                                                            if (i > 0) {
+                                                                str += ", ";
+                                                            }
+                                                            str += this.data[i].toString();
+                                                        }
+                                                        str += "]";
+                                                        return str;
+                                                    };
+                                                    JavaArray.prototype.$clone0 = function () {
+                                                        let dataCopy;
+                                                        if ("slice" in this.data) {
+                                                            dataCopy = this.data.slice();
+                                                        } else {
+                                                            dataCopy = new this.data.constructor(this.data.length);
+                                                            for (let i = 0; i < dataCopy.length; ++i) {
+                                                                dataCopy[i] = this.data[i];
+                                                            }
+                                                        }
+                                                        return new ($rt_arraycls(this.type))(dataCopy);
+                                                    };
+                                                    let name = "[" + cls[$rt_meta].binaryName;
+                                                    JavaArray[$rt_meta] = $rt_newClassMetadata({ name: name, binaryName: name, parent: $rt_objcls(), itemType: cls });
+                                                    result = JavaArray;
+                                                    cls[$rt_meta].arrayType = JavaArray;
+                                                }
+                                                return result;
+                                            },
+                                            $rt_createMultiArray = (cls, dimensions) => {
+                                                let first = 0;
+                                                for (let i = dimensions.length - 1; i >= 0; i = (i - 1) | 0) {
+                                                    if (dimensions[i] === 0) {
+                                                        first = i;
+                                                        break;
+                                                    }
+                                                }
+                                                if (first > 0) {
+                                                    for (let i = 0; i < first; i = (i + 1) | 0) {
+                                                        cls = $rt_arraycls(cls);
+                                                    }
+                                                    if (first === dimensions.length - 1) {
+                                                        return $rt_createArray(cls, dimensions[first]);
+                                                    }
+                                                }
+                                                let arrays = new Array($rt_primitiveArrayCount(dimensions, first));
+                                                let firstDim = dimensions[first] | 0;
+                                                for (let i = 0; i < arrays.length; i = (i + 1) | 0) {
+                                                    arrays[i] = $rt_createArray(cls, firstDim);
+                                                }
+                                                return $rt_createMultiArrayImpl(cls, arrays, dimensions, first, 0);
+                                            },
+                                            $rt_createBooleanMultiArray = dimensions => {
+                                                let arrays = new Array($rt_primitiveArrayCount(dimensions, 0));
+                                                if (arrays.length === 0) {
+                                                    return $rt_createMultiArray($rt_booleancls, dimensions);
+                                                }
+                                                let firstDim = dimensions[0] | 0;
+                                                for (let i = 0; i < arrays.length; i = (i + 1) | 0) {
+                                                    arrays[i] = $rt_createBooleanArray(firstDim);
+                                                }
+                                                return $rt_createMultiArrayImpl($rt_booleancls, arrays, dimensions, 0);
+                                            },
+                                            $rt_createIntMultiArray = dimensions => {
+                                                let arrays = new Array($rt_primitiveArrayCount(dimensions, 0));
+                                                if (arrays.length === 0) {
+                                                    return $rt_createMultiArray($rt_intcls, dimensions);
+                                                }
+                                                let firstDim = dimensions[0] | 0;
+                                                for (let i = 0; i < arrays.length; i = (i + 1) | 0) {
+                                                    arrays[i] = $rt_createIntArray(firstDim);
+                                                }
+                                                return $rt_createMultiArrayImpl($rt_intcls, arrays, dimensions, 0);
+                                            },
+                                            $rt_createDoubleMultiArray = dimensions => {
+                                                let arrays = new Array($rt_primitiveArrayCount(dimensions, 0));
+                                                if (arrays.length === 0) {
+                                                    return $rt_createMultiArray($rt_doublecls, dimensions);
+                                                }
+                                                let firstDim = dimensions[0] | 0;
+                                                for (let i = 0; i < arrays.length; i = (i + 1) | 0) {
+                                                    arrays[i] = $rt_createDoubleArray(firstDim);
+                                                }
+                                                return $rt_createMultiArrayImpl($rt_doublecls, arrays, dimensions, 0);
+                                            },
+                                            $rt_primitiveArrayCount = (dimensions, start) => {
+                                                let val = dimensions[start + 1] | 0;
+                                                for (let i = start + 2; i < dimensions.length; i = (i + 1) | 0) {
+                                                    val = (val * (dimensions[i] | 0)) | 0;
+                                                    if (val === 0) {
+                                                        break;
+                                                    }
+                                                }
+                                                return val;
+                                            },
+                                            $rt_createMultiArrayImpl = (cls, arrays, dimensions, start) => {
+                                                let limit = arrays.length;
+                                                for (let i = (start + 1) | 0; i < dimensions.length; i = (i + 1) | 0) {
+                                                    cls = $rt_arraycls(cls);
+                                                    let dim = dimensions[i];
+                                                    let index = 0;
+                                                    let packedIndex = 0;
+                                                    while (index < limit) {
+                                                        let arr = $rt_createUnfilledArray(cls, dim);
+                                                        for (let j = 0; j < dim; j = (j + 1) | 0) {
+                                                            arr.data[j] = arrays[index];
+                                                            index = (index + 1) | 0;
+                                                        }
+                                                        arrays[packedIndex] = arr;
+                                                        packedIndex = (packedIndex + 1) | 0;
+                                                    }
+                                                    limit = packedIndex;
+                                                }
+                                                return arrays[0];
+                                            };
+                                        function $rt_arrayLength(array) {
+                                            return array.data.length;
+                                        }
+                                        let $rt_stringPool_instance,
+                                            $rt_stringPool = strings => {
+                                                $rt_stringClassInit();
+                                                $rt_stringPool_instance = new Array(strings.length);
+                                                for (let i = 0; i < strings.length; ++i) {
+                                                    $rt_stringPool_instance[i] = $rt_intern($rt_str(strings[i]));
+                                                }
+                                            },
+                                            $rt_s = index => $rt_stringPool_instance[index],
+                                            $rt_charArrayToString = (array, offset, count) => {
+                                                let result = "";
+                                                let limit = offset + count;
+                                                for (let i = offset; i < limit; i = (i + 1024) | 0) {
+                                                    let next = Math.min(limit, (i + 1024) | 0);
+                                                    result += String.fromCharCode.apply(null, array.subarray(i, next));
+                                                }
+                                                return result;
+                                            },
+                                            $rt_str = str => (str === null ? null : jl_String__init_5(str)),
+                                            $rt_ustr = str => (str === null ? null : str.$nativeString),
+                                            $rt_stringClassInit = () => jl_String_$callClinit(),
+                                            $rt_intern;
+                                        {
+                                            $rt_intern = str => str;
+                                        }
+                                        let $rt_isInstance = (obj, cls) => obj instanceof $rt_objcls() && !!obj.constructor[$rt_meta] && $rt_isAssignable(obj.constructor, cls),
+                                            $rt_isAssignable = (from, to) => {
+                                                if (from === to) {
+                                                    return true;
+                                                }
+                                                let map = from[$rt_meta].assignableCache;
+                                                if (map === null) {
+                                                    map = new Map();
+                                                    from[$rt_meta].assignableCache = map;
+                                                }
+                                                let cachedResult = map.get(to);
+                                                if (typeof cachedResult !== "undefined") {
+                                                    return cachedResult;
+                                                }
+                                                if (to[$rt_meta].itemType !== null) {
+                                                    let result = from[$rt_meta].itemType !== null && $rt_isAssignable(from[$rt_meta].itemType, to[$rt_meta].itemType);
+                                                    map.set(to, result);
+                                                    return result;
+                                                }
+                                                let parent = from[$rt_meta].parent;
+                                                if (parent !== null && parent !== from) {
+                                                    if ($rt_isAssignable(parent, to)) {
+                                                        map.set(to, true);
+                                                        return true;
+                                                    }
+                                                }
+                                                let superinterfaces = from[$rt_meta].superinterfaces;
+                                                for (let i = 0; i < superinterfaces.length; i = (i + 1) | 0) {
+                                                    if ($rt_isAssignable(superinterfaces[i], to)) {
+                                                        map.set(to, true);
+                                                        return true;
+                                                    }
+                                                }
+                                                map.set(to, false);
+                                                return false;
+                                            },
+                                            $rt_throw = ex => {
+                                                throw $rt_exception(ex);
+                                            },
+                                            $rt_javaExceptionProp = Symbol("javaException"),
+                                            $rt_exception = ex => {
+                                                if (!ex.$jsException) {
+                                                    $rt_fillNativeException(ex);
+                                                }
+                                                return ex.$jsException;
+                                            },
+                                            $rt_fillNativeException = ex => {
+                                                let javaCause = $rt_throwableCause(ex);
+                                                let jsCause = javaCause !== null ? javaCause.$jsException : void 0;
+                                                let cause = typeof jsCause === "object" ? { cause: jsCause } : void 0;
+                                                let err = new JavaError("Java exception thrown", cause);
+                                                if (typeof Error.captureStackTrace === "function") {
+                                                    Error.captureStackTrace(err);
+                                                }
+                                                err[$rt_javaExceptionProp] = ex;
+                                                ex.$jsException = err;
+                                                $rt_fillStack(err, ex);
+                                            },
+                                            $rt_fillStack = (err, ex) => {
+                                                if (typeof $rt_decodeStack === "function" && err.stack) {
+                                                    let stack = $rt_decodeStack(err.stack);
+                                                    let javaStack = $rt_createArray($rt_stecls(), stack.length);
+                                                    let elem;
+                                                    let noStack = false;
+                                                    for (let i = 0; i < stack.length; ++i) {
+                                                        let element = stack[i];
+                                                        elem = $rt_createStackElement($rt_str(element.className), $rt_str(element.methodName), $rt_str(element.fileName), element.lineNumber);
+                                                        if (elem == null) {
+                                                            noStack = true;
+                                                            break;
+                                                        }
+                                                        javaStack.data[i] = elem;
+                                                    }
+                                                    if (!noStack) {
+                                                        $rt_setStack(ex, javaStack);
+                                                    }
+                                                }
+                                            },
+                                            JavaError;
+                                        if (typeof Reflect === "object") {
+                                            let defaultMessage = Symbol("defaultMessage");
+                                            JavaError = function JavaError(message, cause) {
+                                                let self = Reflect.construct(Error, [void 0, cause], JavaError);
+                                                Object.setPrototypeOf(self, JavaError.prototype);
+                                                self[defaultMessage] = message;
+                                                return self;
+                                            };
+                                            JavaError.prototype = Object.create(Error.prototype, {
+                                                constructor: { configurable: true, writable: true, value: JavaError },
+                                                message: {
+                                                    get() {
+                                                        try {
+                                                            let javaException = this[$rt_javaExceptionProp];
+                                                            if (typeof javaException === "object") {
+                                                                let javaMessage = $rt_throwableMessage(javaException);
+                                                                if (typeof javaMessage === "object") {
+                                                                    return javaMessage !== null ? javaMessage.toString() : null;
+                                                                }
+                                                            }
+                                                            return this[defaultMessage];
+                                                        } catch (e) {
+                                                            return "Exception occurred trying to extract Java exception message: " + e;
+                                                        }
+                                                    },
+                                                },
+                                            });
+                                        } else {
+                                            JavaError = Error;
+                                        }
+                                        let $rt_javaException = e => (e instanceof Error && typeof e[$rt_javaExceptionProp] === "object" ? e[$rt_javaExceptionProp] : null),
+                                            $rt_wrapException = err => {
+                                                let ex = err[$rt_javaExceptionProp];
+                                                if (!ex) {
+                                                    ex = $rt_createException($rt_str("(JavaScript) " + err.toString()));
+                                                    err[$rt_javaExceptionProp] = ex;
+                                                    ex.$jsException = err;
+                                                    $rt_fillStack(err, ex);
+                                                }
+                                                return ex;
+                                            },
+                                            $rt_createException = message => jl_RuntimeException__init_1(message),
+                                            $rt_throwableMessage = t => jl_Throwable_getMessage(t),
+                                            $rt_throwableCause = t => jl_Throwable_getCause(t),
+                                            $rt_stecls = () => $rt_objcls(),
+                                            $rt_createStackElement = (className, methodName, fileName, lineNumber) => {
+                                                {
+                                                    return null;
+                                                }
+                                            },
+                                            $rt_setStack = (e, stack) => { },
+                                            $rt_packageData = null,
+                                            $rt_packages = data => {
+                                                let i = 0;
+                                                let packages = new Array(data.length);
+                                                for (let j = 0; j < data.length; ++j) {
+                                                    let prefixIndex = data[i++];
+                                                    let prefix = prefixIndex >= 0 ? packages[prefixIndex] : "";
+                                                    packages[j] = prefix + data[i++] + ".";
+                                                }
+                                                $rt_packageData = packages;
+                                            },
+                                            $rt_allClasses = [],
+                                            $rt_metadata = data => {
+                                                let packages = $rt_packageData;
+                                                let i = 0;
+                                                while (i < data.length) {
+                                                    let cls = data[i++];
+                                                    $rt_allClasses.push(cls);
+                                                    let m = $rt_newClassMetadata();
+                                                    cls[$rt_meta] = m;
+                                                    let className = data[i++];
+                                                    m.name = className !== 0 ? className : null;
+                                                    if (m.name !== null) {
+                                                        let packageIndex = data[i++];
+                                                        if (packageIndex >= 0) {
+                                                            m.name = packages[packageIndex] + m.name;
+                                                        }
+                                                    }
+                                                    m.binaryName = "L" + m.name + ";";
+                                                    let superclass = data[i++];
+                                                    m.parent = superclass !== 0 ? superclass : null;
+                                                    m.superinterfaces = data[i++];
+                                                    if (m.parent) {
+                                                        cls.prototype = Object.create(m.parent.prototype);
+                                                    } else {
+                                                        cls.prototype = {};
+                                                    }
+                                                    cls.prototype.constructor = cls;
+                                                    m.modifiers = data[i++];
+                                                    m.primitiveKind = 0;
+                                                    let innerClassInfo = data[i++];
+                                                    if (innerClassInfo !== 0) {
+                                                        let enclosingClass = innerClassInfo[0];
+                                                        m.enclosingClass = enclosingClass !== 0 ? enclosingClass : null;
+                                                        let declaringClass = innerClassInfo[1];
+                                                        m.declaringClass = declaringClass !== 0 ? declaringClass : null;
+                                                        let simpleName = innerClassInfo[2];
+                                                        m.simpleName = simpleName !== 0 ? simpleName : null;
+                                                    }
+                                                    let clinit = data[i++];
+                                                    m.clinit =
+                                                        clinit !== 0
+                                                            ? () => {
+                                                                m.clinit = () => { };
+                                                                clinit();
+                                                            }
+                                                            : () => { };
+                                                    let virtualMethods = data[i++];
+                                                    if (virtualMethods !== 0) {
+                                                        for (let j = 0; j < virtualMethods.length; j += 2) {
+                                                            let name = virtualMethods[j];
+                                                            let func = virtualMethods[j + 1];
+                                                            if (typeof name === "string") {
+                                                                name = [name];
+                                                            }
+                                                            for (let k = 0; k < name.length; ++k) {
+                                                                cls.prototype[name[k]] = func;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            $rt_startThread = (runner, callback) => {
+                                                let result;
+                                                try {
+                                                    result = runner();
+                                                } catch (e) {
+                                                    result = e;
+                                                }
+                                                if (typeof callback !== "undefined") {
+                                                    callback(result);
+                                                } else if (result instanceof Error) {
+                                                    throw result;
+                                                }
+                                            };
+                                        function jl_Object() {
+                                            this.$id$ = 0;
+                                        }
+                                        let jl_Object__init_ = $this => {
+                                            return;
+                                        },
+                                            jl_Object__init_0 = () => {
+                                                let var_0 = new jl_Object();
+                                                jl_Object__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_Object_getClass = $this => {
+                                                return $rt_cls(jl_Object_getClassInfo($this));
+                                            },
+                                            jl_Object_getClassInfo = var$0 => {
+                                                return var$0.constructor;
+                                            },
+                                            jl_Object_equals = (var$0, $other) => {
+                                                return var$0 !== $other ? 0 : 1;
+                                            },
+                                            jl_Object_toString = $this => {
+                                                let var$1, var$2, var$3;
+                                                var$1 = jl_Class_getName(jl_Object_getClass($this));
+                                                var$2 = jl_Integer_toHexString(jl_Object_identity($this));
+                                                var$3 = jl_StringBuilder__init_();
+                                                jl_StringBuilder_append(jl_StringBuilder_append0(jl_StringBuilder_append(var$3, var$1), 64), var$2);
+                                                return jl_StringBuilder_toString(var$3);
+                                            },
+                                            jl_Object_identity = $this => {
+                                                let $platformThis;
+                                                $platformThis = $this;
+                                                if (!$platformThis.$id$) $platformThis.$id$ = $rt_nextId();
+                                                return $this.$id$;
+                                            },
+                                            jl_Object_clone = $this => {
+                                                let $cls, $result, var$3, var$4;
+                                                $cls = jl_Class_getClassInfo(jl_Object_getClass($this));
+                                                if (!$rt_isInstance($this, jl_Cloneable) && $cls[$rt_meta].itemType === null) $rt_throw(jl_CloneNotSupportedException__init_0());
+                                                $result = otp_Platform_clone($this);
+                                                var$3 = $result;
+                                                var$4 = $rt_nextId();
+                                                var$3.$id$ = var$4;
+                                                return $result;
+                                            };
+                                        function jl_Throwable() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$message = null;
+                                            a.$cause = null;
+                                            a.$suppressionEnabled = 0;
+                                            a.$writableStackTrace = 0;
+                                        }
+                                        let jl_Throwable__init_ = $this => {
+                                            jl_Throwable_initNativeException($this);
+                                            $this.$suppressionEnabled = 1;
+                                            $this.$writableStackTrace = 1;
+                                            $this.$fillInStackTrace();
+                                        },
+                                            jl_Throwable__init_1 = () => {
+                                                let var_0 = new jl_Throwable();
+                                                jl_Throwable__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_Throwable__init_0 = ($this, $message) => {
+                                                jl_Throwable_initNativeException($this);
+                                                $this.$suppressionEnabled = 1;
+                                                $this.$writableStackTrace = 1;
+                                                $this.$fillInStackTrace();
+                                                $this.$message = $message;
+                                            },
+                                            jl_Throwable__init_2 = var_0 => {
+                                                let var_1 = new jl_Throwable();
+                                                jl_Throwable__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_Throwable_fillInStackTrace = $this => {
+                                                return $this;
+                                            },
+                                            jl_Throwable_initNativeException = $this => {
+                                                $rt_fillNativeException($this);
+                                            },
+                                            jl_Throwable_getMessage = $this => {
+                                                return $this.$message;
+                                            },
+                                            jl_Throwable_getCause = $this => {
+                                                return $this.$cause === $this ? null : $this.$cause;
+                                            },
+                                            jl_Exception = $rt_classWithoutFields(jl_Throwable),
+                                            jl_Exception__init_ = $this => {
+                                                jl_Throwable__init_($this);
+                                            },
+                                            jl_Exception__init_1 = () => {
+                                                let var_0 = new jl_Exception();
+                                                jl_Exception__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_Exception__init_0 = ($this, $message) => {
+                                                jl_Throwable__init_0($this, $message);
+                                            },
+                                            jl_Exception__init_2 = var_0 => {
+                                                let var_1 = new jl_Exception();
+                                                jl_Exception__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_RuntimeException = $rt_classWithoutFields(jl_Exception),
+                                            jl_RuntimeException__init_ = $this => {
+                                                jl_Exception__init_($this);
+                                            },
+                                            jl_RuntimeException__init_2 = () => {
+                                                let var_0 = new jl_RuntimeException();
+                                                jl_RuntimeException__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_RuntimeException__init_0 = ($this, $message) => {
+                                                jl_Exception__init_0($this, $message);
+                                            },
+                                            jl_RuntimeException__init_1 = var_0 => {
+                                                let var_1 = new jl_RuntimeException();
+                                                jl_RuntimeException__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_IndexOutOfBoundsException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_IndexOutOfBoundsException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_IndexOutOfBoundsException__init_ = () => {
+                                                let var_0 = new jl_IndexOutOfBoundsException();
+                                                jl_IndexOutOfBoundsException__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Arrays = $rt_classWithoutFields(),
+                                            ju_Arrays_copyOf0 = ($array, $length) => {
+                                                let var$3, $result, $sz, $i;
+                                                var$3 = $array.data;
+                                                $result = $rt_createCharArray($length);
+                                                $sz = jl_Math_min0($length, var$3.length);
+                                                $i = 0;
+                                                while ($i < $sz) {
+                                                    $result.data[$i] = var$3[$i];
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                return $result;
+                                            },
+                                            ju_Arrays_copyOf = ($original, $newLength) => {
+                                                let var$3, $result, $sz, $i;
+                                                var$3 = $original.data;
+                                                $result = jlr_Array_newInstance(jl_Class_getComponentType(jl_Object_getClass($original)), $newLength);
+                                                $sz = jl_Math_min0($newLength, var$3.length);
+                                                $i = 0;
+                                                while ($i < $sz) {
+                                                    $result.data[$i] = var$3[$i];
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                return $result;
+                                            },
+                                            ju_Arrays_fill1 = ($a, $fromIndex, $toIndex, $val) => {
+                                                let var$5, var$6;
+                                                if ($fromIndex > $toIndex) $rt_throw(jl_IllegalArgumentException__init_());
+                                                while ($fromIndex < $toIndex) {
+                                                    var$5 = $a.data;
+                                                    var$6 = ($fromIndex + 1) | 0;
+                                                    var$5[$fromIndex] = $val;
+                                                    $fromIndex = var$6;
+                                                }
+                                            },
+                                            ju_Arrays_fill = ($a, $val) => {
+                                                ju_Arrays_fill1($a, 0, $a.data.length, $val);
+                                            },
+                                            ju_Arrays_fill3 = ($a, $fromIndex, $toIndex, $val) => {
+                                                let var$5, var$6;
+                                                if ($fromIndex > $toIndex) $rt_throw(jl_IllegalArgumentException__init_());
+                                                while ($fromIndex < $toIndex) {
+                                                    var$5 = $a.data;
+                                                    var$6 = ($fromIndex + 1) | 0;
+                                                    var$5[$fromIndex] = $val;
+                                                    $fromIndex = var$6;
+                                                }
+                                            },
+                                            ju_Arrays_fill0 = ($a, $val) => {
+                                                ju_Arrays_fill3($a, 0, $a.data.length, $val);
+                                            },
+                                            ju_Arrays_fill5 = ($a, $fromIndex, $toIndex, $val) => {
+                                                let var$5, var$6;
+                                                if ($fromIndex > $toIndex) $rt_throw(jl_IllegalArgumentException__init_());
+                                                while ($fromIndex < $toIndex) {
+                                                    var$5 = $a.data;
+                                                    var$6 = ($fromIndex + 1) | 0;
+                                                    var$5[$fromIndex] = $val;
+                                                    $fromIndex = var$6;
+                                                }
+                                            },
+                                            ju_Arrays_fill2 = ($a, $val) => {
+                                                ju_Arrays_fill5($a, 0, $a.data.length, $val);
+                                            },
+                                            ju_Arrays_fill4 = ($a, $fromIndex, $toIndex, $val) => {
+                                                let var$5, var$6;
+                                                if ($fromIndex > $toIndex) $rt_throw(jl_IllegalArgumentException__init_());
+                                                while ($fromIndex < $toIndex) {
+                                                    var$5 = $a.data;
+                                                    var$6 = ($fromIndex + 1) | 0;
+                                                    var$5[$fromIndex] = $val;
+                                                    $fromIndex = var$6;
+                                                }
+                                            },
+                                            ju_Arrays_sort0 = ($a, $fromIndex, $toIndex, $c) => {
+                                                let $subarray, $i, var$7, var$8;
+                                                if ($fromIndex > $toIndex) $rt_throw(jl_IllegalArgumentException__init_());
+                                                if ($c === null) $c = ju_Comparator$NaturalOrder_instance();
+                                                $subarray = $rt_createArray(jl_Object, ($toIndex - $fromIndex) | 0);
+                                                $i = $fromIndex;
+                                                while ($i < $toIndex) {
+                                                    var$7 = $subarray.data;
+                                                    var$8 = $a.data;
+                                                    var$7[($i - $fromIndex) | 0] = var$8[$i];
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                ju_Arrays_sort($subarray, $c);
+                                                $i = $fromIndex;
+                                                while ($i < $toIndex) {
+                                                    $a.data[$i] = $subarray.data[($i - $fromIndex) | 0];
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                            },
+                                            ju_Arrays_sort = ($a, $c) => {
+                                                let var$3, $second, $chunkSize, var$6, $i, var$8, var$9, $i_0, var$11, var$12;
+                                                var$3 = $a.data.length;
+                                                if (!var$3) return;
+                                                if ($c === null) $c = ju_Comparator$NaturalOrder_instance();
+                                                $second = $rt_createArray(jl_Object, var$3);
+                                                $chunkSize = 1;
+                                                var$6 = $a;
+                                                while ($chunkSize < var$3) {
+                                                    $i = 0;
+                                                    while (true) {
+                                                        var$8 = var$6.data.length;
+                                                        if ($i >= var$8) break;
+                                                        var$9 = jl_Math_min0(var$8, ($i + $chunkSize) | 0);
+                                                        $i_0 = ($i + ((2 * $chunkSize) | 0)) | 0;
+                                                        var$11 = jl_Math_min0(var$8, $i_0);
+                                                        ju_Arrays_merge(var$6, $second, $i, var$9, var$11, $c);
+                                                        $i = $i_0;
+                                                    }
+                                                    $chunkSize = ($chunkSize * 2) | 0;
+                                                    var$12 = var$6;
+                                                    var$6 = $second;
+                                                    $second = var$12;
+                                                }
+                                                a: {
+                                                    if (var$6 !== $a) {
+                                                        $i = 0;
+                                                        while (true) {
+                                                            var$12 = var$6.data;
+                                                            if ($i >= var$12.length) break a;
+                                                            $second.data[$i] = var$12[$i];
+                                                            $i = ($i + 1) | 0;
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            ju_Arrays_merge = ($a, $b, $from, $split, $to, $comp) => {
+                                                let var$7, $from2, var$9, $p, $q, var$12, var$13, var$14;
+                                                var$7 = $from;
+                                                $from2 = $split;
+                                                a: {
+                                                    b: {
+                                                        while ($from != $split) {
+                                                            if ($from2 == $to) break b;
+                                                            var$9 = $a.data;
+                                                            $p = var$9[$from];
+                                                            $q = var$9[$from2];
+                                                            if ($comp.$compare($p, $q) > 0) {
+                                                                var$9 = $b.data;
+                                                                var$12 = (var$7 + 1) | 0;
+                                                                var$9[var$7] = $q;
+                                                                $from2 = ($from2 + 1) | 0;
+                                                            } else {
+                                                                var$9 = $b.data;
+                                                                var$12 = (var$7 + 1) | 0;
+                                                                var$9[var$7] = $p;
+                                                                $from = ($from + 1) | 0;
+                                                            }
+                                                            var$7 = var$12;
+                                                        }
+                                                        while (true) {
+                                                            if ($from2 >= $to) break a;
+                                                            var$13 = $b.data;
+                                                            var$9 = $a.data;
+                                                            var$12 = (var$7 + 1) | 0;
+                                                            var$14 = ($from2 + 1) | 0;
+                                                            var$13[var$7] = var$9[$from2];
+                                                            var$7 = var$12;
+                                                            $from2 = var$14;
+                                                        }
+                                                    }
+                                                    while (true) {
+                                                        if ($from >= $split) break a;
+                                                        var$13 = $b.data;
+                                                        var$9 = $a.data;
+                                                        var$14 = (var$7 + 1) | 0;
+                                                        var$12 = ($from + 1) | 0;
+                                                        var$13[var$7] = var$9[$from];
+                                                        var$7 = var$14;
+                                                        $from = var$12;
+                                                    }
+                                                }
+                                            },
+                                            ju_Arrays_binarySearch = ($a, $key) => {
+                                                return ju_Arrays_binarySearch0($a, 0, $a.data.length, $key);
+                                            },
+                                            ju_Arrays_binarySearch0 = ($a, $fromIndex, $toIndex, $key) => {
+                                                let $u, var$6, $i, $e, var$9;
+                                                if ($fromIndex > $toIndex) $rt_throw(jl_IllegalArgumentException__init_());
+                                                $u = ($toIndex - 1) | 0;
+                                                while (true) {
+                                                    if ($fromIndex > $u) return ((-$fromIndex | 0) - 1) | 0;
+                                                    var$6 = $a.data;
+                                                    $i = ((($fromIndex + $u) | 0) / 2) | 0;
+                                                    $e = var$6[$i];
+                                                    var$9 = $rt_compare($e, $key);
+                                                    if (!var$9) break;
+                                                    if (var$9 <= 0) $fromIndex = ($i + 1) | 0;
+                                                    else $u = ($i - 1) | 0;
+                                                }
+                                                return $i;
+                                            },
+                                            ju_Arrays_asList = $a => {
+                                                ju_Objects_requireNonNull($a);
+                                                return ju_Arrays$ArrayAsList__init_0($a);
+                                            },
+                                            jl_System = $rt_classWithoutFields(),
+                                            jl_System_arraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
+                                                let var$6, $srcType, $targetType, $srcArray, $i, var$11, var$12, $elem;
+                                                if ($src !== null && $dest !== null) {
+                                                    if ($srcPos >= 0 && $destPos >= 0 && $length >= 0 && (($srcPos + $length) | 0) <= jlr_Array_getLength($src)) {
+                                                        var$6 = ($destPos + $length) | 0;
+                                                        if (var$6 <= jlr_Array_getLength($dest)) {
+                                                            a: {
+                                                                b: {
+                                                                    if ($src !== $dest) {
+                                                                        $srcType = jl_Class_getComponentType(jl_Object_getClass($src));
+                                                                        $targetType = jl_Class_getComponentType(jl_Object_getClass($dest));
+                                                                        if ($srcType !== null && $targetType !== null) {
+                                                                            if ($srcType === $targetType) break b;
+                                                                            if (!jl_Class_isPrimitive($srcType) && !jl_Class_isPrimitive($targetType)) {
+                                                                                $srcArray = $src;
+                                                                                $i = 0;
+                                                                                var$6 = $srcPos;
+                                                                                while ($i < $length) {
+                                                                                    var$11 = $srcArray.data;
+                                                                                    var$12 = (var$6 + 1) | 0;
+                                                                                    $elem = var$11[var$6];
+                                                                                    if (!jl_Class_isInstance($targetType, $elem)) {
+                                                                                        jl_System_doArrayCopy($src, $srcPos, $dest, $destPos, $i);
+                                                                                        $rt_throw(jl_ArrayStoreException__init_());
+                                                                                    }
+                                                                                    $i = ($i + 1) | 0;
+                                                                                    var$6 = var$12;
+                                                                                }
+                                                                                jl_System_doArrayCopy($src, $srcPos, $dest, $destPos, $length);
+                                                                                return;
+                                                                            }
+                                                                            if (!jl_Class_isPrimitive($srcType)) break a;
+                                                                            if (jl_Class_isPrimitive($targetType)) break b;
+                                                                            else break a;
+                                                                        }
+                                                                        $rt_throw(jl_ArrayStoreException__init_());
+                                                                    }
+                                                                }
+                                                                jl_System_doArrayCopy($src, $srcPos, $dest, $destPos, $length);
+                                                                return;
+                                                            }
+                                                            $rt_throw(jl_ArrayStoreException__init_());
+                                                        }
+                                                    }
+                                                    $rt_throw(jl_IndexOutOfBoundsException__init_());
+                                                }
+                                                $rt_throw(jl_NullPointerException__init_1($rt_s(0)));
+                                            },
+                                            jl_System_fastArraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
+                                                let var$6;
+                                                if ($srcPos >= 0 && $destPos >= 0 && $length >= 0 && (($srcPos + $length) | 0) <= jlr_Array_getLength($src)) {
+                                                    var$6 = ($destPos + $length) | 0;
+                                                    if (var$6 <= jlr_Array_getLength($dest)) {
+                                                        jl_System_doArrayCopy($src, $srcPos, $dest, $destPos, $length);
+                                                        return;
+                                                    }
+                                                }
+                                                $rt_throw(jl_IndexOutOfBoundsException__init_());
+                                            },
+                                            jl_System_doArrayCopy = (var$1, var$2, var$3, var$4, var$5) => {
+                                                if (var$5 !== 0) {
+                                                    if (typeof var$1.data.buffer !== "undefined") {
+                                                        var$3.data.set(var$1.data.subarray(var$2, var$2 + var$5), var$4);
+                                                    } else if (var$1 !== var$3 || var$4 < var$2) {
+                                                        for (let i = 0; i < var$5; i = (i + 1) | 0) {
+                                                            var$3.data[var$4++] = var$1.data[var$2++];
+                                                        }
+                                                    } else {
+                                                        var$2 = (var$2 + var$5) | 0;
+                                                        var$4 = (var$4 + var$5) | 0;
+                                                        for (let i = 0; i < var$5; i = (i + 1) | 0) {
+                                                            var$3.data[--var$4] = var$1.data[--var$2];
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            jl_System_currentTimeMillis = () => {
+                                                return Long_fromNumber(new Date().getTime());
+                                            },
+                                            ji_Serializable = $rt_classWithoutFields(0),
+                                            jl_Number = $rt_classWithoutFields(),
+                                            jl_Number__init_ = $this => {
+                                                jl_Object__init_($this);
+                                            },
+                                            jl_Comparable = $rt_classWithoutFields(0);
+                                        function jl_Integer() {
+                                            jl_Number.call(this);
+                                            this.$value0 = 0;
+                                        }
+                                        let jl_Integer_TYPE = null,
+                                            jl_Integer_integerCache = null,
+                                            jl_Integer_$callClinit = () => {
+                                                jl_Integer_$callClinit = $rt_eraseClinit(jl_Integer);
+                                                jl_Integer__clinit_();
+                                            },
+                                            jl_Integer__init_ = ($this, $value) => {
+                                                jl_Integer_$callClinit();
+                                                jl_Number__init_($this);
+                                                $this.$value0 = $value;
+                                            },
+                                            jl_Integer__init_0 = var_0 => {
+                                                let var_1 = new jl_Integer();
+                                                jl_Integer__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_Integer_toHexString = $i => {
+                                                jl_Integer_$callClinit();
+                                                return otci_IntegerUtil_toUnsignedLogRadixString($i, 4);
+                                            },
+                                            jl_Integer_valueOf = $i => {
+                                                jl_Integer_$callClinit();
+                                                if ($i >= -128 && $i <= 127) {
+                                                    jl_Integer_ensureIntegerCache();
+                                                    return jl_Integer_integerCache.data[($i + 128) | 0];
+                                                }
+                                                return jl_Integer__init_0($i);
+                                            },
+                                            jl_Integer_ensureIntegerCache = () => {
+                                                let $j;
+                                                jl_Integer_$callClinit();
+                                                a: {
+                                                    if (jl_Integer_integerCache === null) {
+                                                        jl_Integer_integerCache = $rt_createArray(jl_Integer, 256);
+                                                        $j = 0;
+                                                        while (true) {
+                                                            if ($j >= jl_Integer_integerCache.data.length) break a;
+                                                            jl_Integer_integerCache.data[$j] = jl_Integer__init_0(($j - 128) | 0);
+                                                            $j = ($j + 1) | 0;
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            jl_Integer_intValue = $this => {
+                                                return $this.$value0;
+                                            },
+                                            jl_Integer_equals = ($this, $other) => {
+                                                if ($this === $other) return 1;
+                                                return $other instanceof jl_Integer && $other.$value0 == $this.$value0 ? 1 : 0;
+                                            },
+                                            jl_Integer_compareTo = ($this, $other) => {
+                                                return jl_Integer_compare($this.$value0, $other.$value0);
+                                            },
+                                            jl_Integer_compare = (var$1, var$2) => {
+                                                jl_Integer_$callClinit();
+                                                return $rt_compare(var$1, var$2);
+                                            },
+                                            jl_Integer_numberOfLeadingZeros = $i => {
+                                                let $n, var$3, var$4;
+                                                jl_Integer_$callClinit();
+                                                if (!$i) return 32;
+                                                $n = 0;
+                                                var$3 = ($i >>> 16) | 0;
+                                                if (var$3) $n = 16;
+                                                else var$3 = $i;
+                                                var$4 = (var$3 >>> 8) | 0;
+                                                if (!var$4) var$4 = var$3;
+                                                else $n = $n | 8;
+                                                var$3 = (var$4 >>> 4) | 0;
+                                                if (!var$3) var$3 = var$4;
+                                                else $n = $n | 4;
+                                                var$4 = (var$3 >>> 2) | 0;
+                                                if (!var$4) var$4 = var$3;
+                                                else $n = $n | 2;
+                                                if ((var$4 >>> 1) | 0) $n = $n | 1;
+                                                return (((32 - $n) | 0) - 1) | 0;
+                                            },
+                                            jl_Integer_highestOneBit = $i => {
+                                                jl_Integer_$callClinit();
+                                                return $i & ((-2147483648 >>> jl_Integer_numberOfLeadingZeros($i)) | 0);
+                                            },
+                                            jl_Integer_bitCount = $i => {
+                                                let var$2;
+                                                jl_Integer_$callClinit();
+                                                var$2 = (((($i & -1431655766) >>> 1) | 0) + ($i & 1431655765)) | 0;
+                                                var$2 = ((((var$2 & -858993460) >>> 2) | 0) + (var$2 & 858993459)) | 0;
+                                                var$2 = ((((var$2 & 1886417008) >>> 4) | 0) + (var$2 & 117901063)) | 0;
+                                                var$2 = ((((var$2 & 251662080) >>> 8) | 0) + (var$2 & 983055)) | 0;
+                                                var$2 = ((((var$2 & 2031616) >>> 16) | 0) + (var$2 & 31)) | 0;
+                                                return var$2;
+                                            },
+                                            jl_Integer_compareTo0 = ($this, var$1) => {
+                                                return $this.$compareTo(var$1);
+                                            },
+                                            jl_Integer__clinit_ = () => {
+                                                jl_Integer_TYPE = $rt_cls($rt_intcls);
+                                            },
+                                            jl_CloneNotSupportedException = $rt_classWithoutFields(jl_Exception),
+                                            jl_CloneNotSupportedException__init_ = $this => {
+                                                jl_Exception__init_($this);
+                                            },
+                                            jl_CloneNotSupportedException__init_0 = () => {
+                                                let var_0 = new jl_CloneNotSupportedException();
+                                                jl_CloneNotSupportedException__init_(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Iterator = $rt_classWithoutFields(0),
+                                            ju_ListIterator = $rt_classWithoutFields(0),
+                                            ju_Collections$5 = $rt_classWithoutFields(),
+                                            ju_Collections$5__init_ = $this => {
+                                                jl_Object__init_($this);
+                                            },
+                                            ju_Collections$5__init_0 = () => {
+                                                let var_0 = new ju_Collections$5();
+                                                ju_Collections$5__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_AbstractStringBuilder$Constants = $rt_classWithoutFields(),
+                                            jl_AbstractStringBuilder$Constants_longLogPowersOfTen = null,
+                                            jl_AbstractStringBuilder$Constants_doubleAnalysisResult = null,
+                                            jl_AbstractStringBuilder$Constants_floatAnalysisResult = null,
+                                            jl_AbstractStringBuilder$Constants_$callClinit = () => {
+                                                jl_AbstractStringBuilder$Constants_$callClinit = $rt_eraseClinit(jl_AbstractStringBuilder$Constants);
+                                                jl_AbstractStringBuilder$Constants__clinit_();
+                                            },
+                                            jl_AbstractStringBuilder$Constants__clinit_ = () => {
+                                                jl_AbstractStringBuilder$Constants_longLogPowersOfTen = $rt_createLongArrayFromData([Long_fromInt(1), Long_fromInt(10), Long_fromInt(100), Long_fromInt(10000), Long_fromInt(100000000), Long_create(1874919424, 2328306)]);
+                                                jl_AbstractStringBuilder$Constants_doubleAnalysisResult = otcit_DoubleAnalyzer$Result__init_();
+                                                jl_AbstractStringBuilder$Constants_floatAnalysisResult = otcit_FloatAnalyzer$Result__init_0();
+                                            },
+                                            jl_Iterable = $rt_classWithoutFields(0),
+                                            ju_Collection = $rt_classWithoutFields(0),
+                                            ju_Collection_removeIf = ($this, $filter) => {
+                                                let $iterator, $removed, $element, $match;
+                                                $iterator = $this.$iterator();
+                                                $removed = 0;
+                                                while ($iterator.$hasNext()) {
+                                                    $element = $iterator.$next();
+                                                    $match = $filter.$test($element);
+                                                    if ($match) {
+                                                        $iterator.$remove();
+                                                        $removed = 1;
+                                                    }
+                                                }
+                                                return $removed;
+                                            },
+                                            ju_AbstractCollection = $rt_classWithoutFields(),
+                                            ju_AbstractCollection__init_ = $this => {
+                                                jl_Object__init_($this);
+                                            },
+                                            ju_AbstractCollection_isEmpty = $this => {
+                                                return $this.$size() ? 0 : 1;
+                                            },
+                                            ju_AbstractCollection_addAll = ($this, $c) => {
+                                                let $changed, $iter;
+                                                $changed = 0;
+                                                $iter = $c.$iterator();
+                                                while ($iter.$hasNext()) {
+                                                    if (!$this.$add($iter.$next())) continue;
+                                                    $changed = 1;
+                                                }
+                                                return $changed;
+                                            },
+                                            ju_SequencedCollection = $rt_classWithoutFields(0),
+                                            ju_List = $rt_classWithoutFields(0);
+                                        function ju_AbstractList() {
+                                            ju_AbstractCollection.call(this);
+                                            this.$modCount = 0;
+                                        }
+                                        let ju_AbstractList__init_ = $this => {
+                                            ju_AbstractCollection__init_($this);
+                                        },
+                                            ju_AbstractList_iterator = $this => {
+                                                return ju_AbstractList$1__init_0($this);
+                                            },
+                                            ju_AbstractList_remove = ($this, $index) => {
+                                                $rt_throw(jl_UnsupportedOperationException__init_0());
+                                            },
+                                            ju_AbstractList_indexOf = ($this, $o) => {
+                                                let $sz, $i;
+                                                $sz = $this.$size();
+                                                $i = 0;
+                                                while (true) {
+                                                    if ($i >= $sz) return -1;
+                                                    if (ju_Objects_equals($o, $this.$get($i))) break;
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                return $i;
+                                            },
+                                            ju_AbstractList_equals = ($this, $other) => {
+                                                let $list, $i;
+                                                if (!$rt_isInstance($other, ju_List)) return 0;
+                                                $list = $other;
+                                                if ($this.$size() != $list.$size()) return 0;
+                                                $i = 0;
+                                                while ($i < $list.$size()) {
+                                                    if (!ju_Objects_equals($this.$get($i), $list.$get($i))) return 0;
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                return 1;
+                                            },
+                                            ju_RandomAccess = $rt_classWithoutFields(0),
+                                            ju_TemplateCollections$AbstractImmutableList = $rt_classWithoutFields(ju_AbstractList),
+                                            ju_TemplateCollections$AbstractImmutableList__init_ = $this => {
+                                                ju_AbstractList__init_($this);
+                                            },
+                                            ju_Collections$3 = $rt_classWithoutFields(ju_TemplateCollections$AbstractImmutableList),
+                                            ju_Collections$3__init_ = $this => {
+                                                ju_TemplateCollections$AbstractImmutableList__init_($this);
+                                            },
+                                            ju_Collections$3__init_0 = () => {
+                                                let var_0 = new ju_Collections$3();
+                                                ju_Collections$3__init_(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Collections$4 = $rt_classWithoutFields(),
+                                            ju_Collections$4__init_ = $this => {
+                                                jl_Object__init_($this);
+                                            },
+                                            ju_Collections$4__init_0 = () => {
+                                                let var_0 = new ju_Collections$4();
+                                                ju_Collections$4__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_Character = $rt_classWithoutFields(),
+                                            jl_Character_TYPE = null,
+                                            jl_Character_characterCache = null,
+                                            jl_Character_$callClinit = () => {
+                                                jl_Character_$callClinit = $rt_eraseClinit(jl_Character);
+                                                jl_Character__clinit_();
+                                            },
+                                            jl_Character_forDigit = ($digit, $radix) => {
+                                                jl_Character_$callClinit();
+                                                if ($radix >= 2 && $radix <= 36 && $digit >= 0 && $digit < $radix) return $digit < 10 ? ((48 + $digit) | 0) & 65535 : ((((97 + $digit) | 0) - 10) | 0) & 65535;
+                                                return 0;
+                                            },
+                                            jl_Character__clinit_ = () => {
+                                                jl_Character_TYPE = $rt_cls($rt_charcls);
+                                                jl_Character_characterCache = $rt_createArray(jl_Character, 128);
+                                            },
+                                            ju_Set = $rt_classWithoutFields(0),
+                                            ju_AbstractSet = $rt_classWithoutFields(ju_AbstractCollection),
+                                            ju_AbstractSet__init_ = $this => {
+                                                ju_AbstractCollection__init_($this);
+                                            },
+                                            ju_TemplateCollections$AbstractImmutableSet = $rt_classWithoutFields(ju_AbstractSet),
+                                            ju_TemplateCollections$AbstractImmutableSet__init_ = $this => {
+                                                ju_AbstractSet__init_($this);
+                                            },
+                                            ju_Collections$1 = $rt_classWithoutFields(ju_TemplateCollections$AbstractImmutableSet),
+                                            ju_Collections$1__init_ = $this => {
+                                                ju_TemplateCollections$AbstractImmutableSet__init_($this);
+                                            },
+                                            ju_Collections$1__init_0 = () => {
+                                                let var_0 = new ju_Collections$1();
+                                                ju_Collections$1__init_(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Map = $rt_classWithoutFields(0);
+                                        function ju_AbstractMap() {
+                                            jl_Object.call(this);
+                                            this.$cachedKeySet = null;
+                                        }
+                                        let ju_AbstractMap__init_ = $this => {
+                                            jl_Object__init_($this);
+                                        },
+                                            ju_AbstractMap_keySet = $this => {
+                                                if ($this.$cachedKeySet === null) $this.$cachedKeySet = ju_AbstractMap$KeySet__init_($this);
+                                                return $this.$cachedKeySet;
+                                            },
+                                            ju_TemplateCollections$AbstractImmutableMap = $rt_classWithoutFields(ju_AbstractMap),
+                                            ju_TemplateCollections$AbstractImmutableMap__init_ = $this => {
+                                                ju_AbstractMap__init_($this);
+                                            },
+                                            ju_Collections$2 = $rt_classWithoutFields(ju_TemplateCollections$AbstractImmutableMap),
+                                            ju_Collections$2__init_ = $this => {
+                                                ju_TemplateCollections$AbstractImmutableMap__init_($this);
+                                            },
+                                            ju_Collections$2__init_0 = () => {
+                                                let var_0 = new ju_Collections$2();
+                                                ju_Collections$2__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_Long = $rt_classWithoutFields(jl_Number),
+                                            jl_Long_TYPE = null,
+                                            jl_Long_$callClinit = () => {
+                                                jl_Long_$callClinit = $rt_eraseClinit(jl_Long);
+                                                jl_Long__clinit_();
+                                            },
+                                            jl_Long_divideUnsigned = (var$1, var$2) => {
+                                                return Long_udiv(var$1, var$2);
+                                            },
+                                            jl_Long_compareUnsigned = (var$1, var$2) => {
+                                                return Long_ucompare(var$1, var$2);
+                                            },
+                                            jl_Long__clinit_ = () => {
+                                                jl_Long_TYPE = $rt_cls($rt_longcls);
+                                            },
+                                            jl_Runnable = $rt_classWithoutFields(0);
+                                        function jl_Thread() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$id0 = Long_ZERO;
+                                            a.$timeSliceStart = Long_ZERO;
+                                            a.$finishedLock = null;
+                                            a.$key1 = null;
+                                            a.$name0 = null;
+                                            a.$alive = 0;
+                                            a.$target = null;
+                                        }
+                                        let jl_Thread_mainThread = null,
+                                            jl_Thread_currentThread = null,
+                                            jl_Thread_nextId = 0,
+                                            jl_Thread_activeCount = 0,
+                                            jl_Thread_defaultUncaughtExceptionHandler = null,
+                                            jl_Thread_$callClinit = () => {
+                                                jl_Thread_$callClinit = $rt_eraseClinit(jl_Thread);
+                                                jl_Thread__clinit_();
+                                            },
+                                            jl_Thread__init_0 = ($this, $name) => {
+                                                jl_Thread_$callClinit();
+                                                jl_Thread__init_($this, null, $name);
+                                            },
+                                            jl_Thread__init_1 = var_0 => {
+                                                let var_1 = new jl_Thread();
+                                                jl_Thread__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_Thread__init_ = ($this, $target, $name) => {
+                                                let var$3;
+                                                jl_Thread_$callClinit();
+                                                jl_Object__init_($this);
+                                                $this.$finishedLock = jl_Object__init_0();
+                                                $this.$alive = 1;
+                                                $this.$name0 = $name;
+                                                $this.$target = $target;
+                                                var$3 = jl_Thread_nextId;
+                                                jl_Thread_nextId = (var$3 + 1) | 0;
+                                                $this.$id0 = Long_fromInt(var$3);
+                                            },
+                                            jl_Thread__init_2 = (var_0, var_1) => {
+                                                let var_2 = new jl_Thread();
+                                                jl_Thread__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            jl_Thread_setCurrentThread = $thread_0 => {
+                                                jl_Thread_$callClinit();
+                                                if (jl_Thread_currentThread !== $thread_0) jl_Thread_currentThread = $thread_0;
+                                                jl_Thread_currentThread.$timeSliceStart = jl_System_currentTimeMillis();
+                                            },
+                                            jl_Thread_getMainThread = () => {
+                                                jl_Thread_$callClinit();
+                                                return jl_Thread_mainThread;
+                                            },
+                                            jl_Thread_currentThread0 = () => {
+                                                jl_Thread_$callClinit();
+                                                return jl_Thread_currentThread;
+                                            },
+                                            jl_Thread__clinit_ = () => {
+                                                jl_Thread_mainThread = jl_Thread__init_1($rt_s(1));
+                                                jl_Thread_currentThread = jl_Thread_mainThread;
+                                                jl_Thread_nextId = 1;
+                                                jl_Thread_activeCount = 1;
+                                                jl_Thread_defaultUncaughtExceptionHandler = jl_DefaultUncaughtExceptionHandler__init_0();
+                                            },
+                                            otrr_ReflectionInfo = $rt_classWithoutFields(),
+                                            ju_SequencedSet = $rt_classWithoutFields(0),
+                                            jl_CharSequence = $rt_classWithoutFields(0),
+                                            ju_SequencedMap = $rt_classWithoutFields(0);
+                                        function cru_GameModel$Knot() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$a = 0;
+                                            a.$b = 0;
+                                            a.$contact = 0;
+                                            a.$left0 = 0;
+                                            a.$level = 0;
+                                            a.$motionY = 0.0;
+                                            a.$over = 0;
+                                            a.$x2 = 0.0;
+                                            a.$y2 = 0.0;
+                                        }
+                                        let cru_GameModel$Knot__init_0 = (var$0, var$1, var$2, var$3) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$motionY = NaN;
+                                            var$0.$a = var$1;
+                                            var$0.$b = var$2;
+                                            var$0.$over = var$3;
+                                        },
+                                            cru_GameModel$Knot__init_ = (var_0, var_1, var_2) => {
+                                                let var_3 = new cru_GameModel$Knot();
+                                                cru_GameModel$Knot__init_0(var_3, var_0, var_1, var_2);
+                                                return var_3;
+                                            },
+                                            cru_GameModel$Knot_samePair = (var$0, var$1) => {
+                                                let var$2, var$3;
+                                                a: {
+                                                    b: {
+                                                        var$2 = var$0.$a;
+                                                        var$3 = var$1.$a;
+                                                        if (!(var$2 == var$3 && var$0.$b == var$1.$b)) {
+                                                            if (var$2 != var$1.$b) break b;
+                                                            if (var$0.$b != var$3) break b;
+                                                        }
+                                                        var$2 = 1;
+                                                        break a;
+                                                    }
+                                                    var$2 = 0;
+                                                }
+                                                return var$2;
+                                            },
+                                            cru_GameModel$Knot_touches = (var$0, var$1) => {
+                                                return var$0.$a != var$1 && var$0.$b != var$1 ? 0 : 1;
+                                            },
+                                            jl_StringIndexOutOfBoundsException = $rt_classWithoutFields(jl_IndexOutOfBoundsException),
+                                            jl_StringIndexOutOfBoundsException__init_ = $this => {
+                                                jl_IndexOutOfBoundsException__init_0($this);
+                                            },
+                                            jl_StringIndexOutOfBoundsException__init_0 = () => {
+                                                let var_0 = new jl_StringIndexOutOfBoundsException();
+                                                jl_StringIndexOutOfBoundsException__init_(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Comparator = $rt_classWithoutFields(0),
+                                            ju_Comparator_comparingDouble = $keyExtractor => {
+                                                return ju_Comparator$comparingDouble$lambda$_16_0__init_0($keyExtractor);
+                                            },
+                                            ju_Comparator_lambda$comparingDouble$12 = ($keyExtractor, $a, $b) => {
+                                                return jl_Double_compare($keyExtractor.$applyAsDouble($a), $keyExtractor.$applyAsDouble($b));
+                                            },
+                                            ju_Collections$_clinit_$lambda$_59_0 = $rt_classWithoutFields(),
+                                            ju_Collections$_clinit_$lambda$_59_0__init_ = var$0 => {
+                                                jl_Object__init_(var$0);
+                                            },
+                                            ju_Collections$_clinit_$lambda$_59_0__init_0 = () => {
+                                                let var_0 = new ju_Collections$_clinit_$lambda$_59_0();
+                                                ju_Collections$_clinit_$lambda$_59_0__init_(var_0);
+                                                return var_0;
+                                            },
+                                            juf_ToDoubleFunction = $rt_classWithoutFields(0),
+                                            jl_String$_clinit_$lambda$_118_0 = $rt_classWithoutFields(),
+                                            jl_String$_clinit_$lambda$_118_0__init_ = var$0 => {
+                                                jl_Object__init_(var$0);
+                                            },
+                                            jl_String$_clinit_$lambda$_118_0__init_0 = () => {
+                                                let var_0 = new jl_String$_clinit_$lambda$_118_0();
+                                                jl_String$_clinit_$lambda$_118_0__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jlr_Reference = $rt_classWithoutFields();
+                                        function jlr_WeakReference() {
+                                            jlr_Reference.call(this);
+                                            this.$value4 = null;
+                                        }
+                                        let jlr_WeakReference__init_ = (var$0, var$1, var$2) => {
+                                            let supported = typeof WeakRef !== "undefined";
+                                            let value = supported && var$1 !== null ? new WeakRef(var$1) : var$1;
+                                            var$0.$value4 = value;
+                                            if (var$2 !== null && supported && var$1 !== null) {
+                                                let registry = var$2.$registry;
+                                                if (registry !== null) {
+                                                    registry.register(var$1, var$0);
+                                                }
+                                            }
+                                        },
+                                            jlr_WeakReference__init_0 = (var_0, var_1) => {
+                                                let var_2 = new jlr_WeakReference();
+                                                jlr_WeakReference__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            jlr_WeakReference_get = var$0 => {
+                                                let value = var$0.$value4;
+                                                if (typeof WeakRef !== "undefined") {
+                                                    if (value === null) {
+                                                        return null;
+                                                    }
+                                                    let result = value.deref();
+                                                    return typeof result !== "undefined" ? result : null;
+                                                }
+                                                return value;
+                                            },
+                                            ju_Map$Entry = $rt_classWithoutFields(0);
+                                        function ju_WeakHashMap$Entry() {
+                                            let a = this;
+                                            jlr_WeakReference.call(a);
+                                            a.$hash = 0;
+                                            a.$isNull = 0;
+                                            a.$value2 = null;
+                                            a.$next2 = null;
+                                        }
+                                        let ju_WeakHashMap$Entry__init_ = (var$0, var$1, var$2, $queue) => {
+                                            jlr_WeakReference__init_(var$0, var$1, $queue);
+                                            var$0.$isNull = var$1 !== null ? 0 : 1;
+                                            var$0.$hash = !var$0.$isNull ? var$1.$hashCode() : 0;
+                                            var$0.$value2 = var$2;
+                                        },
+                                            ju_WeakHashMap$Entry__init_0 = (var_0, var_1, var_2) => {
+                                                let var_3 = new ju_WeakHashMap$Entry();
+                                                ju_WeakHashMap$Entry__init_(var_3, var_0, var_1, var_2);
+                                                return var_3;
+                                            };
+                                        function jl_AbstractStringBuilder() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$buffer = null;
+                                            a.$length0 = 0;
+                                        }
+                                        let jl_AbstractStringBuilder__init_0 = $this => {
+                                            jl_AbstractStringBuilder__init_($this, 16);
+                                        },
+                                            jl_AbstractStringBuilder__init_1 = () => {
+                                                let var_0 = new jl_AbstractStringBuilder();
+                                                jl_AbstractStringBuilder__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            jl_AbstractStringBuilder__init_ = ($this, $capacity) => {
+                                                jl_Object__init_($this);
+                                                $this.$buffer = $rt_createCharArray($capacity);
+                                            },
+                                            jl_AbstractStringBuilder__init_2 = var_0 => {
+                                                let var_1 = new jl_AbstractStringBuilder();
+                                                jl_AbstractStringBuilder__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_AbstractStringBuilder_append2 = ($this, $obj) => {
+                                                return $this.$insert($this.$length0, $obj);
+                                            },
+                                            jl_AbstractStringBuilder_append0 = ($this, $string) => {
+                                                return $this.$insert0($this.$length0, $string);
+                                            },
+                                            jl_AbstractStringBuilder_insert = ($this, $index, $string) => {
+                                                let $i, var$4, var$5;
+                                                if ($index >= 0 && $index <= $this.$length0) {
+                                                    if ($string === null) $string = $rt_s(2);
+                                                    else if ($string.$isEmpty()) return $this;
+                                                    $this.$ensureCapacity(($this.$length0 + $string.$length()) | 0);
+                                                    $i = ($this.$length0 - 1) | 0;
+                                                    while ($i >= $index) {
+                                                        $this.$buffer.data[($i + $string.$length()) | 0] = $this.$buffer.data[$i];
+                                                        $i = ($i + -1) | 0;
+                                                    }
+                                                    $this.$length0 = ($this.$length0 + $string.$length()) | 0;
+                                                    $i = 0;
+                                                    while ($i < $string.$length()) {
+                                                        var$4 = $this.$buffer.data;
+                                                        var$5 = ($index + 1) | 0;
+                                                        var$4[$index] = $string.$charAt($i);
+                                                        $i = ($i + 1) | 0;
+                                                        $index = var$5;
+                                                    }
+                                                    return $this;
+                                                }
+                                                $rt_throw(jl_StringIndexOutOfBoundsException__init_0());
+                                            },
+                                            jl_AbstractStringBuilder_append1 = ($this, $value) => {
+                                                return $this.$append1($value, 10);
+                                            },
+                                            jl_AbstractStringBuilder_append4 = ($this, $value, $radix) => {
+                                                return $this.$insert1($this.$length0, $value, $radix);
+                                            },
+                                            jl_AbstractStringBuilder_insert3 = ($this, $target, $value, $radix) => {
+                                                let $positive, var$5, var$6, $pos, $sz, $posLimit, var$10, var$11;
+                                                $positive = 1;
+                                                if ($value < 0) {
+                                                    $positive = 0;
+                                                    $value = -$value | 0;
+                                                }
+                                                a: {
+                                                    if ($rt_ucmp($value, $radix) < 0) {
+                                                        if ($positive) jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 1) | 0);
+                                                        else {
+                                                            jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 2) | 0);
+                                                            var$5 = $this.$buffer.data;
+                                                            var$6 = ($target + 1) | 0;
+                                                            var$5[$target] = 45;
+                                                            $target = var$6;
+                                                        }
+                                                        $this.$buffer.data[$target] = jl_Character_forDigit($value, $radix);
+                                                    } else {
+                                                        $pos = 1;
+                                                        $sz = 1;
+                                                        $posLimit = $rt_udiv(-1, $radix);
+                                                        b: {
+                                                            while (true) {
+                                                                var$10 = $rt_imul($pos, $radix);
+                                                                if ($rt_ucmp(var$10, $value) > 0) {
+                                                                    var$10 = $pos;
+                                                                    break b;
+                                                                }
+                                                                $sz = ($sz + 1) | 0;
+                                                                if ($rt_ucmp(var$10, $posLimit) > 0) break;
+                                                                $pos = var$10;
+                                                            }
+                                                        }
+                                                        if (!$positive) $sz = ($sz + 1) | 0;
+                                                        jl_AbstractStringBuilder_insertSpace($this, $target, ($target + $sz) | 0);
+                                                        if ($positive) var$11 = $target;
+                                                        else {
+                                                            var$5 = $this.$buffer.data;
+                                                            var$11 = ($target + 1) | 0;
+                                                            var$5[$target] = 45;
+                                                        }
+                                                        while (true) {
+                                                            if (!var$10) break a;
+                                                            var$5 = $this.$buffer.data;
+                                                            var$6 = (var$11 + 1) | 0;
+                                                            var$5[var$11] = jl_Character_forDigit($rt_udiv($value, var$10), $radix);
+                                                            $value = $rt_umod($value, var$10);
+                                                            var$10 = $rt_udiv(var$10, $radix);
+                                                            var$11 = var$6;
+                                                        }
+                                                    }
+                                                }
+                                                return $this;
+                                            },
+                                            jl_AbstractStringBuilder_append = ($this, $value) => {
+                                                return $this.$insert2($this.$length0, $value);
+                                            },
+                                            jl_AbstractStringBuilder_insert2 = ($this, $target, $value) => {
+                                                let var$3, var$4, var$5, $number, $mantissa, $exp, $negative, $intPart, $sz, $digits, $zeros, $leadingZeros, $leadingZero, var$16, $pos, $i, $intDigit, var$20;
+                                                var$3 = $rt_compare_less($value, 0.0);
+                                                if (!var$3) {
+                                                    if (1.0 / $value === Infinity) {
+                                                        jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 3) | 0);
+                                                        var$4 = $this.$buffer.data;
+                                                        var$3 = ($target + 1) | 0;
+                                                        var$4[$target] = 48;
+                                                        var$4 = $this.$buffer.data;
+                                                        var$5 = (var$3 + 1) | 0;
+                                                        var$4[var$3] = 46;
+                                                        $this.$buffer.data[var$5] = 48;
+                                                        return $this;
+                                                    }
+                                                    jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 4) | 0);
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = ($target + 1) | 0;
+                                                    var$4[$target] = 45;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$5 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 48;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$5 + 1) | 0;
+                                                    var$4[var$5] = 46;
+                                                    $this.$buffer.data[var$3] = 48;
+                                                    return $this;
+                                                }
+                                                if (isNaN($value) ? 1 : 0) {
+                                                    jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 3) | 0);
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = ($target + 1) | 0;
+                                                    var$4[$target] = 78;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$5 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 97;
+                                                    $this.$buffer.data[var$5] = 78;
+                                                    return $this;
+                                                }
+                                                if (jl_Double_isInfinite($value)) {
+                                                    if (var$3 > 0) {
+                                                        jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 8) | 0);
+                                                        var$3 = $target;
+                                                    } else {
+                                                        jl_AbstractStringBuilder_insertSpace($this, $target, ($target + 9) | 0);
+                                                        var$4 = $this.$buffer.data;
+                                                        var$3 = ($target + 1) | 0;
+                                                        var$4[$target] = 45;
+                                                    }
+                                                    var$4 = $this.$buffer.data;
+                                                    var$5 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 73;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$5 + 1) | 0;
+                                                    var$4[var$5] = 110;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$5 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 102;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$5 + 1) | 0;
+                                                    var$4[var$5] = 105;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$5 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 110;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$5 + 1) | 0;
+                                                    var$4[var$5] = 105;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$5 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 116;
+                                                    $this.$buffer.data[var$5] = 121;
+                                                    return $this;
+                                                }
+                                                jl_AbstractStringBuilder$Constants_$callClinit();
+                                                $number = jl_AbstractStringBuilder$Constants_doubleAnalysisResult;
+                                                otcit_DoubleAnalyzer_analyze($value, $number);
+                                                $mantissa = $number.$mantissa;
+                                                $exp = $number.$exponent;
+                                                $negative = $number.$sign0;
+                                                $intPart = 1;
+                                                $sz = 1;
+                                                if ($negative) $sz = 2;
+                                                $digits = 18;
+                                                $zeros = jl_AbstractStringBuilder_trailingDecimalZeros($mantissa);
+                                                if ($zeros > 0) $digits = ($digits - $zeros) | 0;
+                                                $leadingZeros = 0;
+                                                $leadingZero = 0;
+                                                if ($exp < 7 && $exp >= -3) {
+                                                    if ($exp >= 0) {
+                                                        $intPart = ($exp + 1) | 0;
+                                                        $digits = jl_Math_max0($digits, ($intPart + 1) | 0);
+                                                        $exp = 0;
+                                                    } else {
+                                                        $intPart = 0;
+                                                        $leadingZeros = ((-$exp | 0) - 1) | 0;
+                                                        $leadingZero = 1;
+                                                        $sz = ($sz + 1) | 0;
+                                                        $exp = 0;
+                                                    }
+                                                }
+                                                if ($exp) {
+                                                    $sz = ($sz + 2) | 0;
+                                                    if (!($exp > -10 && $exp < 10)) $sz = ($sz + 1) | 0;
+                                                    if (!($exp > -100 && $exp < 100)) $sz = ($sz + 1) | 0;
+                                                    if ($exp < 0) $sz = ($sz + 1) | 0;
+                                                }
+                                                if ($exp && $digits == $intPart) $digits = ($digits + 1) | 0;
+                                                var$3 = ($sz + (($digits + $leadingZeros) | 0)) | 0;
+                                                jl_AbstractStringBuilder_insertSpace($this, $target, ($target + var$3) | 0);
+                                                if (!$negative) var$16 = $target;
+                                                else {
+                                                    var$4 = $this.$buffer.data;
+                                                    var$16 = ($target + 1) | 0;
+                                                    var$4[$target] = 45;
+                                                }
+                                                $pos = Long_create(1569325056, 23283064);
+                                                if ($leadingZero) {
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$16 + 1) | 0;
+                                                    var$4[var$16] = 48;
+                                                    var$4 = $this.$buffer.data;
+                                                    var$16 = (var$3 + 1) | 0;
+                                                    var$4[var$3] = 46;
+                                                    while (true) {
+                                                        var$3 = ($leadingZeros + -1) | 0;
+                                                        if ($leadingZeros <= 0) break;
+                                                        var$4 = $this.$buffer.data;
+                                                        var$5 = (var$16 + 1) | 0;
+                                                        var$4[var$16] = 48;
+                                                        $leadingZeros = var$3;
+                                                        var$16 = var$5;
+                                                    }
+                                                }
+                                                $i = 0;
+                                                while ($i < $digits) {
+                                                    if (Long_le($pos, Long_ZERO)) $intDigit = 0;
+                                                    else {
+                                                        $intDigit = Long_lo(Long_div($mantissa, $pos));
+                                                        $mantissa = Long_rem($mantissa, $pos);
+                                                    }
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$16 + 1) | 0;
+                                                    var$4[var$16] = ((48 + $intDigit) | 0) & 65535;
+                                                    $intPart = ($intPart + -1) | 0;
+                                                    if ($intPart) var$16 = var$3;
+                                                    else {
+                                                        var$4 = $this.$buffer.data;
+                                                        var$16 = (var$3 + 1) | 0;
+                                                        var$4[var$3] = 46;
+                                                    }
+                                                    $pos = Long_div($pos, Long_fromInt(10));
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                if ($exp) {
+                                                    var$4 = $this.$buffer.data;
+                                                    var$3 = (var$16 + 1) | 0;
+                                                    var$4[var$16] = 69;
+                                                    if ($exp >= 0) var$5 = var$3;
+                                                    else {
+                                                        $exp = -$exp | 0;
+                                                        var$4 = $this.$buffer.data;
+                                                        var$5 = (var$3 + 1) | 0;
+                                                        var$4[var$3] = 45;
+                                                    }
+                                                    if ($exp >= 100) {
+                                                        var$4 = $this.$buffer.data;
+                                                        var$3 = (var$5 + 1) | 0;
+                                                        var$4[var$5] = ((48 + (($exp / 100) | 0)) | 0) & 65535;
+                                                        $exp = ($exp % 100) | 0;
+                                                        var$4 = $this.$buffer.data;
+                                                        var$20 = (var$3 + 1) | 0;
+                                                        var$4[var$3] = ((48 + (($exp / 10) | 0)) | 0) & 65535;
+                                                    } else if ($exp < 10) var$20 = var$5;
+                                                    else {
+                                                        var$4 = $this.$buffer.data;
+                                                        var$20 = (var$5 + 1) | 0;
+                                                        var$4[var$5] = ((48 + (($exp / 10) | 0)) | 0) & 65535;
+                                                    }
+                                                    $this.$buffer.data[var$20] = ((48 + (($exp % 10) | 0)) | 0) & 65535;
+                                                }
+                                                return $this;
+                                            },
+                                            jl_AbstractStringBuilder_trailingDecimalZeros = $n => {
+                                                let $zeros, $result, $bit, $i;
+                                                $zeros = Long_fromInt(1);
+                                                $result = 0;
+                                                $bit = 16;
+                                                jl_AbstractStringBuilder$Constants_$callClinit();
+                                                $i = (jl_AbstractStringBuilder$Constants_longLogPowersOfTen.data.length - 1) | 0;
+                                                while ($i >= 0) {
+                                                    if (Long_eq(Long_rem($n, Long_mul($zeros, jl_AbstractStringBuilder$Constants_longLogPowersOfTen.data[$i])), Long_ZERO)) {
+                                                        $result = $result | $bit;
+                                                        $zeros = Long_mul($zeros, jl_AbstractStringBuilder$Constants_longLogPowersOfTen.data[$i]);
+                                                    }
+                                                    $bit = ($bit >>> 1) | 0;
+                                                    $i = ($i + -1) | 0;
+                                                }
+                                                return $result;
+                                            },
+                                            jl_AbstractStringBuilder_append3 = ($this, $c) => {
+                                                return $this.$insert3($this.$length0, $c);
+                                            },
+                                            jl_AbstractStringBuilder_insert1 = ($this, $index, $c) => {
+                                                jl_AbstractStringBuilder_insertSpace($this, $index, ($index + 1) | 0);
+                                                $this.$buffer.data[$index] = $c;
+                                                return $this;
+                                            },
+                                            jl_AbstractStringBuilder_insert0 = ($this, $index, $obj) => {
+                                                return $this.$insert0($index, $obj === null ? $rt_s(2) : $obj.$toString());
+                                            },
+                                            jl_AbstractStringBuilder_ensureCapacity = ($this, $capacity) => {
+                                                let $newLength;
+                                                if ($this.$buffer.data.length >= $capacity) return;
+                                                $newLength = $this.$buffer.data.length >= 1073741823 ? 2147483647 : jl_Math_max0($capacity, jl_Math_max0(($this.$buffer.data.length * 2) | 0, 5));
+                                                $this.$buffer = ju_Arrays_copyOf0($this.$buffer, $newLength);
+                                            },
+                                            jl_AbstractStringBuilder_toString = $this => {
+                                                return jl_String__init_6($this.$buffer, 0, $this.$length0);
+                                            },
+                                            jl_AbstractStringBuilder_length = $this => {
+                                                return $this.$length0;
+                                            },
+                                            jl_AbstractStringBuilder_insertSpace = ($this, $start, $end) => {
+                                                let $sz, $i;
+                                                $sz = ($this.$length0 - $start) | 0;
+                                                $this.$ensureCapacity(((($this.$length0 + $end) | 0) - $start) | 0);
+                                                $i = ($sz - 1) | 0;
+                                                while ($i >= 0) {
+                                                    $this.$buffer.data[($end + $i) | 0] = $this.$buffer.data[($start + $i) | 0];
+                                                    $i = ($i + -1) | 0;
+                                                }
+                                                $this.$length0 = ($this.$length0 + (($end - $start) | 0)) | 0;
+                                            },
+                                            jl_Appendable = $rt_classWithoutFields(0),
+                                            jl_StringBuilder = $rt_classWithoutFields(jl_AbstractStringBuilder),
+                                            jl_StringBuilder__init_0 = $this => {
+                                                jl_AbstractStringBuilder__init_0($this);
+                                            },
+                                            jl_StringBuilder__init_ = () => {
+                                                let var_0 = new jl_StringBuilder();
+                                                jl_StringBuilder__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            jl_StringBuilder_append = ($this, $obj) => {
+                                                jl_AbstractStringBuilder_append2($this, $obj);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_append1 = ($this, $string) => {
+                                                jl_AbstractStringBuilder_append0($this, $string);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_append2 = ($this, $value) => {
+                                                jl_AbstractStringBuilder_append1($this, $value);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_append3 = ($this, $value) => {
+                                                jl_AbstractStringBuilder_append($this, $value);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_append0 = ($this, $c) => {
+                                                jl_AbstractStringBuilder_append3($this, $c);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_insert3 = ($this, $target, $value) => {
+                                                jl_AbstractStringBuilder_insert2($this, $target, $value);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_insert4 = ($this, $index, $obj) => {
+                                                jl_AbstractStringBuilder_insert0($this, $index, $obj);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_insert2 = ($this, $index, $c) => {
+                                                jl_AbstractStringBuilder_insert1($this, $index, $c);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_insert5 = ($this, $index, $string) => {
+                                                jl_AbstractStringBuilder_insert($this, $index, $string);
+                                                return $this;
+                                            },
+                                            jl_StringBuilder_length = $this => {
+                                                return jl_AbstractStringBuilder_length($this);
+                                            },
+                                            jl_StringBuilder_toString = $this => {
+                                                return jl_AbstractStringBuilder_toString($this);
+                                            },
+                                            jl_StringBuilder_ensureCapacity = ($this, var$1) => {
+                                                jl_AbstractStringBuilder_ensureCapacity($this, var$1);
+                                            },
+                                            jl_StringBuilder_insert1 = ($this, var$1, var$2) => {
+                                                return $this.$insert4(var$1, var$2);
+                                            },
+                                            jl_StringBuilder_insert = ($this, var$1, var$2) => {
+                                                return $this.$insert5(var$1, var$2);
+                                            },
+                                            jl_StringBuilder_insert0 = ($this, var$1, var$2) => {
+                                                return $this.$insert6(var$1, var$2);
+                                            },
+                                            jl_StringBuilder_insert6 = ($this, var$1, var$2) => {
+                                                return $this.$insert7(var$1, var$2);
+                                            };
+                                        function ju_AbstractMap$KeySet() {
+                                            ju_AbstractSet.call(this);
+                                            this.$this$00 = null;
+                                        }
+                                        let ju_AbstractMap$KeySet__init_0 = ($this, var$1) => {
+                                            $this.$this$00 = var$1;
+                                            ju_AbstractSet__init_($this);
+                                        },
+                                            ju_AbstractMap$KeySet__init_ = var_0 => {
+                                                let var_1 = new ju_AbstractMap$KeySet();
+                                                ju_AbstractMap$KeySet__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_AbstractMap$KeySet_iterator = $this => {
+                                                let $it;
+                                                $it = $this.$this$00.$entrySet().$iterator();
+                                                return ju_AbstractMap$KeySet$1__init_0($this, $it);
+                                            },
+                                            ju_ConcurrentModificationException = $rt_classWithoutFields(jl_RuntimeException),
+                                            ju_ConcurrentModificationException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            ju_ConcurrentModificationException__init_ = () => {
+                                                let var_0 = new ju_ConcurrentModificationException();
+                                                ju_ConcurrentModificationException__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            jlr_AnnotatedElement = $rt_classWithoutFields(0),
+                                            jur_RandomGenerator = $rt_classWithoutFields(0),
+                                            jur_RandomGenerator_nextInt = ($this, $bound) => {
+                                                let $mask, $res;
+                                                otci_RandomUtils_checkBound($bound);
+                                                $mask = ((jl_Integer_highestOneBit($bound) << 1) - 1) | 0;
+                                                while (true) {
+                                                    $res = $this.$nextInt() & $mask;
+                                                    if ($res < $bound) break;
+                                                }
+                                                return $res;
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda2 = $rt_classWithoutFields(),
+                                            cru_GameModel$ExternalSyntheticLambda2__init_ = var$0 => {
+                                                jl_Object__init_(var$0);
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda2__init_0 = () => {
+                                                let var_0 = new cru_GameModel$ExternalSyntheticLambda2();
+                                                cru_GameModel$ExternalSyntheticLambda2__init_(var_0);
+                                                return var_0;
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda2_applyAsDouble = (var$0, var$1) => {
+                                                return cru_GameModel_lambda$prepare$0(var$1);
+                                            };
+                                        function cru_GameModel$ExternalSyntheticLambda3() {
+                                            jl_Object.call(this);
+                                            this.$f$02 = 0;
+                                        }
+                                        let cru_GameModel$ExternalSyntheticLambda3__init_0 = (var$0, var$1) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$f$02 = var$1;
+                                        },
+                                            cru_GameModel$ExternalSyntheticLambda3__init_ = var_0 => {
+                                                let var_1 = new cru_GameModel$ExternalSyntheticLambda3();
+                                                cru_GameModel$ExternalSyntheticLambda3__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda3_applyAsDouble = (var$0, var$1) => {
+                                                return cru_GameModel_lambda$embeddingMatches$3(var$0.$f$02, var$1);
+                                            },
+                                            juf_Predicate = $rt_classWithoutFields(0);
+                                        function cru_GameModel$ExternalSyntheticLambda0() {
+                                            jl_Object.call(this);
+                                            this.$f$0 = null;
+                                        }
+                                        let cru_GameModel$ExternalSyntheticLambda0__init_ = (var$0, var$1) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$f$0 = var$1;
+                                        },
+                                            cru_GameModel$ExternalSyntheticLambda0__init_0 = var_0 => {
+                                                let var_1 = new cru_GameModel$ExternalSyntheticLambda0();
+                                                cru_GameModel$ExternalSyntheticLambda0__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda0_test = (var$0, var$1) => {
+                                                return cru_GameModel_lambda$collectFree$2$com_rope_unwind_GameModel(var$0.$f$0, var$1);
+                                            };
+                                        function cru_GameModel$ExternalSyntheticLambda1() {
+                                            jl_Object.call(this);
+                                            this.$f$00 = null;
+                                        }
+                                        let cru_GameModel$ExternalSyntheticLambda1__init_ = (var$0, var$1) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$f$00 = var$1;
+                                        },
+                                            cru_GameModel$ExternalSyntheticLambda1__init_0 = var_0 => {
+                                                let var_1 = new cru_GameModel$ExternalSyntheticLambda1();
+                                                cru_GameModel$ExternalSyntheticLambda1__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda1_applyAsDouble = (var$0, var$1) => {
+                                                return cru_GameModel_$r8$lambda$tmIvh_9yNITjTwfKb4WEi8FyNkg(var$0.$f$00, var$1.$intValue());
+                                            };
+                                        function jl_Double() {
+                                            jl_Number.call(this);
+                                            this.$value = 0.0;
+                                        }
+                                        let jl_Double_TYPE = null,
+                                            jl_Double_$callClinit = () => {
+                                                jl_Double_$callClinit = $rt_eraseClinit(jl_Double);
+                                                jl_Double__clinit_();
+                                            },
+                                            jl_Double__init_ = ($this, $value) => {
+                                                jl_Double_$callClinit();
+                                                jl_Number__init_($this);
+                                                $this.$value = $value;
+                                            },
+                                            jl_Double__init_0 = var_0 => {
+                                                let var_1 = new jl_Double();
+                                                jl_Double__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_Double_doubleValue = $this => {
+                                                return $this.$value;
+                                            },
+                                            jl_Double_valueOf = $d => {
+                                                jl_Double_$callClinit();
+                                                return jl_Double__init_0($d);
+                                            },
+                                            jl_Double_equals0 = ($this, $other) => {
+                                                if ($this === $other) return 1;
+                                                return $other instanceof jl_Double && jl_Double_equals($this.$value, $other.$value) ? 1 : 0;
+                                            },
+                                            jl_Double_equals = ($a, $b) => {
+                                                jl_Double_$callClinit();
+                                                return $rt_equalDoubles($a, $b);
+                                            },
+                                            jl_Double_compare = ($a, $b) => {
+                                                let $diff, var$4, var$5, var$6;
+                                                jl_Double_$callClinit();
+                                                $diff = ((!($a > $b) ? 0 : 1) - (!($b > $a) ? 0 : 1)) | 0;
+                                                if (!$diff) {
+                                                    var$4 = 1.0 / $a;
+                                                    var$5 = 1.0 / $b;
+                                                    var$6 = ((!(var$4 > var$5) ? 0 : 1) - (!(var$5 > var$4) ? 0 : 1)) | 0;
+                                                    $diff = (((var$6 + ($b !== $b ? 0 : 1)) | 0) - ($a !== $a ? 0 : 1)) | 0;
+                                                }
+                                                return $diff;
+                                            },
+                                            jl_Double_compareTo0 = ($this, $other) => {
+                                                return jl_Double_compare($this.$value, $other.$value);
+                                            },
+                                            jl_Double_isInfinite = $v => {
+                                                jl_Double_$callClinit();
+                                                return !(isFinite($v) ? 1 : 0) && !(isNaN($v) ? 1 : 0) ? 1 : 0;
+                                            },
+                                            jl_Double_doubleToLongBits = $value => {
+                                                jl_Double_$callClinit();
+                                                if (!(isNaN($value) ? 1 : 0)) return $rt_doubleToRawLongBits($value);
+                                                return Long_create(0, 2146959360);
+                                            },
+                                            jl_Double_compareTo = ($this, var$1) => {
+                                                return $this.$compareTo0(var$1);
+                                            },
+                                            jl_Double__clinit_ = () => {
+                                                jl_Double_TYPE = $rt_cls($rt_doublecls);
+                                            };
+                                        function cru_GameModel$ExternalSyntheticLambda4() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$f$01 = null;
+                                            a.$f$1 = 0.0;
+                                            a.$f$2 = 0.0;
+                                        }
+                                        let cru_GameModel$ExternalSyntheticLambda4__init_ = (var$0, var$1, var$2, var$3) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$f$01 = var$1;
+                                            var$0.$f$1 = var$2;
+                                            var$0.$f$2 = var$3;
+                                        },
+                                            cru_GameModel$ExternalSyntheticLambda4__init_0 = (var_0, var_1, var_2) => {
+                                                let var_3 = new cru_GameModel$ExternalSyntheticLambda4();
+                                                cru_GameModel$ExternalSyntheticLambda4__init_(var_3, var_0, var_1, var_2);
+                                                return var_3;
+                                            },
+                                            cru_GameModel$ExternalSyntheticLambda4_compare = (var$0, var$1, var$2) => {
+                                                return cru_GameModel_lambda$previewTopology$1$com_rope_unwind_GameModel(var$0.$f$01, var$0.$f$1, var$0.$f$2, var$1, var$2);
+                                            };
+                                        function cru_GameModel$SelfScan() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$high = null;
+                                            a.$low = null;
+                                            a.$order = null;
+                                        }
+                                        let cru_GameModel$SelfScan__init_0 = var$0 => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$order = $rt_createIntArray(1024);
+                                            var$0.$low = $rt_createDoubleArray(1024);
+                                            var$0.$high = $rt_createDoubleArray(1024);
+                                        },
+                                            cru_GameModel$SelfScan__init_2 = () => {
+                                                let var_0 = new cru_GameModel$SelfScan();
+                                                cru_GameModel$SelfScan__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            cru_GameModel$SelfScan__init_ = (var$0, var$1) => {
+                                                cru_GameModel$SelfScan__init_0(var$0);
+                                            },
+                                            cru_GameModel$SelfScan__init_1 = var_0 => {
+                                                let var_1 = new cru_GameModel$SelfScan();
+                                                cru_GameModel$SelfScan__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_ClassCastException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_Cloneable = $rt_classWithoutFields(0),
+                                            ju_SortedSet = $rt_classWithoutFields(0),
+                                            ju_NavigableSet = $rt_classWithoutFields(0);
+                                        function ju_TreeSet() {
+                                            ju_AbstractSet.call(this);
+                                            this.$map0 = null;
+                                        }
+                                        let ju_TreeSet_VALUE = null,
+                                            ju_TreeSet_$callClinit = () => {
+                                                ju_TreeSet_$callClinit = $rt_eraseClinit(ju_TreeSet);
+                                                ju_TreeSet__clinit_();
+                                            },
+                                            ju_TreeSet__init_0 = $this => {
+                                                ju_TreeSet_$callClinit();
+                                                ju_AbstractSet__init_($this);
+                                                $this.$map0 = ju_TreeMap__init_1();
+                                            },
+                                            ju_TreeSet__init_ = () => {
+                                                let var_0 = new ju_TreeSet();
+                                                ju_TreeSet__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_TreeSet_contains = ($this, $o) => {
+                                                return $this.$map0.$containsKey($o);
+                                            },
+                                            ju_TreeSet_size = $this => {
+                                                return $this.$map0.$size();
+                                            },
+                                            ju_TreeSet_iterator = $this => {
+                                                return $this.$map0.$keySet().$iterator();
+                                            },
+                                            ju_TreeSet_add = ($this, $e) => {
+                                                let var$2;
+                                                var$2 = $this.$map0;
+                                                ju_TreeSet_$callClinit();
+                                                return var$2.$put($e, ju_TreeSet_VALUE) !== null ? 0 : 1;
+                                            },
+                                            ju_TreeSet__clinit_ = () => {
+                                                ju_TreeSet_VALUE = jl_Object__init_0();
+                                            };
+                                        function jlr_ReferenceQueue() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$firstCallback = null;
+                                            a.$inner = null;
+                                            a.$registry = null;
+                                        }
+                                        let jlr_ReferenceQueue__init_ = var$0 => {
+                                            var$0.$inner = [];
+                                            {
+                                                var$0.$registry = new FinalizationRegistry(ref => {
+                                                    if (!jlr_ReferenceQueue_reportNext(var$0, ref)) {
+                                                        var$0.$inner.push(ref);
+                                                    }
+                                                });
+                                            }
+                                        },
+                                            jlr_ReferenceQueue__init_0 = () => {
+                                                let var_0 = new jlr_ReferenceQueue();
+                                                jlr_ReferenceQueue__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jlr_ReferenceQueue_poll = var$0 => {
+                                                var value = var$0.$inner.shift();
+                                                return typeof value !== "undefined" ? value : null;
+                                            },
+                                            jlr_ReferenceQueue_reportNext = (var$0, $ref) => {
+                                                let $callback;
+                                                if (var$0.$firstCallback === null) return 0;
+                                                $callback = var$0.$firstCallback;
+                                                $callback.$complete($ref);
+                                                return 1;
+                                            };
+                                        function ju_ArrayList() {
+                                            let a = this;
+                                            ju_AbstractList.call(a);
+                                            a.$array = null;
+                                            a.$size0 = 0;
+                                        }
+                                        let ju_ArrayList__init_2 = $this => {
+                                            ju_ArrayList__init_1($this, 10);
+                                        },
+                                            ju_ArrayList__init_ = () => {
+                                                let var_0 = new ju_ArrayList();
+                                                ju_ArrayList__init_2(var_0);
+                                                return var_0;
+                                            },
+                                            ju_ArrayList__init_1 = ($this, $initialCapacity) => {
+                                                ju_AbstractList__init_($this);
+                                                if ($initialCapacity >= 0) {
+                                                    $this.$array = $rt_createArray(jl_Object, $initialCapacity);
+                                                    return;
+                                                }
+                                                $rt_throw(jl_IllegalArgumentException__init_());
+                                            },
+                                            ju_ArrayList__init_4 = var_0 => {
+                                                let var_1 = new ju_ArrayList();
+                                                ju_ArrayList__init_1(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_ArrayList__init_3 = ($this, $c) => {
+                                                let $iter, $i;
+                                                ju_ArrayList__init_1($this, $c.$size());
+                                                $iter = $c.$iterator();
+                                                $i = 0;
+                                                while ($i < $this.$array.data.length) {
+                                                    $this.$array.data[$i] = $iter.$next();
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                $this.$size0 = $this.$array.data.length;
+                                            },
+                                            ju_ArrayList__init_0 = var_0 => {
+                                                let var_1 = new ju_ArrayList();
+                                                ju_ArrayList__init_3(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_ArrayList_ensureCapacity = ($this, $minCapacity) => {
+                                                let $newLength;
+                                                if ($this.$array.data.length < $minCapacity) {
+                                                    $newLength = $this.$array.data.length >= 1073741823 ? 2147483647 : jl_Math_max0($minCapacity, jl_Math_max0(($this.$array.data.length * 2) | 0, 5));
+                                                    $this.$array = ju_Arrays_copyOf($this.$array, $newLength);
+                                                }
+                                            },
+                                            ju_ArrayList_get = ($this, $index) => {
+                                                ju_ArrayList_checkIndex($this, $index);
+                                                return $this.$array.data[$index];
+                                            },
+                                            ju_ArrayList_size = $this => {
+                                                return $this.$size0;
+                                            },
+                                            ju_ArrayList_set = ($this, $index, $element) => {
+                                                let $old;
+                                                ju_ArrayList_checkIndex($this, $index);
+                                                $old = $this.$array.data[$index];
+                                                $this.$array.data[$index] = $element;
+                                                return $old;
+                                            },
+                                            ju_ArrayList_add = ($this, $element) => {
+                                                let var$2, var$3;
+                                                $this.$ensureCapacity(($this.$size0 + 1) | 0);
+                                                var$2 = $this.$array.data;
+                                                var$3 = $this.$size0;
+                                                $this.$size0 = (var$3 + 1) | 0;
+                                                var$2[var$3] = $element;
+                                                $this.$modCount = ($this.$modCount + 1) | 0;
+                                                return 1;
+                                            },
+                                            ju_ArrayList_remove = ($this, $i) => {
+                                                let $old, var$3, var$4, $i_0;
+                                                ju_ArrayList_checkIndex($this, $i);
+                                                $old = $this.$array.data[$i];
+                                                $this.$size0 = ($this.$size0 - 1) | 0;
+                                                while ($i < $this.$size0) {
+                                                    var$3 = $this.$array.data;
+                                                    var$4 = $this.$array.data;
+                                                    $i_0 = ($i + 1) | 0;
+                                                    var$3[$i] = var$4[$i_0];
+                                                    $i = $i_0;
+                                                }
+                                                $this.$array.data[$this.$size0] = null;
+                                                $this.$modCount = ($this.$modCount + 1) | 0;
+                                                return $old;
+                                            },
+                                            ju_ArrayList_clear = $this => {
+                                                ju_Arrays_fill4($this.$array, 0, $this.$size0, null);
+                                                $this.$size0 = 0;
+                                                $this.$modCount = ($this.$modCount + 1) | 0;
+                                            },
+                                            ju_ArrayList_checkIndex = ($this, $index) => {
+                                                if ($index >= 0 && $index < $this.$size0) return;
+                                                $rt_throw(jl_IndexOutOfBoundsException__init_());
+                                            },
+                                            ju_ArrayList_sort = ($this, $comp) => {
+                                                ju_Arrays_sort0($this.$array, 0, $this.$size0, $comp);
+                                                $this.$modCount = ($this.$modCount + 1) | 0;
+                                            };
+                                        function cru_GameModel() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$awarded = null;
+                                            a.$blocked = null;
+                                            a.$contacts = 0;
+                                            a.$crossings = null;
+                                            a.$dragX = 0.0;
+                                            a.$dragY = 0.0;
+                                            a.$drags = 0;
+                                            a.$elapsed = 0.0;
+                                            a.$finishTime = 0.0;
+                                            a.$gestureActive = 0;
+                                            a.$gestureStartMoves = 0;
+                                            a.$guideOffRoute = 0;
+                                            a.$guideStep = 0;
+                                            a.$hoverSlot = 0;
+                                            a.$hoverTime = 0.0;
+                                            a.$hoverX = 0.0;
+                                            a.$hoverY = 0.0;
+                                            a.$knots = null;
+                                            a.$lastCommittedSlot = 0;
+                                            a.$lastPointerX = 0.0;
+                                            a.$lastPointerY = 0.0;
+                                            a.$layerSerial = 0;
+                                            a.$layout = 0;
+                                            a.$mode = null;
+                                            a.$motionAwake = 0.0;
+                                            a.$motionCrossings = null;
+                                            a.$motionDt = 0.0;
+                                            a.$moves = 0;
+                                            a.$pickupAnchorX = 0.0;
+                                            a.$pickupAnchorY = 0.0;
+                                            a.$pickupCandidate = 0;
+                                            a.$pickupTime = 0.0;
+                                            a.$pickupX = 0.0;
+                                            a.$pickupY = 0.0;
+                                            a.$predicting = 0;
+                                            a.$predictionKey = 0;
+                                            a.$predictionX = null;
+                                            a.$predictionY = null;
+                                            a.$previewKey = 0;
+                                            a.$pullX = 0.0;
+                                            a.$pullY = 0.0;
+                                            a.$ropes = null;
+                                            a.$savedKnotPositions = null;
+                                            a.$savedKnots = null;
+                                            a.$savedLayer = 0;
+                                            a.$savedShape = null;
+                                            a.$selected = 0;
+                                            a.$state = null;
+                                            a.$velocityX = 0.0;
+                                            a.$velocityY = 0.0;
+                                            a.$waveEnergy = 0.0;
+                                            a.$wavePhase = 0.0;
+                                            a.$winner = 0;
+                                        }
+                                        let cru_GameModel_SELF_SCAN = null,
+                                            cru_GameModel_WORDS = null,
+                                            cru_GameModel_$callClinit = () => {
+                                                cru_GameModel_$callClinit = $rt_eraseClinit(cru_GameModel);
+                                                cru_GameModel__clinit_();
+                                            },
+                                            cru_GameModel_$r8$lambda$tmIvh_9yNITjTwfKb4WEi8FyNkg = (var$1, var$2) => {
+                                                cru_GameModel_$callClinit();
+                                                return cru_GameModel_endOrderX(var$1, var$2);
+                                            },
+                                            cru_GameModel__clinit_ = () => {
+                                                cru_GameModel_WORDS = $rt_wrapArray(jl_String, [$rt_s(3), $rt_s(4), $rt_s(5), $rt_s(6), $rt_s(7), $rt_s(8)]);
+                                                cru_GameModel_SELF_SCAN = cru_GameModel$1__init_0();
+                                            },
+                                            cru_GameModel__init_0 = var$0 => {
+                                                cru_GameModel_$callClinit();
+                                                jl_Object__init_(var$0);
+                                                cru_GameModel$Mode_$callClinit();
+                                                var$0.$mode = cru_GameModel$Mode_TIMED;
+                                                cru_GameModel$State_$callClinit();
+                                                var$0.$state = cru_GameModel$State_READY;
+                                                var$0.$ropes = $rt_createArray(cru_GameModel$Rope, 6);
+                                                var$0.$crossings = ju_ArrayList__init_();
+                                                var$0.$knots = ju_ArrayList__init_();
+                                                var$0.$blocked = $rt_createBooleanArray(6);
+                                                var$0.$awarded = $rt_createBooleanArray(6);
+                                                var$0.$selected = -1;
+                                                var$0.$winner = -1;
+                                                var$0.$hoverSlot = -1;
+                                                var$0.$lastCommittedSlot = -1;
+                                                var$0.$previewKey = -2147483648;
+                                                var$0.$motionCrossings = ju_ArrayList__init_();
+                                                var$0.$pickupCandidate = -1;
+                                                var$0.$predictionKey = -1;
+                                                cru_GameModel_prepare(var$0, ju_Random__init_1().$nextInt0(3));
+                                            },
+                                            cru_GameModel__init_ = () => {
+                                                let var_0 = new cru_GameModel();
+                                                cru_GameModel__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            cru_GameModel_adjacentShared = (var$1, var$2, var$3) => {
+                                                let var$4, var$5, var$6;
+                                                cru_GameModel_$callClinit();
+                                                var$4 = var$1.$get(var$2);
+                                                var$5 = !cru_GameModel$Knot_touches(var$1.$get(var$3), var$4.$a) ? var$4.$b : var$4.$a;
+                                                var$6 = (var$2 + 1) | 0;
+                                                while (var$6 < var$3) {
+                                                    if (cru_GameModel$Knot_touches(var$1.$get(var$6), var$5)) return 0;
+                                                    var$6 = (var$6 + 1) | 0;
+                                                }
+                                                return 1;
+                                            },
+                                            cru_GameModel_advanceRipples = (var$0, var$1) => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13;
+                                                var$2 = var$0.$ropes.data;
+                                                var$3 = var$2.length;
+                                                var$4 = 0;
+                                                while (var$4 < var$3) {
+                                                    var$5 = var$2[var$4];
+                                                    var$6 = var$5.$id * 0.55 + 19.0;
+                                                    var$7 = jl_Math_exp(-7.5 * var$1);
+                                                    var$8 = var$6 * var$1;
+                                                    var$9 = jl_Math_cos(var$8);
+                                                    var$10 = jl_Math_sin(var$8);
+                                                    var$11 = var$5.$ripple;
+                                                    var$8 = var$5.$rippleV;
+                                                    var$12 = var$11 * 7.5;
+                                                    var$13 = (var$8 + var$12) / var$6;
+                                                    var$5.$ripple = var$7 * (var$11 * var$9 + var$13 * var$10);
+                                                    var$5.$rippleV = var$7 * ((var$13 * var$6 - var$12) * var$9 - (var$11 * var$6 + var$13 * 7.5) * var$10);
+                                                    var$4 = (var$4 + 1) | 0;
+                                                }
+                                            },
+                                            cru_GameModel_anticipateContact = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, $je;
+                                                if (!var$0.$predicting) {
+                                                    var$1 = var$0.$selected;
+                                                    if (var$1 >= 0 && !(var$0.$motionDt <= 0.0)) {
+                                                        var$2 = var$0.$dragX - cru_GameModel_slotX(var$0.$ropes.data[var$1].$slot);
+                                                        if (jl_Math_abs(var$2) < 0.01) return;
+                                                        var$1 = -1;
+                                                        var$3 = var$0.$ropes.data;
+                                                        var$4 = var$3.length;
+                                                        var$5 = 0;
+                                                        var$6 = 60.0;
+                                                        while (var$5 < var$4) {
+                                                            var$7 = var$3[var$5];
+                                                            if (var$7.$id != var$0.$selected && !var$0.$awarded.data[var$7.$id]) {
+                                                                var$8 = (cru_GameModel_slotX(var$7.$slot) - var$0.$dragX) * jl_Math_signum(var$2);
+                                                                if (var$8 > 0.0 && var$8 < var$6) {
+                                                                    var$1 = var$7.$id;
+                                                                    var$6 = var$8;
+                                                                }
+                                                            }
+                                                            var$5 = (var$5 + 1) | 0;
+                                                        }
+                                                        if (var$1 < 0) return;
+                                                        var$9 = (((var$1 * 2) | 0) + (!(var$2 > 0.0) ? 0 : 1)) | 0;
+                                                        if (var$0.$predictionKey != var$9) {
+                                                            var$7 = cru_GameModel__init_();
+                                                            var$7.$predicting = 1;
+                                                            var$7.$layout = var$0.$layout;
+                                                            var$7.$mode = var$0.$mode;
+                                                            cru_GameModel$State_$callClinit();
+                                                            var$7.$state = cru_GameModel$State_PLAYING;
+                                                            var$7.$moves = var$0.$moves;
+                                                            var$7.$selected = var$0.$selected;
+                                                            jl_System_fastArraycopy(var$0.$awarded, 0, var$7.$awarded, 0, 6);
+                                                            var$7.$knots.$clear();
+                                                            var$7.$savedKnots = ju_ArrayList__init_();
+                                                            var$10 = var$0.$savedKnots.$iterator();
+                                                            while (var$10.$hasNext()) {
+                                                                var$11 = var$10.$next();
+                                                                var$7.$savedKnots.$add(cru_GameModel$Knot__init_(var$11.$a, var$11.$b, var$11.$over));
+                                                            }
+                                                            var$4 = 0;
+                                                            while (var$4 < 6) {
+                                                                var$7.$ropes.data[var$4] = cru_GameModel$Rope__init_0(var$4, var$0.$ropes.data[var$4].$slot);
+                                                                var$4 = (var$4 + 1) | 0;
+                                                            }
+                                                            var$2 = cru_GameModel_slotX(var$0.$ropes.data[var$1].$slot) + jl_Math_signum(var$2) * 2.0;
+                                                            var$7.$pullX = var$2;
+                                                            var$7.$dragX = var$2;
+                                                            var$2 = var$0.$dragY;
+                                                            var$7.$pullY = var$2;
+                                                            var$7.$dragY = var$2;
+                                                            a: {
+                                                                try {
+                                                                    cru_GameModel_previewTopology(var$7);
+                                                                    cru_GameModel_buildTautShape(var$7);
+                                                                    break a;
+                                                                } catch ($e) {
+                                                                    $je = $rt_wrapException($e);
+                                                                    if ($je instanceof jl_IllegalStateException) {
+                                                                    } else {
+                                                                        throw $e;
+                                                                    }
+                                                                }
+                                                                var$0.$predictionKey = var$9;
+                                                                var$0.$predictionX = null;
+                                                                return;
+                                                            }
+                                                            var$0.$predictionX = $rt_createDoubleMultiArray([128, 6]);
+                                                            var$0.$predictionY = $rt_createDoubleMultiArray([128, 6]);
+                                                            var$5 = 0;
+                                                            while (var$5 < 6) {
+                                                                var$10 = var$7.$ropes.data[var$5];
+                                                                var$12 = $rt_createDoubleArray(128);
+                                                                var$4 = 1;
+                                                                while (var$4 < 128) {
+                                                                    var$3 = var$12.data;
+                                                                    var$1 = (var$4 - 1) | 0;
+                                                                    var$3[var$4] = var$3[var$1] + jl_Math_hypot(var$10.$x.data[var$4] - var$10.$x.data[var$1], var$10.$y.data[var$4] - var$10.$y.data[var$1]);
+                                                                    var$4 = (var$4 + 1) | 0;
+                                                                }
+                                                                var$13 = 0;
+                                                                var$14 = 0;
+                                                                while (var$14 < 128) {
+                                                                    var$3 = var$12.data;
+                                                                    var$2 = (var$3[127] * var$14) / 127.0;
+                                                                    while (var$13 < 126) {
+                                                                        var$1 = (var$13 + 1) | 0;
+                                                                        if (!(var$3[var$1] < var$2)) break;
+                                                                        var$13 = var$1;
+                                                                    }
+                                                                    var$8 = var$3[var$13];
+                                                                    var$1 = (var$13 + 1) | 0;
+                                                                    var$2 = (var$2 - var$8) / jl_Math_max(1.0e-9, var$3[var$1] - var$8);
+                                                                    var$15 = var$0.$predictionX.data[var$5].data;
+                                                                    var$8 = var$10.$x.data[var$13];
+                                                                    var$16 = 1.0 - var$2;
+                                                                    var$15[var$14] = var$8 * var$16 + var$10.$x.data[var$1] * var$2;
+                                                                    var$0.$predictionY.data[var$5].data[var$14] = var$10.$y.data[var$13] * var$16 + var$10.$y.data[var$1] * var$2;
+                                                                    var$14 = (var$14 + 1) | 0;
+                                                                }
+                                                                var$5 = (var$5 + 1) | 0;
+                                                            }
+                                                            var$0.$predictionKey = var$9;
+                                                        }
+                                                        if (var$0.$predictionX === null) return;
+                                                        var$3 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                        var$15 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                        var$12 = $rt_createDoubleMultiArray([128, 6]);
+                                                        var$17 = $rt_createDoubleMultiArray([128, 6]);
+                                                        var$1 = 0;
+                                                        while (var$1 < 6) {
+                                                            if (!var$0.$awarded.data[var$1]) {
+                                                                var$18 = var$3.data;
+                                                                var$19 = var$15.data;
+                                                                var$7 = var$0.$ropes.data[var$1];
+                                                                var$18[var$1] = var$7.$x.$clone0();
+                                                                var$19[var$1] = var$7.$y.$clone0();
+                                                                var$20 = $rt_createDoubleArray(128);
+                                                                var$4 = 1;
+                                                                while (var$4 < 128) {
+                                                                    var$18 = var$20.data;
+                                                                    var$5 = (var$4 - 1) | 0;
+                                                                    var$18[var$4] = var$18[var$5] + jl_Math_hypot(var$7.$x.data[var$4] - var$7.$x.data[var$5], var$7.$y.data[var$4] - var$7.$y.data[var$5]);
+                                                                    var$4 = (var$4 + 1) | 0;
+                                                                }
+                                                                var$4 = 0;
+                                                                while (var$4 < 128) {
+                                                                    var$18 = var$20.data;
+                                                                    var$19 = var$12.data;
+                                                                    var$21 = var$17.data;
+                                                                    var$2 = (var$18[var$4] / jl_Math_max(1.0e-9, var$18[127])) * 127.0;
+                                                                    var$19[var$1].data[var$4] = cru_GameModel_coordinate(var$0, var$0.$predictionX.data[var$1], var$2);
+                                                                    var$21[var$1].data[var$4] = cru_GameModel_coordinate(var$0, var$0.$predictionY.data[var$1], var$2);
+                                                                    var$4 = (var$4 + 1) | 0;
+                                                                }
+                                                            }
+                                                            var$1 = (var$1 + 1) | 0;
+                                                        }
+                                                        var$2 = (1.0 - var$6 / 60.0) * 0.9;
+                                                        while (true) {
+                                                            if (!(var$2 > 0.005)) {
+                                                                var$1 = 0;
+                                                                while (var$1 < 6) {
+                                                                    if (!var$0.$awarded.data[var$1]) {
+                                                                        var$12 = var$3.data;
+                                                                        var$20 = var$15.data;
+                                                                        jl_System_fastArraycopy(var$12[var$1], 0, var$0.$ropes.data[var$1].$x, 0, 128);
+                                                                        jl_System_fastArraycopy(var$20[var$1], 0, var$0.$ropes.data[var$1].$y, 0, 128);
+                                                                    }
+                                                                    var$1 = (var$1 + 1) | 0;
+                                                                }
+                                                                cru_GameModel_findCrossings(var$0);
+                                                                return;
+                                                            }
+                                                            var$1 = 0;
+                                                            while (var$1 < 6) {
+                                                                b: {
+                                                                    if (!var$0.$awarded.data[var$1]) {
+                                                                        var$4 = 1;
+                                                                        while (true) {
+                                                                            if (var$4 >= 127) break b;
+                                                                            var$18 = var$3.data;
+                                                                            var$19 = var$12.data;
+                                                                            var$22 = var$15.data;
+                                                                            var$23 = var$17.data;
+                                                                            var$21 = var$0.$ropes.data[var$1].$x.data;
+                                                                            var$6 = var$18[var$1].data[var$4];
+                                                                            var$21[var$4] = var$6 + (var$19[var$1].data[var$4] - var$6) * var$2;
+                                                                            var$18 = var$0.$ropes.data[var$1].$y.data;
+                                                                            var$6 = var$22[var$1].data[var$4];
+                                                                            var$18[var$4] = var$6 + (var$23[var$1].data[var$4] - var$6) * var$2;
+                                                                            var$4 = (var$4 + 1) | 0;
+                                                                        }
+                                                                    }
+                                                                }
+                                                                var$1 = (var$1 + 1) | 0;
+                                                            }
+                                                            cru_GameModel_findCrossings(var$0);
+                                                            if (cru_GameModel_embeddingMatches(var$0)) break;
+                                                            var$2 = var$2 * 0.5;
+                                                        }
+                                                        return;
+                                                    }
+                                                }
+                                            },
+                                            cru_GameModel_cancelPairs = var$1 => {
+                                                let var$2, var$3, var$4, var$5, var$6;
+                                                cru_GameModel_$callClinit();
+                                                while (true) {
+                                                    var$2 = 0;
+                                                    var$3 = (var$1.$size() - 1) | 0;
+                                                    a: {
+                                                        while (var$3 >= 0) {
+                                                            var$4 = var$1.$get(var$3);
+                                                            var$5 = (var$3 - 1) | 0;
+                                                            b: {
+                                                                while (true) {
+                                                                    if (var$5 < 0) break b;
+                                                                    var$6 = var$1.$get(var$5);
+                                                                    if (cru_GameModel$Knot_touches(var$6, var$4.$a)) break;
+                                                                    if (cru_GameModel$Knot_touches(var$6, var$4.$b)) break;
+                                                                    var$5 = (var$5 + -1) | 0;
+                                                                }
+                                                                if (cru_GameModel$Knot_samePair(var$4, var$6) && var$4.$over == var$6.$over) {
+                                                                    var$1.$remove0(var$3);
+                                                                    var$1.$remove0(var$5);
+                                                                    var$2 = 1;
+                                                                    break a;
+                                                                }
+                                                            }
+                                                            var$3 = (var$3 + -1) | 0;
+                                                        }
+                                                    }
+                                                    if (!var$2) break;
+                                                }
+                                            },
+                                            cru_GameModel_clamp = (var$1, var$2, var$3) => {
+                                                cru_GameModel_$callClinit();
+                                                return jl_Math_max(var$2, jl_Math_min(var$3, var$1));
+                                            },
+                                            cru_GameModel_collectFree = var$0 => {
+                                                cru_GameModel_findCrossings(var$0);
+                                                cru_GameModel_updateBlocked(var$0);
+                                            },
+                                            cru_GameModel_commitSocket = (var$0, var$1) => {
+                                                let var$2, var$3, var$4;
+                                                var$2 = var$0.$selected;
+                                                cru_GameModel_previewTopology(var$0);
+                                                var$0.$ropes.data[var$2].$slot = var$1;
+                                                var$3 = var$0.$ropes.data[var$2];
+                                                var$4 = (var$0.$layerSerial + 1) | 0;
+                                                var$0.$layerSerial = var$4;
+                                                var$3.$layer = var$4;
+                                                var$0.$selected = -1;
+                                                var$0.$savedShape = null;
+                                                var$0.$savedKnots = null;
+                                                var$0.$moves = (var$0.$moves + 1) | 0;
+                                                cru_GameModel_reduceKnots(var$0);
+                                                cru_GameModel_buildTautShape(var$0);
+                                                cru_GameModel_collectFree(var$0);
+                                                cru_GameModel_buildTautShape(var$0);
+                                                var$0.$lastCommittedSlot = var$1;
+                                                var$0.$hoverSlot = -1;
+                                                var$0.$hoverTime = 0.0;
+                                                cru_GameModel_guideControlEnded(var$0, var$2, var$1);
+                                            },
+                                            cru_GameModel_coordinate = (var$0, var$1, var$2) => {
+                                                let var$3;
+                                                var$1 = var$1.data;
+                                                var$3 = jl_Math_min0(126, var$2 | 0);
+                                                var$2 = var$2 - var$3;
+                                                return var$1[var$3] * (1.0 - var$2) + var$1[(var$3 + 1) | 0] * var$2;
+                                            },
+                                            cru_GameModel_easeGeometry = (var$0, var$1) => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27, var$28, var$29, var$30, var$31, var$32;
+                                                var$2 = var$0.$state;
+                                                cru_GameModel$State_$callClinit();
+                                                if (var$2 !== cru_GameModel$State_PLAYING) return;
+                                                cru_GameModel_findCrossings(var$0);
+                                                var$3 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                var$4 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                var$5 = $rt_createDoubleMultiArray([128, 6]);
+                                                var$6 = $rt_createDoubleMultiArray([128, 6]);
+                                                var$7 = var$1.$iterator();
+                                                while (var$7.$hasNext()) {
+                                                    var$8 = var$3.data;
+                                                    var$9 = var$4.data;
+                                                    var$10 = var$7.$next().$intValue();
+                                                    var$2 = var$0.$ropes.data[var$10];
+                                                    var$8[var$10] = var$2.$x.$clone0();
+                                                    var$9[var$10] = var$2.$y.$clone0();
+                                                    if (!var$2.$motionReady) {
+                                                        var$9 = var$5.data;
+                                                        var$11 = var$6.data;
+                                                        jl_System_fastArraycopy(var$2.$x, 0, var$9[var$10], 0, 128);
+                                                        jl_System_fastArraycopy(var$2.$y, 0, var$11[var$10], 0, 128);
+                                                        continue;
+                                                    }
+                                                    var$12 = $rt_createDoubleArray(128);
+                                                    var$13 = $rt_createDoubleArray(128);
+                                                    var$14 = 1;
+                                                    while (var$14 < 128) {
+                                                        var$8 = var$12.data;
+                                                        var$11 = var$13.data;
+                                                        var$15 = (var$14 - 1) | 0;
+                                                        var$8[var$14] = var$8[var$15] + jl_Math_hypot(var$2.$motionX.data[var$14] - var$2.$motionX.data[var$15], var$2.$motionY0.data[var$14] - var$2.$motionY0.data[var$15]);
+                                                        var$11[var$14] = var$11[var$15] + jl_Math_hypot(var$2.$x.data[var$14] - var$2.$x.data[var$15], var$2.$y.data[var$14] - var$2.$y.data[var$15]);
+                                                        var$14 = (var$14 + 1) | 0;
+                                                    }
+                                                    var$16 = ju_ArrayList__init_();
+                                                    var$17 = ju_ArrayList__init_();
+                                                    var$18 = var$0.$motionCrossings.$iterator();
+                                                    while (var$18.$hasNext()) {
+                                                        var$19 = var$18.$next();
+                                                        if (var$19.$a0 != var$10 && var$19.$b0 != var$10) continue;
+                                                        var$16.$add(var$19);
+                                                    }
+                                                    var$18 = var$0.$crossings.$iterator();
+                                                    while (var$18.$hasNext()) {
+                                                        var$19 = var$18.$next();
+                                                        if (var$19.$a0 != var$10 && var$19.$b0 != var$10) continue;
+                                                        var$17.$add(var$19);
+                                                    }
+                                                    var$16.$sort1(ju_Comparator_comparingDouble(cru_GameModel$ExternalSyntheticLambda3__init_(var$10)));
+                                                    var$17.$sort1(ju_Comparator_comparingDouble(cru_GameModel$ExternalSyntheticLambda3__init_(var$10)));
+                                                    var$14 = (var$16.$size() + 1) | 0;
+                                                    var$8 = $rt_createIntMultiArray([(var$17.$size() + 1) | 0, var$14]);
+                                                    var$14 = (var$16.$size() - 1) | 0;
+                                                    while (var$14 >= 0) {
+                                                        var$15 = (var$17.$size() - 1) | 0;
+                                                        while (var$15 >= 0) {
+                                                            var$9 = var$8.data;
+                                                            var$18 = var$16.$get(var$14);
+                                                            var$19 = var$17.$get(var$15);
+                                                            var$11 = var$9[var$14];
+                                                            var$20 = var$18.$a0 == var$19.$a0 && var$18.$b0 == var$19.$b0 && var$18.$over0 == var$19.$over0 ? (var$9[(var$14 + 1) | 0].data[(var$15 + 1) | 0] + 1) | 0 : jl_Math_max0(var$9[(var$14 + 1) | 0].data[var$15], var$9[var$14].data[(var$15 + 1) | 0]);
+                                                            var$11.data[var$15] = var$20;
+                                                            var$15 = (var$15 + -1) | 0;
+                                                        }
+                                                        var$14 = (var$14 + -1) | 0;
+                                                    }
+                                                    var$21 = var$8.data;
+                                                    var$22 = var$21[0].data[0];
+                                                    var$14 = (var$22 + 2) | 0;
+                                                    var$8 = $rt_createDoubleArray(var$14);
+                                                    var$9 = $rt_createDoubleArray(var$14);
+                                                    var$14 = 0;
+                                                    var$15 = 0;
+                                                    var$20 = 1;
+                                                    while (var$14 < var$16.$size() && var$15 < var$17.$size()) {
+                                                        var$18 = var$16.$get(var$14);
+                                                        var$19 = var$17.$get(var$15);
+                                                        if (var$18.$a0 == var$19.$a0 && var$18.$b0 == var$19.$b0 && var$18.$over0 == var$19.$over0) {
+                                                            var$8.data[var$20] = cru_GameModel_lengthAt(var$12, (var$18.$a0 != var$10 ? var$18.$tb : var$18.$ta) * 127.0);
+                                                            var$9.data[var$20] = cru_GameModel_lengthAt(var$13, (var$19.$a0 != var$10 ? var$19.$tb : var$19.$ta) * 127.0);
+                                                            var$14 = (var$14 + 1) | 0;
+                                                            var$15 = (var$15 + 1) | 0;
+                                                            var$20 = (var$20 + 1) | 0;
+                                                        } else {
+                                                            var$23 = (var$14 + 1) | 0;
+                                                            var$24 = var$21[var$23].data[var$15];
+                                                            var$11 = var$21[var$14].data;
+                                                            var$25 = (var$15 + 1) | 0;
+                                                            if (var$24 < var$11[var$25]) var$15 = var$25;
+                                                            else var$14 = var$23;
+                                                        }
+                                                    }
+                                                    var$11 = var$12.data;
+                                                    var$8 = var$8.data;
+                                                    var$12 = var$13.data;
+                                                    var$9 = var$9.data;
+                                                    var$14 = (var$22 + 1) | 0;
+                                                    var$8[var$14] = var$11[127];
+                                                    var$9[var$14] = var$12[127];
+                                                    var$20 = 0;
+                                                    var$23 = 0;
+                                                    var$24 = 0;
+                                                    while (var$23 < 128) {
+                                                        while (var$24 < var$22) {
+                                                            var$26 = var$12[var$23];
+                                                            var$14 = (var$24 + 1) | 0;
+                                                            if (!(var$26 > var$9[var$14])) break;
+                                                            var$24 = var$14;
+                                                        }
+                                                        var$27 = var$12[var$23];
+                                                        var$26 = var$9[var$24];
+                                                        var$14 = (var$24 + 1) | 0;
+                                                        var$27 = cru_GameModel_clamp((var$27 - var$26) / jl_Math_max(1.0e-9, var$9[var$14] - var$26), 0.0, 1.0);
+                                                        var$26 = var$8[var$24];
+                                                        var$27 = var$26 + var$27 * (var$8[var$14] - var$26);
+                                                        while (var$20 < 126) {
+                                                            var$14 = (var$20 + 1) | 0;
+                                                            if (!(var$11[var$14] < var$27)) break;
+                                                            var$20 = var$14;
+                                                        }
+                                                        var$13 = var$5.data;
+                                                        var$28 = var$6.data;
+                                                        var$26 = var$11[var$20];
+                                                        var$14 = (var$20 + 1) | 0;
+                                                        var$27 = cru_GameModel_clamp((var$27 - var$26) / jl_Math_max(1.0e-9, var$11[var$14] - var$26), 0.0, 1.0);
+                                                        var$21 = var$13[var$10].data;
+                                                        var$26 = var$2.$motionX.data[var$20];
+                                                        var$29 = 1.0 - var$27;
+                                                        var$21[var$23] = var$26 * var$29 + var$2.$motionX.data[var$14] * var$27;
+                                                        var$28[var$10].data[var$23] = var$2.$motionY0.data[var$20] * var$29 + var$2.$motionY0.data[var$14] * var$27;
+                                                        var$23 = (var$23 + 1) | 0;
+                                                    }
+                                                }
+                                                var$26 = var$0.$motionDt;
+                                                var$30 = !(var$26 > 0.0) ? 0.3 : 1.0 - jl_Math_exp(-var$26 * 22.0);
+                                                var$27 = jl_Math_max(var$30, 0.4);
+                                                var$26 = jl_Math_max(var$30, 0.55);
+                                                var$14 = 0;
+                                                while (true) {
+                                                    if (var$14 >= 5) {
+                                                        var$2 = var$1.$iterator();
+                                                        while (var$2.$hasNext()) {
+                                                            var$8 = var$3.data;
+                                                            var$11 = var$4.data;
+                                                            var$14 = var$2.$next().$intValue();
+                                                            jl_System_fastArraycopy(var$8[var$14], 0, var$0.$ropes.data[var$14].$x, 0, 128);
+                                                            jl_System_fastArraycopy(var$11[var$14], 0, var$0.$ropes.data[var$14].$y, 0, 128);
+                                                        }
+                                                        var$1 = var$1.$iterator();
+                                                        while (var$1.$hasNext()) {
+                                                            var$23 = var$1.$next().$intValue();
+                                                            var$7 = var$0.$ropes.data[var$23];
+                                                            var$15 = 1;
+                                                            while (var$15 < 127) {
+                                                                var$9 = var$5.data;
+                                                                var$11 = var$3.data;
+                                                                var$13 = var$6.data;
+                                                                var$21 = var$4.data;
+                                                                var$12 = var$7.$x.data;
+                                                                var$27 = var$9[var$23].data[var$15];
+                                                                var$26 = 1.0 - var$30;
+                                                                var$12[var$15] = var$27 * var$26 + var$11[var$23].data[var$15] * var$30;
+                                                                var$7.$y.data[var$15] = var$13[var$23].data[var$15] * var$26 + var$21[var$23].data[var$15] * var$30;
+                                                                var$15 = (var$15 + 1) | 0;
+                                                            }
+                                                            cru_GameModel_findCrossings(var$0);
+                                                            if (cru_GameModel_embeddingMatches(var$0)) continue;
+                                                            var$8 = var$3.data;
+                                                            var$11 = var$4.data;
+                                                            jl_System_fastArraycopy(var$8[var$23], 0, var$7.$x, 0, 128);
+                                                            jl_System_fastArraycopy(var$11[var$23], 0, var$7.$y, 0, 128);
+                                                        }
+                                                        return;
+                                                    }
+                                                    var$8 = $rt_createDoubleArray(5).data;
+                                                    var$8[0] = var$30;
+                                                    var$8[1] = var$27;
+                                                    var$8[2] = var$26;
+                                                    var$8[3] = 0.7;
+                                                    var$8[4] = 0.85;
+                                                    var$29 = var$8[var$14];
+                                                    var$7 = var$1.$iterator();
+                                                    a: while (var$7.$hasNext()) {
+                                                        var$15 = var$7.$next().$intValue();
+                                                        var$2 = var$0.$ropes.data[var$15];
+                                                        var$20 = 1;
+                                                        while (true) {
+                                                            if (var$20 >= 127) continue a;
+                                                            var$9 = var$5.data;
+                                                            var$11 = var$3.data;
+                                                            var$13 = var$6.data;
+                                                            var$21 = var$4.data;
+                                                            var$12 = var$2.$x.data;
+                                                            var$31 = var$9[var$15].data[var$20];
+                                                            var$32 = 1.0 - var$29;
+                                                            var$12[var$20] = var$31 * var$32 + var$11[var$15].data[var$20] * var$29;
+                                                            var$2.$y.data[var$20] = var$13[var$15].data[var$20] * var$32 + var$21[var$15].data[var$20] * var$29;
+                                                            var$20 = (var$20 + 1) | 0;
+                                                        }
+                                                    }
+                                                    cru_GameModel_findCrossings(var$0);
+                                                    if (cru_GameModel_embeddingMatches(var$0)) break;
+                                                    var$14 = (var$14 + 1) | 0;
+                                                }
+                                            },
+                                            cru_GameModel_embeddingMatches = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8;
+                                                var$1 = var$0.$ropes.data;
+                                                var$2 = var$1.length;
+                                                var$3 = 0;
+                                                while (true) {
+                                                    if (var$3 >= var$2) {
+                                                        if (var$0.$crossings.$size() != var$0.$knots.$size()) return 0;
+                                                        var$2 = 0;
+                                                        a: {
+                                                            while (var$2 < 6) {
+                                                                var$4 = ju_ArrayList__init_();
+                                                                var$5 = var$0.$crossings.$iterator();
+                                                                while (var$5.$hasNext()) {
+                                                                    var$6 = var$5.$next();
+                                                                    if (var$6.$a0 != var$2 && var$6.$b0 != var$2) continue;
+                                                                    var$4.$add(var$6);
+                                                                }
+                                                                var$4.$sort1(ju_Comparator_comparingDouble(cru_GameModel$ExternalSyntheticLambda3__init_(var$2)));
+                                                                var$7 = var$0.$knots.$iterator();
+                                                                var$8 = 0;
+                                                                while (var$7.$hasNext()) {
+                                                                    var$6 = var$7.$next();
+                                                                    if (!cru_GameModel$Knot_touches(var$6, var$2)) continue;
+                                                                    if (var$8 >= var$4.$size()) return 0;
+                                                                    var$5 = var$4.$get(var$8);
+                                                                    if (var$5.$a0 != var$6.$a) break a;
+                                                                    if (var$5.$b0 != var$6.$b) break a;
+                                                                    if (var$5.$over0 != var$6.$over) break a;
+                                                                    var$8 = (var$8 + 1) | 0;
+                                                                }
+                                                                if (var$8 != var$4.$size()) return 0;
+                                                                var$2 = (var$2 + 1) | 0;
+                                                            }
+                                                            return 1;
+                                                        }
+                                                        return 0;
+                                                    }
+                                                    var$4 = var$1[var$3];
+                                                    if (!var$0.$awarded.data[var$4.$id] && cru_GameModel_selfIntersects(var$4.$x, var$4.$y, 128)) break;
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                                return 0;
+                                            },
+                                            cru_GameModel_endOrderX = (var$0, var$1) => {
+                                                let var$2;
+                                                if (var$1 != var$0.$selected) return cru_GameModel_slotX(var$0.$ropes.data[var$1].$slot);
+                                                var$2 = var$0.$dragX;
+                                                return var$2 + (!(var$2 >= cru_GameModel_slotX(var$0.$ropes.data[var$1].$slot)) ? 1.0e-6 : -1.0e-6);
+                                            },
+                                            cru_GameModel_findCrossings = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27, var$28, var$29;
+                                                var$1 = ju_ArrayList__init_0(var$0.$crossings);
+                                                var$2 = var$0.$ropes.data;
+                                                var$3 = var$2.length;
+                                                var$4 = 0;
+                                                while (var$4 < var$3) {
+                                                    var$5 = var$2[var$4];
+                                                    var$5.$monotonic = 1;
+                                                    var$5.$cornerCount = 1;
+                                                    var$5.$corners.data[0] = 0;
+                                                    var$6 = 1;
+                                                    while (var$6 < 127) {
+                                                        if (var$5.$y.data[var$6] < var$5.$y.data[(var$6 - 1) | 0] - 1.0e-8) var$5.$monotonic = 0;
+                                                        var$7 = var$5.$corners.data[(var$5.$cornerCount - 1) | 0];
+                                                        var$8 = var$5.$x.data[var$6] - var$5.$x.data[var$7];
+                                                        var$9 = var$5.$y.data[var$6] - var$5.$y.data[var$7];
+                                                        var$10 = var$5.$x.data;
+                                                        var$7 = (var$6 + 1) | 0;
+                                                        var$11 = var$10[var$7] - var$5.$x.data[var$6];
+                                                        var$12 = var$5.$y.data[var$7] - var$5.$y.data[var$6];
+                                                        if (!(!(jl_Math_abs(var$8 * var$12 - var$9 * var$11) > (jl_Math_hypot(var$8, var$9) + 1.0 + jl_Math_hypot(var$11, var$12)) * 1.0e-8) && !(var$8 * var$11 + var$9 * var$12 < 0.0))) {
+                                                            var$10 = var$5.$corners.data;
+                                                            var$13 = var$5.$cornerCount;
+                                                            var$5.$cornerCount = (var$13 + 1) | 0;
+                                                            var$10[var$13] = var$6;
+                                                        }
+                                                        var$6 = var$7;
+                                                    }
+                                                    if (var$5.$y.data[127] < var$5.$y.data[126] - 1.0e-8) var$5.$monotonic = 0;
+                                                    var$10 = var$5.$corners.data;
+                                                    var$6 = var$5.$cornerCount;
+                                                    var$5.$cornerCount = (var$6 + 1) | 0;
+                                                    var$10[var$6] = 127;
+                                                    var$4 = (var$4 + 1) | 0;
+                                                }
+                                                var$0.$crossings.$clear();
+                                                var$6 = 0;
+                                                while (var$6 < 6) {
+                                                    a: {
+                                                        if (!var$0.$awarded.data[var$6]) {
+                                                            var$7 = (var$6 + 1) | 0;
+                                                            while (true) {
+                                                                if (var$7 >= 6) break a;
+                                                                if (!var$0.$awarded.data[var$7]) {
+                                                                    var$13 = var$0.$crossings.$size();
+                                                                    var$2 = var$0.$ropes.data;
+                                                                    var$14 = var$2[var$6];
+                                                                    var$15 = var$2[var$7];
+                                                                    var$4 = 0;
+                                                                    while (var$4 < ((var$14.$cornerCount - 1) | 0)) {
+                                                                        var$16 = var$14.$corners.data[var$4];
+                                                                        var$2 = var$14.$corners.data;
+                                                                        var$4 = (var$4 + 1) | 0;
+                                                                        var$17 = var$2[var$4];
+                                                                        var$8 = jl_Math_min(var$14.$y.data[var$16], var$14.$y.data[var$17]);
+                                                                        var$18 = jl_Math_max(var$14.$y.data[var$16], var$14.$y.data[var$17]);
+                                                                        if (!var$15.$monotonic) var$19 = 0;
+                                                                        else {
+                                                                            var$20 = (var$15.$cornerCount - 1) | 0;
+                                                                            var$19 = 0;
+                                                                            while (var$19 < var$20) {
+                                                                                var$3 = (((var$19 + var$20) | 0) / 2) | 0;
+                                                                                var$10 = var$15.$y.data;
+                                                                                var$2 = var$15.$corners.data;
+                                                                                var$21 = (var$3 + 1) | 0;
+                                                                                if (var$10[var$2[var$21]] < var$8) {
+                                                                                    var$19 = var$21;
+                                                                                    var$3 = var$20;
+                                                                                }
+                                                                                var$20 = var$3;
+                                                                            }
+                                                                        }
+                                                                        b: {
+                                                                            while (true) {
+                                                                                if (var$19 >= ((var$15.$cornerCount - 1) | 0)) break b;
+                                                                                var$3 = var$15.$corners.data[var$19];
+                                                                                var$2 = var$15.$corners.data;
+                                                                                var$19 = (var$19 + 1) | 0;
+                                                                                var$21 = var$2[var$19];
+                                                                                if (var$15.$monotonic && var$15.$y.data[var$3] > var$18) break;
+                                                                                if (!(jl_Math_max(var$14.$y.data[var$16], var$14.$y.data[var$17]) < jl_Math_min(var$15.$y.data[var$3], var$15.$y.data[var$21])) && !(jl_Math_min(var$14.$y.data[var$16], var$14.$y.data[var$17]) > jl_Math_max(var$15.$y.data[var$3], var$15.$y.data[var$21])) && !(jl_Math_max(var$14.$x.data[var$16], var$14.$x.data[var$17]) < jl_Math_min(var$15.$x.data[var$3], var$15.$x.data[var$21])) && !(jl_Math_min(var$14.$x.data[var$16], var$14.$x.data[var$17]) > jl_Math_max(var$15.$x.data[var$3], var$15.$x.data[var$21]))) {
+                                                                                    var$12 = var$14.$x.data[var$17] - var$14.$x.data[var$16];
+                                                                                    var$22 = var$14.$y.data[var$17] - var$14.$y.data[var$16];
+                                                                                    var$11 = var$15.$x.data[var$21] - var$15.$x.data[var$3];
+                                                                                    var$23 = var$15.$y.data[var$21] - var$15.$y.data[var$3];
+                                                                                    var$24 = var$12 * var$23 - var$22 * var$11;
+                                                                                    if (!(jl_Math_abs(var$24) < 1.0e-8)) {
+                                                                                        var$25 = var$15.$x.data[var$3] - var$14.$x.data[var$16];
+                                                                                        var$8 = var$15.$y.data[var$3] - var$14.$y.data[var$16];
+                                                                                        var$9 = (var$23 * var$25 - var$11 * var$8) / var$24;
+                                                                                        var$8 = (var$25 * var$22 - var$8 * var$12) / var$24;
+                                                                                        if (!(var$9 < 0.0) && !(var$9 >= 1.0) && !(var$8 < 0.0) && !(var$8 >= 1.0)) {
+                                                                                            var$8 = var$14.$x.data[var$16] + var$12 * var$9;
+                                                                                            var$9 = var$14.$y.data[var$16] + var$9 * var$22;
+                                                                                            var$11 = cru_GameModel_sampleIndex(var$0, var$14, var$16, var$17, var$8, var$9);
+                                                                                            var$12 = cru_GameModel_sampleIndex(var$0, var$15, var$3, var$21, var$8, var$9);
+                                                                                            var$20 = var$11 | 0;
+                                                                                            var$3 = var$12 | 0;
+                                                                                            var$5 = cru_GameModel$Crossing__init_0(var$6, var$7, var$20, var$3, var$8, var$9, var$11 - var$20, var$12 - var$3);
+                                                                                            if (!(jl_Math_hypot(var$5.$x1 - var$14.$endX, var$5.$y1 - var$14.$endY) < 1.0e-6) && !(jl_Math_hypot(var$5.$x1 - var$15.$endX, var$5.$y1 - var$15.$endY) < 1.0e-6)) {
+                                                                                                var$20 = var$13;
+                                                                                                c: {
+                                                                                                    while (var$20 < var$0.$crossings.$size()) {
+                                                                                                        var$26 = var$0.$crossings.$get(var$20);
+                                                                                                        if (jl_Math_hypot(var$5.$x1 - var$26.$x1, var$5.$y1 - var$26.$y1) < 1.0e-5) {
+                                                                                                            var$20 = 1;
+                                                                                                            break c;
+                                                                                                        }
+                                                                                                        var$20 = (var$20 + 1) | 0;
+                                                                                                    }
+                                                                                                    var$20 = 0;
+                                                                                                }
+                                                                                                if (!var$20) {
+                                                                                                    var$26 = var$0.$knots.$iterator();
+                                                                                                    var$27 = null;
+                                                                                                    var$28 = null;
+                                                                                                    var$3 = 0;
+                                                                                                    var$9 = 30.0;
+                                                                                                    while (var$26.$hasNext()) {
+                                                                                                        var$29 = var$26.$next();
+                                                                                                        if (cru_GameModel$Knot_touches(var$29, var$6) && cru_GameModel$Knot_touches(var$29, var$7)) {
+                                                                                                            var$8 = jl_Math_hypot(var$5.$x1 - var$29.$x2, var$5.$y1 - var$29.$y2);
+                                                                                                            if (var$8 < var$9) {
+                                                                                                                var$28 = var$29;
+                                                                                                                var$9 = var$8;
+                                                                                                            }
+                                                                                                            var$3 = (var$3 + 1) | 0;
+                                                                                                            var$27 = var$29;
+                                                                                                        }
+                                                                                                    }
+                                                                                                    if (var$3 != 1) var$27 = var$28;
+                                                                                                    if (var$27 !== null) var$20 = var$27.$over;
+                                                                                                    else {
+                                                                                                        var$20 = var$0.$selected;
+                                                                                                        if (var$20 != var$6 && var$20 != var$7) var$20 = var$14.$layer <= var$15.$layer ? var$7 : var$6;
+                                                                                                    }
+                                                                                                    var$5.$over0 = var$20;
+                                                                                                    var$0.$crossings.$add(var$5);
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    var$5 = ju_ArrayList__init_();
+                                                                    var$26 = var$0.$knots.$iterator();
+                                                                    while (var$26.$hasNext()) {
+                                                                        var$14 = var$26.$next();
+                                                                        if (!cru_GameModel$Knot_touches(var$14, var$6)) continue;
+                                                                        if (!cru_GameModel$Knot_touches(var$14, var$7)) continue;
+                                                                        var$5.$add(var$14);
+                                                                    }
+                                                                    if (((var$0.$crossings.$size() - var$13) | 0) == var$5.$size()) {
+                                                                        var$20 = 0;
+                                                                        while (var$20 < var$5.$size()) {
+                                                                            var$0.$crossings.$get((var$13 + var$20) | 0).$over0 = var$5.$get(var$20).$over;
+                                                                            var$20 = (var$20 + 1) | 0;
+                                                                        }
+                                                                    } else {
+                                                                        var$5 = ju_ArrayList__init_();
+                                                                        var$26 = var$1.$iterator();
+                                                                        while (var$26.$hasNext()) {
+                                                                            var$14 = var$26.$next();
+                                                                            if (var$14.$a0 != var$6) continue;
+                                                                            if (var$14.$b0 != var$7) continue;
+                                                                            var$5.$add(var$14);
+                                                                        }
+                                                                        var$20 = (var$0.$crossings.$size() - var$13) | 0;
+                                                                        if (var$5.$size() == var$20) {
+                                                                            var$3 = 0;
+                                                                            while (var$3 < var$20) {
+                                                                                var$0.$crossings.$get((var$13 + var$3) | 0).$over0 = var$5.$get(var$3).$over0;
+                                                                                var$3 = (var$3 + 1) | 0;
+                                                                            }
+                                                                        } else {
+                                                                            var$2 = $rt_createBooleanArray(var$5.$size());
+                                                                            while (var$13 < var$0.$crossings.$size()) {
+                                                                                var$26 = var$0.$crossings.$get(var$13);
+                                                                                var$20 = -1;
+                                                                                var$8 = 0.35;
+                                                                                var$3 = 0;
+                                                                                while (var$3 < var$5.$size()) {
+                                                                                    if (!var$2.data[var$3]) {
+                                                                                        var$14 = var$5.$get(var$3);
+                                                                                        var$9 = jl_Math_abs(var$26.$ta - var$14.$ta) + jl_Math_abs(var$26.$tb - var$14.$tb);
+                                                                                        if (var$9 < var$8) {
+                                                                                            var$20 = var$3;
+                                                                                            var$8 = var$9;
+                                                                                        }
+                                                                                    }
+                                                                                    var$3 = (var$3 + 1) | 0;
+                                                                                }
+                                                                                if (var$20 >= 0) {
+                                                                                    var$10 = var$2.data;
+                                                                                    var$26.$over0 = var$5.$get(var$20).$over0;
+                                                                                    var$10[var$20] = 1;
+                                                                                }
+                                                                                var$13 = (var$13 + 1) | 0;
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                                var$7 = (var$7 + 1) | 0;
+                                                            }
+                                                        }
+                                                    }
+                                                    var$6 = (var$6 + 1) | 0;
+                                                }
+                                            },
+                                            cru_GameModel_finish = var$0 => {
+                                                let var$1;
+                                                cru_GameModel$State_$callClinit();
+                                                var$0.$state = cru_GameModel$State_WON;
+                                                var$0.$finishTime = var$0.$elapsed;
+                                                var$0.$selected = -1;
+                                                var$1 = 0;
+                                                var$0.$gestureActive = 0;
+                                                a: {
+                                                    while (true) {
+                                                        if (var$1 >= 6) break a;
+                                                        if (var$0.$awarded.data[var$1]) break;
+                                                        var$1 = (var$1 + 1) | 0;
+                                                    }
+                                                    var$0.$winner = var$1;
+                                                }
+                                            },
+                                            cru_GameModel_guideControlEnded = (var$0, var$1, var$2) => {
+                                                let var$3, var$4, var$5, var$6, var$7;
+                                                if (cru_GameModel_isGuided(var$0) && !var$0.$guideOffRoute && var$0.$guideStep < cru_GameModel_guideCount(var$0)) {
+                                                    var$3 = 0;
+                                                    var$4 = 0;
+                                                    var$5 = 0;
+                                                    while (var$4 < 6) {
+                                                        if (var$0.$awarded.data[var$4]) var$5 = var$5 | (1 << var$4);
+                                                        var$4 = (var$4 + 1) | 0;
+                                                    }
+                                                    a: {
+                                                        var$4 = cru_GameModel_guideHole(var$0);
+                                                        var$6 = cru_GuideRoutes_ids(var$0.$mode, var$0.$layout).data;
+                                                        var$7 = var$0.$guideStep;
+                                                        if (var$1 == var$6[var$7] && var$2 == var$4) {
+                                                            if (var$7 == ((cru_GameModel_guideCount(var$0) - 1) | 0)) var$3 = 63;
+                                                            if (var$5 == var$3) {
+                                                                var$0.$guideStep = (var$0.$guideStep + 1) | 0;
+                                                                break a;
+                                                            }
+                                                        }
+                                                        var$0.$guideOffRoute = 1;
+                                                    }
+                                                    return;
+                                                }
+                                            },
+                                            cru_GameModel_knotKey = var$1 => {
+                                                let var$2, var$3;
+                                                cru_GameModel_$callClinit();
+                                                var$2 = jl_StringBuilder__init_();
+                                                var$1 = var$1.$iterator();
+                                                while (var$1.$hasNext()) {
+                                                    var$3 = var$1.$next();
+                                                    var$2.$append0(((((((((var$3.$a * 36) | 0) + 65) | 0) + ((var$3.$b * 6) | 0)) | 0) + var$3.$over) | 0) & 65535);
+                                                }
+                                                return var$2.$toString();
+                                            },
+                                            cru_GameModel_lambda$embeddingMatches$3 = (var$1, var$2) => {
+                                                cru_GameModel_$callClinit();
+                                                return var$2.$a0 != var$1 ? var$2.$tb : var$2.$ta;
+                                            },
+                                            cru_GameModel_lambda$prepare$0 = var$1 => {
+                                                cru_GameModel_$callClinit();
+                                                return var$1.data[3];
+                                            },
+                                            cru_GameModel_lengthAt = (var$1, var$2) => {
+                                                let var$3;
+                                                cru_GameModel_$callClinit();
+                                                var$1 = var$1.data;
+                                                var$3 = jl_Math_min0(126, var$2 | 0);
+                                                var$2 = var$2 - var$3;
+                                                return var$1[var$3] * (1.0 - var$2) + var$1[(var$3 + 1) | 0] * var$2;
+                                            },
+                                            cru_GameModel_oldAt = (var$0, var$1, var$2, var$3) => {
+                                                let var$4, var$5, var$6, var$7;
+                                                var$4 = 0;
+                                                while (var$4 < 126) {
+                                                    var$5 = var$1.$seedY.data;
+                                                    var$6 = (var$4 + 1) | 0;
+                                                    if (!(var$5[var$6] < var$2)) break;
+                                                    var$4 = var$6;
+                                                }
+                                                var$5 = var$1.$seedY.data;
+                                                var$6 = (var$4 + 1) | 0;
+                                                var$7 = var$5[var$6] - var$1.$seedY.data[var$4];
+                                                var$2 = !(var$7 > 1.0e-6) ? 0.0 : cru_GameModel_clamp((var$2 - var$1.$seedY.data[var$4]) / var$7, 0.0, 1.0);
+                                                var$5 = (!var$3 ? var$1.$seedX : var$1.$motionV).data;
+                                                return var$5[var$4] * (1.0 - var$2) + var$5[var$6] * var$2;
+                                            },
+                                            cru_GameModel_openHookGaps = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27;
+                                                cru_GameModel_findCrossings(var$0);
+                                                var$1 = ju_ArrayList__init_0(var$0.$crossings);
+                                                var$2 = 0;
+                                                var$3 = 0;
+                                                while (var$3 < 6) {
+                                                    var$4 = (var$3 + 1) | 0;
+                                                    var$5 = var$4;
+                                                    while (var$5 < 6) {
+                                                        var$6 = null;
+                                                        var$7 = var$1.$iterator();
+                                                        while (var$7.$hasNext()) {
+                                                            a: {
+                                                                b: {
+                                                                    var$8 = var$7.$next();
+                                                                    if (var$8.$a0 == var$3 && var$8.$b0 == var$5) {
+                                                                        if (var$6 !== null && var$6.$over0 != var$8.$over0) {
+                                                                            var$9 = $rt_createDoubleArray(2).data;
+                                                                            var$9[var$2] = var$6.$ta * 127.0;
+                                                                            var$9[1] = var$6.$tb * 127.0;
+                                                                            var$10 = $rt_createDoubleArray(2).data;
+                                                                            var$10[var$2] = var$8.$ta * 127.0;
+                                                                            var$11 = var$8.$tb * 127.0;
+                                                                            var$10[1] = var$11;
+                                                                            var$12 = var$10[var$2];
+                                                                            var$13 = var$9[var$2];
+                                                                            if (!(var$12 <= var$13)) {
+                                                                                var$14 = var$9[1];
+                                                                                if (!(var$11 <= var$14)) {
+                                                                                    var$15 = var$0.$ropes.data;
+                                                                                    var$16 = var$15[var$3];
+                                                                                    var$17 = var$15[var$5];
+                                                                                    var$12 = (var$13 + var$12) * 0.5;
+                                                                                    var$13 = (var$14 + var$11) * 0.5;
+                                                                                    var$18 = cru_GameModel_coordinate(var$0, var$16.$x, var$12) - cru_GameModel_coordinate(var$0, var$17.$x, var$13);
+                                                                                    var$13 = cru_GameModel_coordinate(var$0, var$16.$y, var$12) - cru_GameModel_coordinate(var$0, var$17.$y, var$13);
+                                                                                    var$14 = jl_Math_hypot(var$18, var$13);
+                                                                                    if (var$14 >= 23.0) var$2 = 0;
+                                                                                    else {
+                                                                                        if (!(var$14 < 0.01)) {
+                                                                                            var$19 = $rt_createArray($rt_arraycls($rt_doublecls), 2).data;
+                                                                                            var$19[0] = var$16.$x.$clone0();
+                                                                                            var$19[1] = var$17.$x.$clone0();
+                                                                                            var$20 = $rt_createArray($rt_arraycls($rt_doublecls), 2).data;
+                                                                                            var$20[0] = var$16.$y.$clone0();
+                                                                                            var$20[1] = var$17.$y.$clone0();
+                                                                                            var$21 = jl_Math_min(12.0, (23.0 - var$14) * 0.5);
+                                                                                            var$22 = $rt_createDoubleArray(3).data;
+                                                                                            var$22[0] = 1.0;
+                                                                                            var$22[1] = 0.5;
+                                                                                            var$22[2] = 0.25;
+                                                                                            var$23 = 0;
+                                                                                            c: {
+                                                                                                while (var$23 < 3) {
+                                                                                                    var$12 = var$22[var$23];
+                                                                                                    var$24 = 0;
+                                                                                                    while (var$24 < 2) {
+                                                                                                        var$6 = var$24 ? var$17 : var$16;
+                                                                                                        jl_System_fastArraycopy(var$19[var$24], 0, var$6.$x, 0, 128);
+                                                                                                        jl_System_fastArraycopy(var$20[var$24], 0, var$6.$y, 0, 128);
+                                                                                                        var$25 = ((var$9[var$24] | 0) + 1) | 0;
+                                                                                                        while (true) {
+                                                                                                            var$11 = var$25;
+                                                                                                            var$26 = var$10[var$24];
+                                                                                                            if (!(var$11 < var$26)) break;
+                                                                                                            var$27 = var$9[var$24];
+                                                                                                            var$26 = jl_Math_sin(((var$11 - var$27) * 3.141592653589793) / (var$26 - var$27)) * var$21 * var$12 * (var$24 ? -1 : 1);
+                                                                                                            var$15 = var$6.$x.data;
+                                                                                                            var$15[var$25] = var$15[var$25] + (var$18 / var$14) * var$26;
+                                                                                                            var$15 = var$6.$y.data;
+                                                                                                            var$15[var$25] = var$15[var$25] + (var$13 / var$14) * var$26;
+                                                                                                            var$25 = (var$25 + 1) | 0;
+                                                                                                        }
+                                                                                                        var$24 = (var$24 + 1) | 0;
+                                                                                                    }
+                                                                                                    cru_GameModel_findCrossings(var$0);
+                                                                                                    if (cru_GameModel_embeddingMatches(var$0)) break c;
+                                                                                                    var$2 = 0;
+                                                                                                    while (var$2 < 2) {
+                                                                                                        var$6 = var$2 ? var$17 : var$16;
+                                                                                                        jl_System_fastArraycopy(var$19[var$2], 0, var$6.$x, 0, 128);
+                                                                                                        jl_System_fastArraycopy(var$20[var$2], 0, var$6.$y, 0, 128);
+                                                                                                        var$2 = (var$2 + 1) | 0;
+                                                                                                    }
+                                                                                                    var$23 = (var$23 + 1) | 0;
+                                                                                                }
+                                                                                            }
+                                                                                            var$2 = 0;
+                                                                                            cru_GameModel_findCrossings(var$0);
+                                                                                            var$6 = var$8;
+                                                                                            break b;
+                                                                                        }
+                                                                                        var$2 = 0;
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        break a;
+                                                                    }
+                                                                }
+                                                                var$8 = var$6;
+                                                            }
+                                                            var$6 = var$8;
+                                                        }
+                                                        var$5 = (var$5 + 1) | 0;
+                                                    }
+                                                    var$3 = var$4;
+                                                }
+                                            },
+                                            cru_GameModel_previewTopology = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8;
+                                                var$1 = var$0.$selected;
+                                                if (var$1 >= 0 && var$0.$savedKnots !== null) {
+                                                    var$2 = cru_GameModel_slotX(var$0.$ropes.data[var$1].$slot);
+                                                    var$3 = cru_GameModel_endOrderX(var$0, var$0.$selected);
+                                                    var$4 = !(var$3 > var$2) ? 1024 : 512;
+                                                    var$5 = ju_ArrayList__init_();
+                                                    var$6 = 0;
+                                                    while (var$6 < 6) {
+                                                        if (var$0.$awarded.data[var$6]) var$4 = var$4 | (1 << ((var$6 + 12) | 0));
+                                                        else if (var$6 != var$0.$selected && cru_GameModel_slotX(var$0.$ropes.data[var$6].$slot) > jl_Math_min(var$2, var$3) && cru_GameModel_slotX(var$0.$ropes.data[var$6].$slot) < jl_Math_max(var$2, var$3)) {
+                                                            var$5.$add(jl_Integer_valueOf(var$6));
+                                                            var$4 = var$4 | (1 << var$6);
+                                                        }
+                                                        var$6 = (var$6 + 1) | 0;
+                                                    }
+                                                    if (var$4 == var$0.$previewKey) return;
+                                                    var$0.$previewKey = var$4;
+                                                    var$0.$knots.$clear();
+                                                    var$7 = var$0.$savedKnots.$iterator();
+                                                    while (var$7.$hasNext()) {
+                                                        var$8 = var$7.$next();
+                                                        if (var$0.$awarded.data[var$8.$a]) continue;
+                                                        if (var$0.$awarded.data[var$8.$b]) continue;
+                                                        var$0.$knots.$add(var$8);
+                                                    }
+                                                    var$5.$sort1(cru_GameModel$ExternalSyntheticLambda4__init_0(var$0, var$3, var$2));
+                                                    var$7 = var$5.$iterator();
+                                                    while (var$7.$hasNext()) {
+                                                        var$1 = var$7.$next().$intValue();
+                                                        var$8 = cru_GameModel$Knot__init_(jl_Math_min0(var$1, var$0.$selected), jl_Math_max0(var$1, var$0.$selected), var$0.$selected);
+                                                        var$8.$motionY = 492.0;
+                                                        var$0.$knots.$add(var$8);
+                                                    }
+                                                    if (!var$5.$isEmpty()) cru_GameModel_reduceKnots(var$0);
+                                                    return;
+                                                }
+                                            },
+                                            cru_GameModel_readyToSettle = var$0 => {
+                                                return cru_GameModel_awardCount(var$0) < 6 ? 0 : 1;
+                                            },
+                                            cru_GameModel_reduceKnots = var$0 => {
+                                                cru_GameModel_reduceWord(var$0.$knots);
+                                            },
+                                            cru_GameModel_reduceWord = var$1 => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13;
+                                                cru_GameModel_$callClinit();
+                                                cru_GameModel_cancelPairs(var$1);
+                                                while (true) {
+                                                    var$2 = ju_ArrayDeque__init_1();
+                                                    var$3 = ju_HashSet__init_1();
+                                                    var$2.$add(ju_ArrayList__init_0(var$1));
+                                                    var$4 = 256;
+                                                    a: {
+                                                        while (true) {
+                                                            var$5 = var$2.$isEmpty();
+                                                            var$6 = 0;
+                                                            var$7 = 0;
+                                                            if (var$5) break;
+                                                            if (var$4 <= 0) break a;
+                                                            b: {
+                                                                var$8 = var$2.$remove1();
+                                                                if (var$3.$add(cru_GameModel_knotKey(var$8))) {
+                                                                    var$5 = var$8.$size();
+                                                                    while (true) {
+                                                                        if (var$7 >= var$5) break b;
+                                                                        var$9 = var$8.$get(var$7);
+                                                                        var$10 = (var$7 + 1) | 0;
+                                                                        var$11 = -1;
+                                                                        var$12 = -1;
+                                                                        var$13 = var$10;
+                                                                        while (var$13 < var$5 && !(var$11 >= 0 && var$12 >= 0)) {
+                                                                            if (var$11 < 0 && cru_GameModel$Knot_touches(var$8.$get(var$13), var$9.$a)) var$11 = var$13;
+                                                                            if (var$12 < 0 && cru_GameModel$Knot_touches(var$8.$get(var$13), var$9.$b)) var$12 = var$13;
+                                                                            var$13 = (var$13 + 1) | 0;
+                                                                        }
+                                                                        if (var$11 >= 0 && var$12 >= 0) {
+                                                                            var$6 = $rt_compare(var$11, var$12);
+                                                                            if (var$6) {
+                                                                                if (var$6 <= 0) {
+                                                                                    var$6 = var$11;
+                                                                                    var$11 = var$12;
+                                                                                    var$12 = var$6;
+                                                                                }
+                                                                                var$9 = cru_GameModel_slideTriangle(var$8, var$7, var$12, var$11);
+                                                                                if (var$9 !== null) {
+                                                                                    cru_GameModel_cancelPairs(var$9);
+                                                                                    if (var$9.$size() < var$1.$size()) {
+                                                                                        var$1.$clear();
+                                                                                        var$1.$addAll(var$9);
+                                                                                        var$6 = 1;
+                                                                                        break a;
+                                                                                    }
+                                                                                    if (!var$3.$contains(cru_GameModel_knotKey(var$9))) var$2.$add(var$9);
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        var$7 = var$10;
+                                                                    }
+                                                                }
+                                                            }
+                                                            var$4 = (var$4 + -1) | 0;
+                                                        }
+                                                    }
+                                                    if (!var$6) break;
+                                                }
+                                            },
+                                            cru_GameModel_rememberMotion = var$0 => {
+                                                let var$1, var$2, var$3, var$4;
+                                                var$0.$motionCrossings.$clear();
+                                                var$0.$motionCrossings.$addAll(var$0.$crossings);
+                                                var$1 = var$0.$ropes.data;
+                                                var$2 = var$1.length;
+                                                var$3 = 0;
+                                                while (var$3 < var$2) {
+                                                    var$4 = var$1[var$3];
+                                                    if (!var$0.$awarded.data[var$4.$id]) {
+                                                        jl_System_fastArraycopy(var$4.$x, 0, var$4.$motionX, 0, 128);
+                                                        jl_System_fastArraycopy(var$4.$y, 0, var$4.$motionY0, 0, 128);
+                                                        var$4.$motionReady = 1;
+                                                    }
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                                var$0.$motionDt = 0.0;
+                                            },
+                                            cru_GameModel_restore = var$0 => {
+                                                let var$1, var$2, var$3, var$4;
+                                                if (var$0.$savedKnots === null) return;
+                                                var$0.$knots.$clear();
+                                                var$1 = var$0.$savedKnots.$iterator();
+                                                while (var$1.$hasNext()) {
+                                                    var$2 = var$1.$next();
+                                                    if (var$0.$awarded.data[var$2.$a]) continue;
+                                                    if (var$0.$awarded.data[var$2.$b]) continue;
+                                                    var$0.$knots.$add(var$2);
+                                                }
+                                                var$3 = var$0.$selected;
+                                                if (var$3 >= 0) var$0.$ropes.data[var$3].$layer = var$0.$savedLayer;
+                                                var$4 = var$0.$selected;
+                                                var$0.$selected = -1;
+                                                cru_GameModel_buildTautShape(var$0);
+                                                var$0.$selected = var$4;
+                                            },
+                                            cru_GameModel_sampleIndex = (var$0, var$1, var$2, var$3, var$4, var$5) => {
+                                                let var$6, var$7, var$8, var$9, var$10;
+                                                while (var$2 < var$3) {
+                                                    var$6 = var$1.$x.data;
+                                                    var$7 = (var$2 + 1) | 0;
+                                                    var$8 = var$6[var$7] - var$1.$x.data[var$2];
+                                                    var$9 = var$1.$y.data[var$7] - var$1.$y.data[var$2];
+                                                    var$10 = var$8 * var$8 + var$9 * var$9;
+                                                    if (!(var$10 < 1.0e-18)) {
+                                                        var$9 = ((var$4 - var$1.$x.data[var$2]) * var$8 + (var$5 - var$1.$y.data[var$2]) * var$9) / var$10;
+                                                        if (var$9 <= 1.00000001) return var$2 + cru_GameModel_clamp(var$9, 0.0, 1.0);
+                                                    }
+                                                    var$2 = var$7;
+                                                }
+                                                return var$3;
+                                            },
+                                            cru_GameModel_selectNear = (var$0, var$1, var$2) => {
+                                                let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11;
+                                                var$3 = var$0.$ropes.data;
+                                                var$4 = var$3.length;
+                                                var$5 = 1.0;
+                                                var$6 = -1;
+                                                var$7 = 0;
+                                                while (var$7 < var$4) {
+                                                    var$8 = var$3[var$7];
+                                                    if (!var$0.$awarded.data[var$8.$id]) {
+                                                        var$9 = jl_Math_hypot((var$1 - var$8.$endX) / 44.0, (var$2 - var$8.$endY) / 36.0);
+                                                        if (var$9 < var$5) {
+                                                            var$6 = var$8.$id;
+                                                            var$5 = var$9;
+                                                        }
+                                                    }
+                                                    var$7 = (var$7 + 1) | 0;
+                                                }
+                                                if (var$6 < 0) return 0;
+                                                var$0.$pickupCandidate = -1;
+                                                var$0.$pickupTime = 0.0;
+                                                var$0.$predictionKey = -1;
+                                                var$0.$savedShape = $rt_createDoubleMultiArray([128, 3, 6]);
+                                                var$10 = var$0.$ropes.data;
+                                                var$11 = var$10.length;
+                                                var$7 = 0;
+                                                while (var$7 < var$11) {
+                                                    var$8 = var$10[var$7];
+                                                    var$0.$savedShape.data[var$8.$id].data[0] = var$8.$x.$clone0();
+                                                    var$0.$savedShape.data[var$8.$id].data[1] = var$8.$y.$clone0();
+                                                    var$0.$savedShape.data[var$8.$id].data[2] = var$8.$z.$clone0();
+                                                    var$7 = (var$7 + 1) | 0;
+                                                }
+                                                var$0.$savedKnotPositions = $rt_createDoubleMultiArray([2, var$0.$knots.$size()]);
+                                                var$4 = 0;
+                                                while (var$4 < var$0.$knots.$size()) {
+                                                    var$0.$savedKnotPositions.data[var$4].data[0] = var$0.$knots.$get(var$4).$x2;
+                                                    var$0.$savedKnotPositions.data[var$4].data[1] = var$0.$knots.$get(var$4).$y2;
+                                                    var$4 = (var$4 + 1) | 0;
+                                                }
+                                                var$0.$savedKnots = ju_ArrayList__init_0(var$0.$knots);
+                                                var$0.$previewKey = -2147483648;
+                                                var$0.$drags = (var$0.$drags + 1) | 0;
+                                                var$0.$selected = var$6;
+                                                var$8 = var$0.$ropes.data[var$6];
+                                                var$0.$savedLayer = var$8.$layer;
+                                                var$8.$layer = (var$0.$layerSerial + 1) | 0;
+                                                var$1 = var$8.$endX;
+                                                var$0.$lastPointerX = var$1;
+                                                var$0.$pullX = var$1;
+                                                var$0.$dragX = var$1;
+                                                var$1 = var$8.$endY;
+                                                var$0.$lastPointerY = var$1;
+                                                var$0.$pullY = var$1;
+                                                var$0.$dragY = var$1;
+                                                var$0.$velocityY = 0.0;
+                                                var$0.$velocityX = 0.0;
+                                                var$0.$hoverSlot = -1;
+                                                var$0.$hoverTime = 0.0;
+                                                return 1;
+                                            },
+                                            cru_GameModel_selfIntersects = (var$1, var$2, var$3) => {
+                                                let var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20;
+                                                cru_GameModel_$callClinit();
+                                                var$4 = 0;
+                                                var$5 = 1;
+                                                var$6 = 1;
+                                                while (true) {
+                                                    var$7 = (var$3 - 1) | 0;
+                                                    if (var$4 >= var$7) break;
+                                                    var$8 = var$2.data;
+                                                    var$9 = (var$4 + 1) | 0;
+                                                    var$10 = var$8[var$9];
+                                                    var$11 = var$8[var$4];
+                                                    if (var$10 < var$11 - 1.0e-9) var$5 = 0;
+                                                    if (var$10 > var$11 + 1.0e-9) var$6 = 0;
+                                                    var$4 = var$9;
+                                                }
+                                                if (!var$5 && !var$6) {
+                                                    var$12 = cru_GameModel_SELF_SCAN.$get0();
+                                                    if (var$12.$order.data.length < var$3) {
+                                                        var$12.$order = $rt_createIntArray(var$3);
+                                                        var$12.$low = $rt_createDoubleArray(var$3);
+                                                        var$12.$high = $rt_createDoubleArray(var$3);
+                                                    }
+                                                    var$3 = 0;
+                                                    while (var$3 < var$7) {
+                                                        var$13 = var$2.data;
+                                                        var$8 = var$12.$low.data;
+                                                        var$10 = var$13[var$3];
+                                                        var$9 = (var$3 + 1) | 0;
+                                                        var$8[var$3] = jl_Math_min(var$10, var$13[var$9]);
+                                                        var$12.$high.data[var$3] = jl_Math_max(var$13[var$3], var$13[var$9]);
+                                                        var$4 = var$3;
+                                                        while (var$4 > 0) {
+                                                            var$13 = var$12.$low.data;
+                                                            var$8 = var$12.$order.data;
+                                                            var$5 = (var$4 - 1) | 0;
+                                                            if (!(var$13[var$8[var$5]] > var$12.$low.data[var$3])) break;
+                                                            var$12.$order.data[var$4] = var$12.$order.data[var$5];
+                                                            var$4 = (var$4 + -1) | 0;
+                                                        }
+                                                        var$12.$order.data[var$4] = var$3;
+                                                        var$3 = var$9;
+                                                    }
+                                                    var$3 = 0;
+                                                    a: while (var$3 < var$7) {
+                                                        var$6 = var$12.$order.data[var$3];
+                                                        var$3 = (var$3 + 1) | 0;
+                                                        var$14 = var$3;
+                                                        while (var$14 < var$7) {
+                                                            var$15 = var$12.$order.data[var$14];
+                                                            if (var$12.$low.data[var$15] > var$12.$high.data[var$6]) continue a;
+                                                            if (jl_Math_abs0((var$6 - var$15) | 0) >= 2) {
+                                                                var$13 = var$1.data;
+                                                                var$10 = var$13[var$6];
+                                                                var$9 = (var$6 + 1) | 0;
+                                                                var$10 = jl_Math_max(var$10, var$13[var$9]);
+                                                                var$11 = var$13[var$15];
+                                                                var$4 = (var$15 + 1) | 0;
+                                                                if (!(var$10 < jl_Math_min(var$11, var$13[var$4])) && !(jl_Math_min(var$13[var$6], var$13[var$9]) > jl_Math_max(var$13[var$15], var$13[var$4]))) {
+                                                                    var$8 = var$2.data;
+                                                                    var$10 = var$13[var$9] - var$13[var$6];
+                                                                    var$11 = var$8[var$9] - var$8[var$6];
+                                                                    var$16 = var$13[var$4] - var$13[var$15];
+                                                                    var$17 = var$8[var$4] - var$8[var$15];
+                                                                    var$18 = var$10 * var$17 - var$11 * var$16;
+                                                                    if (!(jl_Math_abs(var$18) < 1.0e-8)) {
+                                                                        var$19 = var$13[var$15] - var$13[var$6];
+                                                                        var$20 = var$8[var$15] - var$8[var$6];
+                                                                        var$16 = (var$17 * var$19 - var$16 * var$20) / var$18;
+                                                                        var$10 = (var$19 * var$11 - var$20 * var$10) / var$18;
+                                                                        if (var$16 > 1.0e-6 && var$16 < 0.999999 && var$10 > 1.0e-6 && var$10 < 0.999999) return 1;
+                                                                    }
+                                                                }
+                                                            }
+                                                            var$14 = (var$14 + 1) | 0;
+                                                        }
+                                                    }
+                                                    return 0;
+                                                }
+                                                return 0;
+                                            },
+                                            cru_GameModel_slideTriangle = (var$1, var$2, var$3, var$4) => {
+                                                let var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18;
+                                                cru_GameModel_$callClinit();
+                                                var$5 = var$1.$get(var$2);
+                                                var$6 = var$1.$get(var$3);
+                                                var$7 = var$1.$get(var$4);
+                                                if (!cru_GameModel$Knot_samePair(var$5, var$6) && !cru_GameModel$Knot_samePair(var$5, var$7) && !cru_GameModel$Knot_samePair(var$6, var$7)) {
+                                                    if (jl_Integer_bitCount((1 << var$5.$a) | (1 << var$5.$b) | (1 << var$6.$a) | (1 << var$6.$b) | (1 << var$7.$a) | (1 << var$7.$b)) != 3) return null;
+                                                    if (var$5.$over != var$6.$over && var$5.$over != var$7.$over && var$6.$over != var$7.$over) return null;
+                                                    if (cru_GameModel_adjacentShared(var$1, var$2, var$3) && cru_GameModel_adjacentShared(var$1, var$2, var$4) && cru_GameModel_adjacentShared(var$1, var$3, var$4)) {
+                                                        var$8 = var$1.$size();
+                                                        var$9 = $rt_createBooleanMultiArray([var$8, var$8]);
+                                                        var$10 = $rt_createIntArray(var$8);
+                                                        var$11 = 0;
+                                                        while (true) {
+                                                            var$12 = -1;
+                                                            if (var$11 >= 6) {
+                                                                var$5 = ju_ArrayList__init_();
+                                                                var$13 = $rt_createBooleanArray(var$8);
+                                                                var$12 = 0;
+                                                                while (var$12 < var$8) {
+                                                                    var$2 = 0;
+                                                                    a: {
+                                                                        while (true) {
+                                                                            if (var$2 >= var$8) {
+                                                                                var$2 = -1;
+                                                                                break a;
+                                                                            }
+                                                                            if (!var$13.data[var$2] && !var$10.data[var$2]) break;
+                                                                            var$2 = (var$2 + 1) | 0;
+                                                                        }
+                                                                    }
+                                                                    if (var$2 < 0) return null;
+                                                                    var$13.data[var$2] = 1;
+                                                                    var$5.$add(var$1.$get(var$2));
+                                                                    var$3 = 0;
+                                                                    while (var$3 < var$8) {
+                                                                        if (var$9.data[var$2].data[var$3]) {
+                                                                            var$14 = var$10.data;
+                                                                            var$14[var$3] = (var$14[var$3] - 1) | 0;
+                                                                        }
+                                                                        var$3 = (var$3 + 1) | 0;
+                                                                    }
+                                                                    var$12 = (var$12 + 1) | 0;
+                                                                }
+                                                                return var$5;
+                                                            }
+                                                            var$14 = $rt_createIntArray(var$8);
+                                                            var$15 = 0;
+                                                            var$16 = 0;
+                                                            var$17 = -1;
+                                                            while (var$15 < var$8) {
+                                                                if (cru_GameModel$Knot_touches(var$1.$get(var$15), var$11)) {
+                                                                    var$14.data[var$16] = var$15;
+                                                                    if (!(var$15 != var$2 && var$15 != var$3 && var$15 != var$4)) {
+                                                                        if (var$17 >= 0) var$12 = var$16;
+                                                                        else var$17 = var$16;
+                                                                    }
+                                                                    var$16 = (var$16 + 1) | 0;
+                                                                }
+                                                                var$15 = (var$15 + 1) | 0;
+                                                            }
+                                                            if (var$12 >= 0) {
+                                                                if (var$12 != ((var$17 + 1) | 0)) break;
+                                                                var$13 = var$14.data;
+                                                                var$15 = var$13[var$17];
+                                                                var$13[var$17] = var$13[var$12];
+                                                                var$13[var$12] = var$15;
+                                                            }
+                                                            var$12 = 1;
+                                                            while (var$12 < var$16) {
+                                                                var$18 = var$9.data;
+                                                                var$13 = var$14.data;
+                                                                var$18 = var$18[var$13[(var$12 - 1) | 0]].data;
+                                                                var$17 = var$13[var$12];
+                                                                if (!var$18[var$17]) {
+                                                                    var$13 = var$10.data;
+                                                                    var$18[var$17] = 1;
+                                                                    var$13[var$17] = (var$13[var$17] + 1) | 0;
+                                                                }
+                                                                var$12 = (var$12 + 1) | 0;
+                                                            }
+                                                            var$11 = (var$11 + 1) | 0;
+                                                        }
+                                                        return null;
+                                                    }
+                                                    return null;
+                                                }
+                                                return null;
+                                            },
+                                            cru_GameModel_slotX = var$1 => {
+                                                cru_GameModel_$callClinit();
+                                                return ((((var$1 * 65) | 0) + 140) | 0) * 1.45 - 38.0;
+                                            },
+                                            cru_GameModel_topX = var$1 => {
+                                                cru_GameModel_$callClinit();
+                                                cru_ReferenceLayouts_$callClinit();
+                                                return cru_ReferenceLayouts_worldX(cru_ReferenceLayouts_THIRD.data[var$1].data[0].data[0]);
+                                            },
+                                            cru_GameModel_updateBlocked = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5;
+                                                ju_Arrays_fill0(var$0.$blocked, 0);
+                                                var$1 = var$0.$knots.$iterator();
+                                                while (var$1.$hasNext()) {
+                                                    var$2 = var$1.$next();
+                                                    var$3 = var$0.$blocked.data;
+                                                    var$4 = var$2.$a;
+                                                    var$0.$blocked.data[var$2.$b] = 1;
+                                                    var$3[var$4] = 1;
+                                                }
+                                                var$1 = var$0.$crossings.$iterator();
+                                                while (var$1.$hasNext()) {
+                                                    var$2 = var$1.$next();
+                                                    var$3 = var$0.$blocked.data;
+                                                    var$5 = var$2.$a0;
+                                                    var$0.$blocked.data[var$2.$b0] = 1;
+                                                    var$3[var$5] = 1;
+                                                }
+                                            },
+                                            cru_GameModel_validSocket = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6;
+                                                if (var$0.$selected < 0) return -1;
+                                                var$1 = 0;
+                                                var$2 = 1;
+                                                var$3 = 0;
+                                                while (var$2 < 8) {
+                                                    if (jl_Math_abs(var$0.$dragX - cru_GameModel_slotX(var$2)) < jl_Math_abs(var$0.$dragX - cru_GameModel_slotX(var$3))) var$3 = var$2;
+                                                    var$2 = (var$2 + 1) | 0;
+                                                }
+                                                if (var$3 != var$0.$ropes.data[var$0.$selected].$slot && !(jl_Math_hypot((var$0.$dragX - cru_GameModel_slotX(var$3)) / 38.0, (var$0.$dragY - 494.0) / 32.0) >= 1.0)) {
+                                                    var$4 = var$0.$ropes.data;
+                                                    var$5 = var$4.length;
+                                                    while (var$1 < var$5) {
+                                                        var$6 = var$4[var$1];
+                                                        if (var$6.$id != var$0.$selected && !var$0.$awarded.data[var$6.$id] && var$6.$slot == var$3) return -1;
+                                                        var$1 = (var$1 + 1) | 0;
+                                                    }
+                                                    return var$3;
+                                                }
+                                                return -1;
+                                            },
+                                            cru_GameModel_awardCount = var$0 => {
+                                                let var$1, var$2, var$3, var$4;
+                                                var$1 = var$0.$awarded.data;
+                                                var$2 = var$1.length;
+                                                var$3 = 0;
+                                                var$4 = 0;
+                                                while (var$3 < var$2) {
+                                                    if (var$1[var$3]) var$4 = (var$4 + 1) | 0;
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                                return var$4;
+                                            },
+                                            cru_GameModel_awardWords = var$0 => {
+                                                let var$1, var$2;
+                                                var$1 = jl_StringBuilder__init_();
+                                                var$2 = 0;
+                                                while (var$2 < 6) {
+                                                    if (var$0.$awarded.data[var$2]) {
+                                                        if (var$1.$length() > 0) var$1.$append0(12289);
+                                                        cru_GameModel_$callClinit();
+                                                        var$1.$append7(cru_GameModel_WORDS.data[var$2]);
+                                                    }
+                                                    var$2 = (var$2 + 1) | 0;
+                                                }
+                                                return var$1.$toString();
+                                            },
+                                            cru_GameModel_buildTautShape = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27, var$28, var$29, var$30, var$31, var$32, var$33, var$34, var$35;
+                                                var$1 = ju_ArrayList__init_();
+                                                var$2 = 0;
+                                                while (var$2 < 6) {
+                                                    if (!var$0.$awarded.data[var$2]) var$1.$add(jl_Integer_valueOf(var$2));
+                                                    var$2 = (var$2 + 1) | 0;
+                                                }
+                                                if (var$1.$isEmpty()) {
+                                                    var$0.$crossings.$clear();
+                                                    cru_GameModel_updateBlocked(var$0);
+                                                    return;
+                                                }
+                                                if (cru_ReferenceLayouts_isThirdStart(var$0)) {
+                                                    var$3 = cru_TautGeometry__init_1(var$0);
+                                                    cru_TautGeometry_relaxReference(var$3);
+                                                    cru_GameModel_easeGeometry(var$0, var$1);
+                                                    cru_GameModel_anticipateContact(var$0);
+                                                    cru_GameModel_openHookGaps(var$0);
+                                                    cru_GameModel_findCrossings(var$0);
+                                                    if (!cru_GameModel_embeddingMatches(var$0)) $rt_throw(jl_IllegalStateException__init_($rt_s(9)));
+                                                    var$4 = var$0.$ropes.data;
+                                                    var$2 = var$4.length;
+                                                    var$5 = 0;
+                                                    while (var$5 < var$2) {
+                                                        var$3 = var$4[var$5];
+                                                        jl_System_fastArraycopy(var$3.$x, 0, var$3.$seedX, 0, 128);
+                                                        jl_System_fastArraycopy(var$3.$y, 0, var$3.$seedY, 0, 128);
+                                                        var$3.$seedY.data[127] = 494.0;
+                                                        var$5 = (var$5 + 1) | 0;
+                                                    }
+                                                    cru_GameModel_updateBlocked(var$0);
+                                                    cru_GameModel_rememberMotion(var$0);
+                                                    return;
+                                                }
+                                                if (var$0.$knots.$size() <= 1 && var$0.$selected < 0 && var$0.$motionAwake <= 0.0) {
+                                                    var$3 = var$1.$iterator();
+                                                    while (var$3.$hasNext()) {
+                                                        var$2 = var$3.$next().$intValue();
+                                                        var$1 = var$0.$ropes.data[var$2];
+                                                        var$6 = cru_GameModel_topX(var$2);
+                                                        var$7 = var$2 == var$0.$selected ? var$0.$dragX : cru_GameModel_slotX(var$1.$slot);
+                                                        var$8 = var$2 != var$0.$selected ? 494.0 : var$0.$dragY;
+                                                        var$2 = 0;
+                                                        while (var$2 < 128) {
+                                                            var$9 = var$2 / 127.0;
+                                                            var$4 = var$1.$x.data;
+                                                            var$10 = 1.0 - var$9;
+                                                            var$4[var$2] = var$6 * var$10 + var$7 * var$9;
+                                                            var$1.$y.data[var$2] = var$10 * 126.0 + var$9 * var$8;
+                                                            var$1.$z.data[var$2] = 0.0;
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        var$1.$endX = var$7;
+                                                        var$1.$endY = var$8;
+                                                    }
+                                                    cru_GameModel_findCrossings(var$0);
+                                                    cru_GameModel_updateBlocked(var$0);
+                                                    cru_GameModel_rememberMotion(var$0);
+                                                    return;
+                                                }
+                                                var$11 = var$0.$knots.$iterator();
+                                                while (var$11.$hasNext()) {
+                                                    var$11.$next().$contact = 0;
+                                                }
+                                                var$2 = 0;
+                                                while (var$2 < 6) {
+                                                    var$5 = (var$2 + 1) | 0;
+                                                    var$12 = var$5;
+                                                    while (var$12 < 6) {
+                                                        var$11 = ju_ArrayList__init_();
+                                                        var$13 = var$0.$knots.$iterator();
+                                                        while (var$13.$hasNext()) {
+                                                            var$14 = var$13.$next();
+                                                            if (!cru_GameModel$Knot_touches(var$14, var$2)) continue;
+                                                            if (!cru_GameModel$Knot_touches(var$14, var$12)) continue;
+                                                            var$11.$add(var$14);
+                                                        }
+                                                        var$15 = 0;
+                                                        while (true) {
+                                                            var$16 = (var$15 + 1) | 0;
+                                                            if (var$16 >= var$11.$size()) break;
+                                                            var$13 = var$11.$get(var$15);
+                                                            var$11.$get(var$16).$contact = 1;
+                                                            var$13.$contact = 1;
+                                                            var$15 = (var$15 + 2) | 0;
+                                                        }
+                                                        var$12 = (var$12 + 1) | 0;
+                                                    }
+                                                    var$2 = var$5;
+                                                }
+                                                a: {
+                                                    var$17 = $rt_createBooleanArray(6);
+                                                    var$4 = $rt_createBooleanArray(6);
+                                                    var$2 = var$0.$selected;
+                                                    if (var$2 >= 0) {
+                                                        var$6 = var$0.$dragX;
+                                                        var$7 = cru_GameModel_slotX(var$0.$ropes.data[var$2].$slot);
+                                                        var$11 = var$1.$iterator();
+                                                        while (true) {
+                                                            if (!var$11.$hasNext()) break a;
+                                                            var$2 = var$11.$next().$intValue();
+                                                            if (var$2 != var$0.$selected) {
+                                                                var$8 = (cru_GameModel_slotX(var$0.$ropes.data[var$2].$slot) - var$0.$dragX) * jl_Math_signum(var$6 - var$7);
+                                                                if (var$8 > 0.0 && var$8 < 60.0) var$4.data[var$2] = 1;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                b: {
+                                                    var$2 = var$0.$selected;
+                                                    if (var$2 >= 0) {
+                                                        var$4 = var$4.data;
+                                                        var$4[var$2] = 1;
+                                                        var$2 = 0;
+                                                        while (var$2 < 6) {
+                                                            var$11 = var$0.$knots.$iterator();
+                                                            while (var$11.$hasNext()) {
+                                                                var$13 = var$11.$next();
+                                                                if (!var$4[var$13.$a] && !var$4[var$13.$b]) continue;
+                                                                var$5 = var$13.$a;
+                                                                var$4[var$13.$b] = 1;
+                                                                var$4[var$5] = 1;
+                                                            }
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        var$11 = var$1.$iterator();
+                                                        while (true) {
+                                                            if (!var$11.$hasNext()) break b;
+                                                            var$2 = var$11.$next().$intValue();
+                                                            if (!var$4[var$2] && var$0.$ropes.data[var$2].$motionReady) {
+                                                                var$18 = var$0.$ropes.data[var$2].$motionV.data;
+                                                                var$5 = var$18.length;
+                                                                var$12 = 0;
+                                                                var$6 = 0.0;
+                                                                while (var$12 < var$5) {
+                                                                    var$6 = jl_Math_max(var$6, jl_Math_abs(var$18[var$12]));
+                                                                    var$12 = (var$12 + 1) | 0;
+                                                                }
+                                                                var$17.data[var$2] = var$6 < 1.0 && jl_Math_abs(var$0.$ropes.data[var$2].$ripple) + jl_Math_abs(var$0.$ropes.data[var$2].$rippleV) < 0.01 ? 1 : 0;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                var$19 = var$1.$size();
+                                                var$4 = $rt_createIntArray(6);
+                                                var$11 = ju_ArrayList__init_0(var$1);
+                                                var$13 = var$0.$knots.$iterator();
+                                                var$2 = 0;
+                                                while (true) {
+                                                    if (!var$13.$hasNext()) {
+                                                        var$13 = ju_ArrayList__init_0(var$1);
+                                                        var$13.$sort1(ju_Comparator_comparingDouble(cru_GameModel$ExternalSyntheticLambda1__init_0(var$0)));
+                                                        if (!var$13.$equals1(var$11)) $rt_throw(jl_IllegalStateException__init_($rt_s(10)));
+                                                        var$20 = (((var$2 * 2) | 0) + 2) | 0;
+                                                        var$21 = $rt_createDoubleArray(var$20);
+                                                        var$22 = var$21.data;
+                                                        var$22[0] = 126.0;
+                                                        var$23 = (var$20 - 1) | 0;
+                                                        var$22[var$23] = 494.0;
+                                                        if (var$0.$selected >= 0) cru_GameModel_clamp((var$0.$pullY - 494.0) * 0.38, -150.0, 50.0);
+                                                        var$6 = 368.0 / (var$2 + 1.0);
+                                                        var$24 = jl_Math_min(12.0, var$6 * 0.4);
+                                                        var$4 = $rt_createDoubleArray((var$2 + 2) | 0).data;
+                                                        var$4[0] = 126.0;
+                                                        var$4[(var$2 + 1) | 0] = 494.0;
+                                                        var$5 = 1;
+                                                        while (var$5 <= var$2) {
+                                                            var$7 = var$5 * var$6 + 126.0;
+                                                            var$11 = var$0.$knots.$iterator();
+                                                            var$12 = 0;
+                                                            var$8 = 0.0;
+                                                            while (var$11.$hasNext()) {
+                                                                var$14 = var$11.$next();
+                                                                if (var$14.$level == var$5 && !(isNaN(var$14.$motionY) ? 1 : 0)) {
+                                                                    var$8 = var$8 + var$14.$motionY;
+                                                                    var$12 = (var$12 + 1) | 0;
+                                                                }
+                                                            }
+                                                            var$8 = var$12 <= 0 ? var$7 : var$8 / var$12;
+                                                            var$11 = var$0.$state;
+                                                            cru_GameModel$State_$callClinit();
+                                                            if (var$11 !== cru_GameModel$State_READY) var$7 = var$8 + (var$7 - var$8) * (1.0 - jl_Math_exp(-var$0.$motionDt * 26.0));
+                                                            var$4[var$5] = var$7;
+                                                            var$5 = (var$5 + 1) | 0;
+                                                        }
+                                                        var$6 = jl_Math_min(24.0, var$6 * 0.8);
+                                                        var$5 = 0;
+                                                        while (var$5 < 8) {
+                                                            var$12 = 1;
+                                                            while (var$12 <= var$2) {
+                                                                var$4[var$12] = jl_Math_max(var$4[var$12], var$4[(var$12 - 1) | 0] + var$6);
+                                                                var$12 = (var$12 + 1) | 0;
+                                                            }
+                                                            var$12 = var$2;
+                                                            while (var$12 >= 1) {
+                                                                var$4[var$12] = jl_Math_min(var$4[var$12], var$4[(var$12 + 1) | 0] - var$6);
+                                                                var$12 = (var$12 + -1) | 0;
+                                                            }
+                                                            var$5 = (var$5 + 1) | 0;
+                                                        }
+                                                        var$5 = 1;
+                                                        while (var$5 <= var$2) {
+                                                            var$6 = var$4[var$5];
+                                                            var$7 = var$4[(var$5 - 1) | 0];
+                                                            var$12 = (var$5 + 1) | 0;
+                                                            var$6 = jl_Math_min(var$24, jl_Math_min(var$6 - var$7, var$4[var$12] - var$6) * 0.35);
+                                                            var$15 = (var$5 * 2) | 0;
+                                                            var$22[(var$15 - 1) | 0] = var$4[var$5] - var$6;
+                                                            var$22[var$15] = var$4[var$5] + var$6;
+                                                            var$5 = var$12;
+                                                        }
+                                                        var$11 = var$0.$knots.$iterator();
+                                                        while (var$11.$hasNext()) {
+                                                            var$18 = var$17.data;
+                                                            var$14 = var$11.$next();
+                                                            if (var$18[var$14.$a] && var$18[var$14.$b]) continue;
+                                                            var$14.$motionY = var$4[var$14.$level];
+                                                        }
+                                                        var$25 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$20]));
+                                                        var$26 = $rt_createBooleanMultiArray([var$20, 6]);
+                                                        var$27 = $rt_createIntMultiArray([var$19, var$20]);
+                                                        var$4 = $rt_createDoubleArray(var$19);
+                                                        var$18 = $rt_createDoubleArray(var$19);
+                                                        var$2 = 0;
+                                                        while (var$2 < var$19) {
+                                                            var$28 = var$18.data;
+                                                            var$4.data[var$2] = cru_GameModel_topX(var$1.$get(var$2).$intValue());
+                                                            var$28[var$2] = cru_GameModel_slotX(var$0.$ropes.data[var$13.$get(var$2).$intValue()].$slot);
+                                                            if (var$13.$get(var$2).$intValue() == var$0.$selected) {
+                                                                var$6 = var$28[var$2];
+                                                                var$28[var$2] = var$6 + (var$0.$pullX - var$6) * 0.55;
+                                                            }
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        var$2 = 0;
+                                                        while (var$2 < 12) {
+                                                            var$5 = 0;
+                                                            while (var$5 < ((var$19 - 1) | 0)) {
+                                                                var$29 = var$18.data;
+                                                                var$12 = (var$5 + 1) | 0;
+                                                                var$6 = var$29[var$12];
+                                                                var$7 = var$29[var$5];
+                                                                if (var$6 - var$7 < 32.0) {
+                                                                    var$6 = (var$6 + var$7) / 2.0;
+                                                                    var$29[var$5] = var$6 - 16.0;
+                                                                    var$29[var$12] = var$6 + 16.0;
+                                                                }
+                                                                var$5 = var$12;
+                                                            }
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        var$11 = ju_ArrayList__init_0(var$1);
+                                                        var$2 = 0;
+                                                        while (var$2 < var$20) {
+                                                            c: {
+                                                                if (var$2 > 0 && var$2 < var$23 && !((var$2 % 2) | 0)) {
+                                                                    var$5 = (var$2 / 2) | 0;
+                                                                    var$14 = var$0.$knots.$iterator();
+                                                                    while (true) {
+                                                                        if (!var$14.$hasNext()) break c;
+                                                                        var$30 = var$14.$next();
+                                                                        if (var$30.$level == var$5) ju_Collections_swap(var$11, var$11.$indexOf(jl_Integer_valueOf(var$30.$a)), var$11.$indexOf(jl_Integer_valueOf(var$30.$b)));
+                                                                    }
+                                                                }
+                                                            }
+                                                            var$6 = (var$22[var$2] - 126.0) / 368.0;
+                                                            var$5 = 0;
+                                                            while (var$5 < var$19) {
+                                                                var$31 = var$18.data;
+                                                                var$32 = var$4.data;
+                                                                var$28 = var$25.data;
+                                                                var$29 = var$27.data;
+                                                                var$12 = var$11.$get(var$5).$intValue();
+                                                                var$29[var$2].data[var$5] = var$12;
+                                                                var$28[var$12].data[var$2] = var$32[var$5] * (1.0 - var$6) + var$31[var$5] * var$6;
+                                                                var$5 = (var$5 + 1) | 0;
+                                                            }
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        var$11 = var$1.$iterator();
+                                                        while (var$11.$hasNext()) {
+                                                            var$4 = var$25.data;
+                                                            var$2 = var$11.$next().$intValue();
+                                                            var$4[var$2].data[0] = cru_GameModel_topX(var$2);
+                                                            var$4 = var$4[var$2];
+                                                            var$6 = var$2 == var$0.$selected ? var$0.$dragX : cru_GameModel_slotX(var$0.$ropes.data[var$2].$slot);
+                                                            var$18 = var$26.data;
+                                                            var$4.data[var$23] = var$6;
+                                                            var$4 = var$18[var$2].data;
+                                                            var$4[var$23] = 1;
+                                                            var$4[0] = 1;
+                                                        }
+                                                        var$2 = var$0.$selected;
+                                                        if (var$2 >= 0) {
+                                                            var$2 = var$13.$indexOf(jl_Integer_valueOf(var$2));
+                                                            var$6 = var$2 <= 0 ? 30.0 : cru_GameModel_slotX(var$0.$ropes.data[var$13.$get((var$2 - 1) | 0).$intValue()].$slot) + 18.0;
+                                                            var$7 = var$2 >= ((var$19 - 1) | 0) ? 970.0 : cru_GameModel_slotX(var$0.$ropes.data[var$13.$get((var$2 + 1) | 0).$intValue()].$slot) - 18.0;
+                                                            var$25.data[var$0.$selected].data[var$23] = cru_GameModel_clamp(var$0.$dragX, var$6, var$7);
+                                                        }
+                                                        var$13 = var$0.$knots.$iterator();
+                                                        while (var$13.$hasNext()) {
+                                                            var$4 = var$25.data;
+                                                            var$11 = var$13.$next();
+                                                            var$2 = (((var$11.$level * 2) | 0) - 1) | 0;
+                                                            var$5 = (var$2 + 1) | 0;
+                                                            var$6 = (var$4[var$11.$a].data[var$2] + var$4[var$11.$b].data[var$2] + var$4[var$11.$a].data[var$5] + var$4[var$11.$b].data[var$5]) / 4.0;
+                                                            var$11.$x2 = var$6;
+                                                            var$11.$y2 = (var$22[var$2] + var$22[var$5]) / 2.0;
+                                                        }
+                                                        var$33 = 0;
+                                                        while (var$33 < 64) {
+                                                            var$11 = var$1.$iterator();
+                                                            while (var$11.$hasNext()) {
+                                                                var$2 = var$11.$next().$intValue();
+                                                                var$5 = 1;
+                                                                while (var$5 < var$23) {
+                                                                    var$4 = var$25.data;
+                                                                    var$6 = var$22[var$5];
+                                                                    var$12 = (var$5 - 1) | 0;
+                                                                    var$6 = 1.0 / jl_Math_max(1.0, var$6 - var$22[var$12]);
+                                                                    var$15 = (var$5 + 1) | 0;
+                                                                    var$7 = 1.0 / jl_Math_max(1.0, var$22[var$15] - var$22[var$5]);
+                                                                    var$4 = var$4[var$2].data;
+                                                                    var$6 = (var$4[var$12] * var$6 + var$4[var$15] * var$7) / (var$6 + var$7);
+                                                                    var$4[var$5] = var$4[var$5] * 0.2 + var$6 * 0.8;
+                                                                    var$5 = var$15;
+                                                                }
+                                                            }
+                                                            var$2 = 1;
+                                                            while (var$2 < var$23) {
+                                                                var$5 = 0;
+                                                                while (var$5 < 4) {
+                                                                    var$12 = 0;
+                                                                    while (var$12 < ((var$19 - 1) | 0)) {
+                                                                        var$18 = var$25.data;
+                                                                        var$4 = var$27.data[var$2].data;
+                                                                        var$15 = var$4[var$12];
+                                                                        var$12 = (var$12 + 1) | 0;
+                                                                        var$16 = var$4[var$12];
+                                                                        var$4 = var$18[var$16].data;
+                                                                        var$6 = var$4[var$2];
+                                                                        var$18 = var$18[var$15].data;
+                                                                        var$7 = var$18[var$2];
+                                                                        if (var$6 - var$7 < 24.0) {
+                                                                            var$6 = (24.0 - var$6 + var$7) * 0.5;
+                                                                            var$18[var$2] = var$7 - var$6;
+                                                                            var$4[var$2] = var$4[var$2] + var$6;
+                                                                        }
+                                                                    }
+                                                                    var$5 = (var$5 + 1) | 0;
+                                                                }
+                                                                var$2 = (var$2 + 1) | 0;
+                                                            }
+                                                            var$33 = (var$33 + 1) | 0;
+                                                        }
+                                                        var$28 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$20]));
+                                                        var$14 = var$1.$iterator();
+                                                        while (var$14.$hasNext()) {
+                                                            var$5 = var$14.$next().$intValue();
+                                                            var$3 = var$0.$ropes.data[var$5];
+                                                            var$12 = 1;
+                                                            while (var$12 < var$23) {
+                                                                d: {
+                                                                    var$4 = var$25.data;
+                                                                    var$6 = (var$22[var$12] - 126.0) / jl_Math_max(1.0, 368.0);
+                                                                    var$7 = var$4[var$5].data[var$12];
+                                                                    var$8 = var$3.$ripple;
+                                                                    var$9 = jl_Math_sin(3.141592653589793 * var$6);
+                                                                    var$10 = var$5;
+                                                                    var$9 = var$7 + var$8 * var$9 * jl_Math_sin(var$6 * 4.5 + 0.31 * var$10);
+                                                                    if (var$3.$motionReady) {
+                                                                        var$11 = var$0.$state;
+                                                                        cru_GameModel$State_$callClinit();
+                                                                        if (var$11 === cru_GameModel$State_PLAYING) {
+                                                                            var$18 = var$28.data;
+                                                                            var$6 = cru_GameModel_oldAt(var$0, var$3, var$22[var$12], 0);
+                                                                            var$34 = cru_GameModel_oldAt(var$0, var$3, var$22[var$12], 1);
+                                                                            var$10 = var$10 * 0.6 + 34.0;
+                                                                            var$24 = jl_Math_exp(-var$10 * var$0.$motionDt);
+                                                                            var$35 = var$6 - var$9;
+                                                                            var$6 = var$34 + var$10 * var$35;
+                                                                            var$4 = var$4[var$5].data;
+                                                                            var$7 = var$0.$motionDt;
+                                                                            var$4[var$12] = var$9 + (var$35 + var$6 * var$7) * var$24;
+                                                                            var$18[var$5].data[var$12] = (var$34 - var$10 * var$6 * var$7) * var$24;
+                                                                            break d;
+                                                                        }
+                                                                    }
+                                                                    var$4[var$5].data[var$12] = var$9;
+                                                                }
+                                                                var$12 = (var$12 + 1) | 0;
+                                                            }
+                                                        }
+                                                        var$33 = 1;
+                                                        while (var$33 < var$23) {
+                                                            var$2 = 0;
+                                                            while (var$2 < 12) {
+                                                                var$5 = 0;
+                                                                while (var$5 < ((var$19 - 1) | 0)) {
+                                                                    var$18 = var$25.data;
+                                                                    var$4 = var$27.data[var$33].data;
+                                                                    var$12 = var$4[var$5];
+                                                                    var$5 = (var$5 + 1) | 0;
+                                                                    var$15 = var$4[var$5];
+                                                                    var$4 = var$18[var$15].data;
+                                                                    var$6 = var$4[var$33];
+                                                                    var$18 = var$18[var$12].data;
+                                                                    var$7 = var$18[var$33];
+                                                                    var$6 = 20.0 - (var$6 - var$7);
+                                                                    if (!(var$6 > 0.0)) continue;
+                                                                    var$29 = var$28.data;
+                                                                    var$6 = var$6 * 0.5;
+                                                                    var$18[var$33] = var$7 - var$6;
+                                                                    var$4[var$33] = var$4[var$33] + var$6;
+                                                                    var$4 = var$29[var$12].data;
+                                                                    var$6 = var$4[var$33];
+                                                                    var$18 = var$29[var$15].data;
+                                                                    var$6 = (var$6 + var$18[var$33]) * 0.5;
+                                                                    var$18[var$33] = var$6;
+                                                                    var$4[var$33] = var$6;
+                                                                }
+                                                                var$2 = (var$2 + 1) | 0;
+                                                            }
+                                                            var$33 = (var$33 + 1) | 0;
+                                                        }
+                                                        var$11 = var$0.$knots.$iterator();
+                                                        while (var$11.$hasNext()) {
+                                                            var$4 = var$25.data;
+                                                            var$3 = var$11.$next();
+                                                            var$2 = (((var$3.$level * 2) | 0) - 1) | 0;
+                                                            var$5 = (var$2 + 1) | 0;
+                                                            var$3.$x2 = (var$4[var$3.$a].data[var$2] + var$4[var$3.$b].data[var$2] + var$4[var$3.$a].data[var$5] + var$4[var$3.$b].data[var$5]) / 4.0;
+                                                            var$3.$y2 = (var$22[var$2] + var$22[var$5]) / 2.0;
+                                                        }
+                                                        var$11 = var$1.$iterator();
+                                                        while (var$11.$hasNext()) {
+                                                            ju_Arrays_fill0(var$26.data[var$11.$next().$intValue()], 1);
+                                                        }
+                                                        var$18 = $rt_createDoubleArray(var$20);
+                                                        var$2 = 1;
+                                                        while (var$2 < var$23) {
+                                                            var$8 = 0.3;
+                                                            var$5 = 0;
+                                                            while (var$5 < ((var$19 - 1) | 0)) {
+                                                                var$29 = var$25.data;
+                                                                var$4 = var$27.data[var$2].data;
+                                                                var$12 = var$4[var$5];
+                                                                var$5 = (var$5 + 1) | 0;
+                                                                var$15 = var$4[var$5];
+                                                                var$4 = var$29[var$15].data;
+                                                                var$6 = var$4[var$2];
+                                                                var$26 = var$29[var$12].data;
+                                                                var$9 = var$6 - var$26[var$2];
+                                                                var$16 = (var$2 - 1) | 0;
+                                                                var$10 = jl_Math_abs(var$4[var$16] - var$26[var$16]);
+                                                                var$4 = var$29[var$15].data;
+                                                                var$15 = (var$2 + 1) | 0;
+                                                                var$8 = jl_Math_min(var$8, (0.75 * var$9) / jl_Math_max(1.0, var$9 + var$10 + jl_Math_abs(var$4[var$15] - var$29[var$12].data[var$15])));
+                                                            }
+                                                            var$18.data[var$2] = var$8;
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        var$3 = var$1.$iterator();
+                                                        while (var$3.$hasNext()) {
+                                                            var$2 = var$3.$next().$intValue();
+                                                            var$11 = var$0.$ropes.data[var$2];
+                                                            var$6 = var$2 != var$0.$selected ? 494.0 : var$0.$dragY;
+                                                            var$5 = 0;
+                                                            while (var$5 < 127) {
+                                                                e: {
+                                                                    var$7 = $rt_imul(var$23, var$5) / 126.0;
+                                                                    var$12 = jl_Math_min0((var$20 - 2) | 0, var$7 | 0);
+                                                                    var$15 = Long_lo(jl_Math_round(var$7));
+                                                                    var$8 = var$7 - var$12;
+                                                                    if (var$15 > 0 && var$15 < var$23) {
+                                                                        var$4 = var$18.data;
+                                                                        var$7 = var$7 - var$15;
+                                                                        var$9 = jl_Math_abs(var$7);
+                                                                        var$10 = var$4[var$15];
+                                                                        if (var$9 < var$10) {
+                                                                            var$27 = var$28.data;
+                                                                            var$29 = var$25.data;
+                                                                            var$7 = (var$7 + var$10) / (var$10 * 2.0);
+                                                                            var$8 = 1.0 - var$7;
+                                                                            var$8 = var$10 * var$8 * var$8;
+                                                                            var$7 = var$10 * var$7 * var$7;
+                                                                            var$9 = 1.0 - var$8 - var$7;
+                                                                            var$26 = var$11.$x.data;
+                                                                            var$4 = var$29[var$2].data;
+                                                                            var$12 = (var$15 - 1) | 0;
+                                                                            var$10 = var$4[var$12];
+                                                                            var$34 = var$4[var$15];
+                                                                            var$16 = (var$15 + 1) | 0;
+                                                                            var$26[var$5] = var$10 * var$8 + var$34 * var$9 + var$4[var$16] * var$7;
+                                                                            var$11.$y.data[var$5] = var$22[var$12] * var$8 + var$22[var$15] * var$9 + var$22[var$16] * var$7;
+                                                                            var$29 = var$11.$motionV.data;
+                                                                            var$4 = var$27[var$2].data;
+                                                                            var$29[var$5] = var$4[var$12] * var$8 + var$4[var$15] * var$9 + var$4[var$16] * var$7;
+                                                                            break e;
+                                                                        }
+                                                                    }
+                                                                    var$27 = var$28.data;
+                                                                    var$29 = var$25.data;
+                                                                    var$26 = var$11.$x.data;
+                                                                    var$4 = var$29[var$2].data;
+                                                                    var$7 = var$4[var$12];
+                                                                    var$9 = 1.0 - var$8;
+                                                                    var$15 = (var$12 + 1) | 0;
+                                                                    var$26[var$5] = var$7 * var$9 + var$4[var$15] * var$8;
+                                                                    var$11.$y.data[var$5] = var$22[var$12] * var$9 + var$22[var$15] * var$8;
+                                                                    var$29 = var$11.$motionV.data;
+                                                                    var$4 = var$27[var$2].data;
+                                                                    var$29[var$5] = var$4[var$12] * var$9 + var$4[var$15] * var$8;
+                                                                }
+                                                                var$11.$z.data[var$5] = 0.0;
+                                                                var$5 = (var$5 + 1) | 0;
+                                                            }
+                                                            var$29 = var$25.data;
+                                                            var$26 = var$11.$x.data;
+                                                            var$7 = var$29[var$2].data[var$23];
+                                                            var$26[127] = var$7;
+                                                            var$11.$endX = var$7;
+                                                            var$11.$y.data[127] = var$6;
+                                                            var$11.$endY = var$6;
+                                                        }
+                                                        var$4 = var$0.$ropes.data;
+                                                        var$2 = var$4.length;
+                                                        var$5 = 0;
+                                                        while (var$5 < var$2) {
+                                                            var$3 = var$4[var$5];
+                                                            jl_System_fastArraycopy(var$3.$x, 0, var$3.$seedX, 0, 128);
+                                                            jl_System_fastArraycopy(var$3.$y, 0, var$3.$seedY, 0, 128);
+                                                            var$3.$seedY.data[127] = 494.0;
+                                                            var$5 = (var$5 + 1) | 0;
+                                                        }
+                                                        cru_TautGeometry_relax(cru_TautGeometry__init_2(var$0, var$25, var$21));
+                                                        cru_GameModel_easeGeometry(var$0, var$1);
+                                                        cru_GameModel_anticipateContact(var$0);
+                                                        cru_GameModel_openHookGaps(var$0);
+                                                        var$4 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                        var$18 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                        var$3 = var$1.$iterator();
+                                                        var$2 = 0;
+                                                        while (var$3.$hasNext()) {
+                                                            var$21 = var$17.data;
+                                                            var$5 = var$3.$next().$intValue();
+                                                            if (!var$21[var$5]) continue;
+                                                            var$29 = var$18.data;
+                                                            var$22 = var$4.data;
+                                                            var$11 = var$0.$ropes.data[var$5];
+                                                            var$22[var$5] = var$11.$x.$clone0();
+                                                            var$29[var$5] = var$11.$y.$clone0();
+                                                            jl_System_fastArraycopy(var$11.$motionX, 0, var$11.$x, 0, 128);
+                                                            jl_System_fastArraycopy(var$11.$motionY0, 0, var$11.$y, 0, 128);
+                                                            ju_Arrays_fill2(var$11.$motionV, 0.0);
+                                                            var$2 = 1;
+                                                        }
+                                                        cru_GameModel_findCrossings(var$0);
+                                                        if (var$2 && !cru_GameModel_embeddingMatches(var$0)) {
+                                                            var$3 = var$1.$iterator();
+                                                            while (var$3.$hasNext()) {
+                                                                var$21 = var$17.data;
+                                                                var$2 = var$3.$next().$intValue();
+                                                                if (!var$21[var$2]) continue;
+                                                                var$29 = var$18.data;
+                                                                jl_System_fastArraycopy(var$4.data[var$2], 0, var$0.$ropes.data[var$2].$x, 0, 128);
+                                                                jl_System_fastArraycopy(var$29[var$2], 0, var$0.$ropes.data[var$2].$y, 0, 128);
+                                                            }
+                                                            cru_GameModel_findCrossings(var$0);
+                                                        }
+                                                        cru_GameModel_updateBlocked(var$0);
+                                                        cru_GameModel_rememberMotion(var$0);
+                                                        return;
+                                                    }
+                                                    var$14 = var$13.$next();
+                                                    var$5 = var$11.$indexOf(jl_Integer_valueOf(var$14.$a));
+                                                    var$12 = var$11.$indexOf(jl_Integer_valueOf(var$14.$b));
+                                                    if (var$5 < 0) continue;
+                                                    if (var$12 < 0) continue;
+                                                    if (jl_Math_abs0((var$5 - var$12) | 0) != 1) break;
+                                                    var$18 = var$4.data;
+                                                    var$14.$left0 = var$11.$get(jl_Math_min0(var$5, var$12)).$intValue();
+                                                    var$14.$level = (jl_Math_max0(var$18[var$14.$a], var$18[var$14.$b]) + 1) | 0;
+                                                    var$15 = var$14.$a;
+                                                    var$16 = var$14.$b;
+                                                    var$20 = var$14.$level;
+                                                    var$18[var$16] = var$20;
+                                                    var$18[var$15] = var$20;
+                                                    var$2 = jl_Math_max0(var$2, var$14.$level);
+                                                    ju_Collections_swap(var$11, var$5, var$12);
+                                                }
+                                                $rt_throw(jl_IllegalStateException__init_($rt_s(11)));
+                                            },
+                                            cru_GameModel_cancelDrag = var$0 => {
+                                                let var$1;
+                                                cru_GameModel_restore(var$0);
+                                                var$0.$selected = -1;
+                                                var$0.$savedShape = null;
+                                                var$0.$savedKnots = null;
+                                                var$0.$pickupCandidate = -1;
+                                                var$0.$hoverSlot = -1;
+                                                var$0.$pickupTime = 0.0;
+                                                var$0.$hoverTime = 0.0;
+                                                var$0.$gestureActive = 0;
+                                                if (cru_GameModel_readyToSettle(var$0)) {
+                                                    var$1 = var$0.$state;
+                                                    cru_GameModel$State_$callClinit();
+                                                    if (var$1 === cru_GameModel$State_PLAYING) cru_GameModel_finish(var$0);
+                                                }
+                                            },
+                                            cru_GameModel_drag = (var$0, var$1, var$2) => {
+                                                let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11;
+                                                if (var$0.$gestureActive) {
+                                                    var$3 = var$0.$state;
+                                                    cru_GameModel$State_$callClinit();
+                                                    if (var$3 === cru_GameModel$State_PLAYING) {
+                                                        if (var$0.$selected >= 0) {
+                                                            var$0.$dragX = cru_GameModel_clamp(var$1, 30.0, 970.0);
+                                                            var$1 = cru_GameModel_clamp(var$2, 115.0, 565.0);
+                                                            var$0.$dragY = var$1;
+                                                            var$1 = cru_GameModel_clamp((var$0.$dragX - var$0.$lastPointerX) * 0.65 + (var$1 - var$0.$lastPointerY) * 0.15, -70.0, 70.0);
+                                                            var$4 = var$0.$ropes.data[var$0.$selected];
+                                                            var$4.$rippleV = cru_GameModel_clamp(var$4.$rippleV + var$1, -110.0, 110.0);
+                                                            var$5 = $rt_createBooleanArray(6);
+                                                            var$4 = var$0.$knots.$iterator();
+                                                            while (var$4.$hasNext()) {
+                                                                var$3 = var$4.$next();
+                                                                if (!var$3.$contact) continue;
+                                                                if (!cru_GameModel$Knot_touches(var$3, var$0.$selected)) continue;
+                                                                var$6 = var$3.$a != var$0.$selected ? var$3.$a : var$3.$b;
+                                                                var$7 = var$5.data;
+                                                                if (var$7[var$6]) continue;
+                                                                var$3 = var$0.$ropes.data[var$6];
+                                                                var$3.$rippleV = cru_GameModel_clamp(var$3.$rippleV + 0.18 * var$1, -45.0, 45.0);
+                                                                var$7[var$6] = 1;
+                                                            }
+                                                            var$0.$motionAwake = 1.4;
+                                                            var$0.$lastPointerX = var$0.$dragX;
+                                                            var$0.$lastPointerY = var$0.$dragY;
+                                                            var$4 = var$0.$ropes.data[var$0.$selected];
+                                                            var$5 = var$4.$x.data;
+                                                            var$1 = var$0.$dragX;
+                                                            var$5[127] = var$1;
+                                                            var$4.$endX = var$1;
+                                                            var$5 = var$4.$y.data;
+                                                            var$1 = var$0.$dragY;
+                                                            var$5[127] = var$1;
+                                                            var$4.$endY = var$1;
+                                                            return;
+                                                        }
+                                                        var$8 = var$0.$lastCommittedSlot;
+                                                        var$6 = -1;
+                                                        if (var$8 >= 0 && jl_Math_hypot(var$1 - cru_GameModel_slotX(var$8), var$2 - 494.0) < 43.0) {
+                                                            var$0.$pickupCandidate = -1;
+                                                            var$0.$pickupTime = 0.0;
+                                                            return;
+                                                        }
+                                                        var$0.$lastCommittedSlot = -1;
+                                                        var$9 = 18.0;
+                                                        var$5 = var$0.$ropes.data;
+                                                        var$8 = var$5.length;
+                                                        var$10 = 0;
+                                                        while (var$10 < var$8) {
+                                                            var$4 = var$5[var$10];
+                                                            if (!var$0.$awarded.data[var$4.$id]) {
+                                                                var$11 = jl_Math_hypot(var$1 - var$4.$endX, var$2 - var$4.$endY);
+                                                                if (var$11 < var$9) {
+                                                                    var$6 = var$4.$id;
+                                                                    var$9 = var$11;
+                                                                }
+                                                            }
+                                                            var$10 = (var$10 + 1) | 0;
+                                                        }
+                                                        if (!(var$6 == var$0.$pickupCandidate && !(jl_Math_hypot(var$1 - var$0.$pickupAnchorX, var$2 - var$0.$pickupAnchorY) > 3.0))) {
+                                                            var$0.$pickupCandidate = var$6;
+                                                            var$0.$pickupTime = 0.0;
+                                                            var$0.$pickupAnchorX = var$1;
+                                                            var$0.$pickupAnchorY = var$2;
+                                                        }
+                                                        var$0.$pickupX = var$1;
+                                                        var$0.$pickupY = var$2;
+                                                        return;
+                                                    }
+                                                }
+                                            },
+                                            cru_GameModel_dragResistance = var$0 => {
+                                                return 0.0;
+                                            },
+                                            cru_GameModel_grab = (var$0, var$1, var$2) => {
+                                                let var$3;
+                                                var$3 = var$0.$state;
+                                                cru_GameModel$State_$callClinit();
+                                                if (var$3 === cru_GameModel$State_PLAYING && !var$0.$gestureActive && cru_GameModel_selectNear(var$0, var$1, var$2)) {
+                                                    var$0.$gestureActive = 1;
+                                                    var$0.$gestureStartMoves = var$0.$moves;
+                                                    return 1;
+                                                }
+                                                return 0;
+                                            },
+                                            cru_GameModel_guideCount = var$0 => {
+                                                return cru_GuideRoutes_ids(var$0.$mode, var$0.$layout).data.length;
+                                            },
+                                            cru_GameModel_guideHint = var$0 => {
+                                                let var$1, var$2, var$3;
+                                                if (var$0.$guideOffRoute) return $rt_s(12);
+                                                var$1 = cru_GameModel_guideRope(var$0);
+                                                if (var$1 < 0) return $rt_s(13);
+                                                var$2 = var$0.$selected;
+                                                if (var$2 >= 0 && var$2 != var$1) return jl_StringBuilder__init_().$append7($rt_s(14)).$append7(cru_GameModel_WORDS.data[var$1]).$append7($rt_s(15)).$toString();
+                                                var$3 = cru_GameModel_guideHole(var$0);
+                                                return jl_StringBuilder__init_()
+                                                    .$append8((var$0.$guideStep + 1) | 0)
+                                                    .$append7($rt_s(16))
+                                                    .$append8(cru_GameModel_guideCount(var$0))
+                                                    .$append7($rt_s(17))
+                                                    .$append7(cru_GameModel_WORDS.data[var$1])
+                                                    .$append7($rt_s(18))
+                                                    .$append8((var$3 + 1) | 0)
+                                                    .$append7($rt_s(19))
+                                                    .$toString();
+                                            };
+                                        let cru_GameModel_guideHole = var$0 => {
+                                            return cru_GuideRoutes_holes(var$0.$mode, var$0.$layout).data[var$0.$guideStep];
+                                        },
+                                            cru_GameModel_guideRope = var$0 => {
+                                                return cru_GameModel_isGuided(var$0) && !var$0.$guideOffRoute && var$0.$guideStep < cru_GameModel_guideCount(var$0) ? cru_GuideRoutes_ids(var$0.$mode, var$0.$layout).data[var$0.$guideStep] : -1;
+                                            },
+                                            cru_GameModel_isGuided = var$0 => {
+                                                let var$1;
+                                                var$1 = var$0.$mode;
+                                                cru_GameModel$Mode_$callClinit();
+                                                return var$1 !== cru_GameModel$Mode_GUIDED && var$0.$mode !== cru_GameModel$Mode_LAYERED ? 0 : 1;
+                                            },
+                                            cru_GameModel_lambda$collectFree$2$com_rope_unwind_GameModel = (var$0, var$1) => {
+                                                return !var$0.$awarded.data[var$1.$a] && !var$0.$awarded.data[var$1.$b] ? 0 : 1;
+                                            },
+                                            cru_GameModel_lambda$previewTopology$1$com_rope_unwind_GameModel = (var$0, var$1, var$2, var$3, var$4) => {
+                                                let var$5;
+                                                if (!(var$1 > var$2)) {
+                                                    var$5 = var$0.$ropes.data[var$4.$intValue()].$slot;
+                                                    var$3 = var$0.$ropes.data[var$3.$intValue()];
+                                                } else {
+                                                    var$5 = var$0.$ropes.data[var$3.$intValue()].$slot;
+                                                    var$3 = var$0.$ropes.data[var$4.$intValue()];
+                                                }
+                                                return jl_Integer_compare(var$5, var$3.$slot);
+                                            },
+                                            cru_GameModel_maximumStretch = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10;
+                                                var$1 = var$0.$ropes.data;
+                                                var$2 = var$1.length;
+                                                var$3 = 0;
+                                                var$4 = 0.0;
+                                                while (var$3 < var$2) {
+                                                    var$5 = var$1[var$3];
+                                                    if (!var$0.$awarded.data[var$5.$id]) {
+                                                        var$6 = 0;
+                                                        var$7 = 0.0;
+                                                        var$8 = 0.0;
+                                                        while (var$6 < 127) {
+                                                            var$9 = var$5.$x.data;
+                                                            var$10 = (var$6 + 1) | 0;
+                                                            var$7 = var$7 + jl_Math_hypot(var$9[var$10] - var$5.$x.data[var$6], var$5.$y.data[var$10] - var$5.$y.data[var$6]);
+                                                            var$8 = var$8 + var$5.$length1.data[var$6];
+                                                            var$6 = var$10;
+                                                        }
+                                                        var$4 = jl_Math_max(var$4, var$7 / jl_Math_max(var$8, 1.0e-9));
+                                                    }
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                                return var$4;
+                                            },
+                                            cru_GameModel_pendingPickup = var$0 => {
+                                                return var$0.$pickupCandidate;
+                                            },
+                                            cru_GameModel_pendingSlot = var$0 => {
+                                                return var$0.$hoverSlot;
+                                            },
+                                            cru_GameModel_physics = (var$0, var$1) => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13;
+                                                var$2 = var$0.$state;
+                                                cru_GameModel$State_$callClinit();
+                                                if (var$2 !== cru_GameModel$State_PLAYING) return;
+                                                var$3 = jl_Math_max(0.0, jl_Math_min(var$1, 0.05));
+                                                if (var$0.$selected < 0) {
+                                                    if (var$0.$gestureActive && var$0.$pickupCandidate >= 0) {
+                                                        var$4 = var$0.$pickupTime + var$3;
+                                                        var$0.$pickupTime = var$4;
+                                                        if (var$4 >= 0.12) {
+                                                            var$5 = var$0.$pickupX;
+                                                            var$4 = var$0.$pickupY;
+                                                            if (cru_GameModel_selectNear(var$0, var$5, var$4)) cru_GameModel_drag(var$0, var$5, var$4);
+                                                        }
+                                                    }
+                                                    if (var$0.$selected < 0) {
+                                                        var$1 = var$0.$motionAwake;
+                                                        if (var$1 > 0.0) {
+                                                            var$0.$motionAwake = jl_Math_max(0.0, var$1 - var$3);
+                                                            var$0.$motionDt = var$3;
+                                                            cru_GameModel_advanceRipples(var$0, var$3);
+                                                            cru_GameModel_buildTautShape(var$0);
+                                                        }
+                                                        return;
+                                                    }
+                                                }
+                                                var$0.$motionDt = var$3;
+                                                cru_GameModel_advanceRipples(var$0, var$3);
+                                                var$1 = jl_Math_min(var$1, 0.05);
+                                                var$4 = jl_Math_exp(-42.0 * var$1);
+                                                var$5 = var$0.$pullX;
+                                                var$6 = var$0.$dragX;
+                                                var$5 = var$5 - var$6;
+                                                var$7 = var$0.$pullY;
+                                                var$8 = var$0.$dragY;
+                                                var$7 = var$7 - var$8;
+                                                var$9 = var$0.$velocityX;
+                                                var$10 = var$9 + var$5 * 42.0;
+                                                var$11 = var$0.$velocityY;
+                                                var$12 = var$11 + var$7 * 42.0;
+                                                var$0.$pullX = var$6 + (var$5 + var$10 * var$1) * var$4;
+                                                var$0.$pullY = var$8 + (var$7 + var$12 * var$1) * var$4;
+                                                var$0.$velocityX = (var$9 - var$10 * 42.0 * var$1) * var$4;
+                                                var$0.$velocityY = (var$11 - var$12 * 42.0 * var$1) * var$4;
+                                                var$0.$wavePhase = var$0.$wavePhase + 18.0 * var$1;
+                                                var$0.$waveEnergy = var$0.$waveEnergy * jl_Math_exp(-var$1 * 8.0);
+                                                var$13 = var$0.$selected;
+                                                cru_GameModel_previewTopology(var$0);
+                                                cru_GameModel_buildTautShape(var$0);
+                                                if (var$0.$selected < 0) cru_GameModel_guideControlEnded(var$0, var$13, -1);
+                                                if (var$0.$selected < 0) return;
+                                                var$13 = cru_GameModel_validSocket(var$0);
+                                                if (!(var$13 == var$0.$hoverSlot && !(jl_Math_hypot(var$0.$dragX - var$0.$hoverX, var$0.$dragY - var$0.$hoverY) > 8.0))) {
+                                                    var$0.$hoverSlot = var$13;
+                                                    var$0.$hoverTime = 0.0;
+                                                    var$0.$hoverX = var$0.$dragX;
+                                                    var$0.$hoverY = var$0.$dragY;
+                                                }
+                                                if (var$13 >= 0) {
+                                                    var$1 = var$0.$hoverTime + var$3;
+                                                    var$0.$hoverTime = var$1;
+                                                    if (var$1 >= 0.12) cru_GameModel_commitSocket(var$0, var$13);
+                                                }
+                                            },
+                                            cru_GameModel_pickupProgress = var$0 => {
+                                                return jl_Math_min(1.0, var$0.$pickupTime / 0.12);
+                                            },
+                                            cru_GameModel_pointerX = var$0 => {
+                                                return var$0.$dragX;
+                                            },
+                                            cru_GameModel_pointerY = var$0 => {
+                                                return var$0.$dragY;
+                                            },
+                                            cru_GameModel_prepare = (var$0, var$1) => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8;
+                                                var$0.$layout = var$1;
+                                                cru_GameModel$State_$callClinit();
+                                                var$0.$state = cru_GameModel$State_READY;
+                                                var$0.$finishTime = 0.0;
+                                                var$0.$elapsed = 0.0;
+                                                var$0.$winner = -1;
+                                                var$0.$selected = -1;
+                                                var$0.$drags = 0;
+                                                var$0.$moves = 0;
+                                                var$0.$gestureActive = 0;
+                                                var$0.$layerSerial = 0;
+                                                var$0.$lastCommittedSlot = -1;
+                                                var$0.$hoverSlot = -1;
+                                                var$0.$hoverTime = 0.0;
+                                                var$0.$savedShape = null;
+                                                var$0.$savedKnots = null;
+                                                var$0.$waveEnergy = 0.0;
+                                                var$0.$wavePhase = 0.0;
+                                                var$0.$motionAwake = 0.0;
+                                                var$0.$motionDt = 0.0;
+                                                ju_Arrays_fill0(var$0.$awarded, 0);
+                                                var$0.$knots.$clear();
+                                                var$0.$crossings.$clear();
+                                                var$0.$pickupCandidate = -1;
+                                                var$0.$pickupTime = 0.0;
+                                                var$0.$guideStep = 0;
+                                                var$0.$guideOffRoute = 0;
+                                                var$2 = 0;
+                                                while (var$2 < 6) {
+                                                    var$3 = var$0.$ropes.data;
+                                                    var$4 = new cru_GameModel$Rope();
+                                                    cru_ReferenceLayouts_$callClinit();
+                                                    cru_GameModel$Rope__init_(var$4, var$2, cru_ReferenceLayouts_SLOTS.data[var$1].data[var$2]);
+                                                    var$3[var$2] = var$4;
+                                                    var$2 = (var$2 + 1) | 0;
+                                                }
+                                                var$4 = ju_ArrayList__init_();
+                                                cru_ReferenceLayouts_$callClinit();
+                                                ju_Collections_addAll(var$4, cru_ReferenceLayouts_WEAVE.data[var$1]);
+                                                var$4.$sort1(ju_Comparator_comparingDouble(cru_GameModel$ExternalSyntheticLambda2__init_0()));
+                                                var$4 = var$4.$iterator();
+                                                while (var$4.$hasNext()) {
+                                                    var$5 = var$4.$next().data;
+                                                    var$0.$knots.$add(cru_GameModel$Knot__init_(var$5[0] | 0, var$5[1] | 0, var$5[4] | 0));
+                                                }
+                                                cru_GameModel_buildTautShape(var$0);
+                                                var$5 = var$0.$ropes.data;
+                                                var$1 = var$5.length;
+                                                var$2 = 0;
+                                                while (var$2 < var$1) {
+                                                    var$4 = var$5[var$2];
+                                                    var$6 = 0;
+                                                    while (var$6 < 127) {
+                                                        var$7 = var$4.$length1.data;
+                                                        var$3 = var$4.$x.data;
+                                                        var$8 = (var$6 + 1) | 0;
+                                                        var$7[var$6] = jl_Math_hypot(var$3[var$8] - var$4.$x.data[var$6], var$4.$y.data[var$8] - var$4.$y.data[var$6]);
+                                                        var$6 = var$8;
+                                                    }
+                                                    var$2 = (var$2 + 1) | 0;
+                                                }
+                                            },
+                                            cru_GameModel_release = var$0 => {
+                                                let var$1, var$2;
+                                                if (!var$0.$gestureActive) return 0;
+                                                cru_GameModel_physics(var$0, 0.0);
+                                                var$1 = cru_GameModel_validSocket(var$0);
+                                                var$2 = var$1 < 0 && var$0.$lastCommittedSlot < 0 && var$0.$moves <= var$0.$gestureStartMoves && cru_GameModel_awardCount(var$0) <= 0 ? 0 : 1;
+                                                if (var$1 >= 0) cru_GameModel_commitSocket(var$0, var$1);
+                                                else if (var$0.$selected >= 0) cru_GameModel_restore(var$0);
+                                                var$0.$selected = -1;
+                                                var$0.$savedShape = null;
+                                                var$0.$savedKnots = null;
+                                                var$0.$pickupCandidate = -1;
+                                                var$0.$hoverSlot = -1;
+                                                var$0.$pickupTime = 0.0;
+                                                var$0.$hoverTime = 0.0;
+                                                var$0.$gestureActive = 0;
+                                                if (cru_GameModel_readyToSettle(var$0)) cru_GameModel_finish(var$0);
+                                                return var$2;
+                                            },
+                                            cru_GameModel_socketProgress = var$0 => {
+                                                return jl_Math_min(1.0, var$0.$hoverTime / 0.12);
+                                            },
+                                            cru_GameModel_start = var$0 => {
+                                                let var$1;
+                                                var$1 = var$0.$state;
+                                                cru_GameModel$State_$callClinit();
+                                                if (var$1 === cru_GameModel$State_READY) var$0.$state = cru_GameModel$State_PLAYING;
+                                            },
+                                            cru_GameModel_tick = (var$0, var$1) => {
+                                                let var$2, var$3;
+                                                var$2 = var$0.$state;
+                                                cru_GameModel$State_$callClinit();
+                                                if (var$2 !== cru_GameModel$State_PLAYING) return;
+                                                var$0.$elapsed = var$0.$elapsed + var$1;
+                                                var$3 = var$0.$mode;
+                                                cru_GameModel$Mode_$callClinit();
+                                                if (var$3 === cru_GameModel$Mode_TIMED && var$0.$elapsed >= 30.0) {
+                                                    var$0.$elapsed = 30.0;
+                                                    cru_GameModel_cancelDrag(var$0);
+                                                    if (cru_GameModel_awardCount(var$0) > 0) cru_GameModel_finish(var$0);
+                                                    else var$0.$state = cru_GameModel$State_TIMEOUT;
+                                                }
+                                            };
+                                        function jl_String() {
+                                            jl_Object.call(this);
+                                            this.$hashCode0 = 0;
+                                        }
+                                        let jl_String_EMPTY_CHARS = null,
+                                            jl_String_EMPTY = null,
+                                            jl_String_CASE_INSENSITIVE_ORDER = null,
+                                            jl_String_$callClinit = () => {
+                                                jl_String_$callClinit = $rt_eraseClinit(jl_String);
+                                                jl_String__clinit_();
+                                            },
+                                            jl_String__init_ = $this => {
+                                                jl_String_$callClinit();
+                                                jl_Object__init_($this);
+                                                $this.$nativeString = "";
+                                            },
+                                            jl_String__init_4 = () => {
+                                                let var_0 = new jl_String();
+                                                jl_String__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_String__init_0 = ($this, $characters) => {
+                                                let var$2;
+                                                jl_String_$callClinit();
+                                                var$2 = $characters.data;
+                                                jl_Object__init_($this);
+                                                $this.$nativeString = $rt_charArrayToString($characters.data, 0, var$2.length);
+                                            },
+                                            jl_String__init_3 = var_0 => {
+                                                let var_1 = new jl_String();
+                                                jl_String__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_String__init_1 = (var$0, var$1) => {
+                                                var$0.$nativeString = var$1;
+                                            },
+                                            jl_String__init_5 = var_0 => {
+                                                let var_1 = new jl_String();
+                                                jl_String__init_1(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_String__init_2 = (var$0, var$1, $offset, $count) => {
+                                                let var$4;
+                                                jl_String_$callClinit();
+                                                var$4 = var$1.data;
+                                                jl_Object__init_(var$0);
+                                                ju_Objects_checkFromIndexSize($offset, $count, var$4.length);
+                                                var$0.$nativeString = $rt_charArrayToString(var$1.data, $offset, $count);
+                                            },
+                                            jl_String__init_6 = (var_0, var_1, var_2) => {
+                                                let var_3 = new jl_String();
+                                                jl_String__init_2(var_3, var_0, var_1, var_2);
+                                                return var_3;
+                                            },
+                                            jl_String_charAt = ($this, $index) => {
+                                                if ($index >= 0 && $index < $this.$nativeString.length) return $this.$nativeString.charCodeAt($index);
+                                                $rt_throw(jl_StringIndexOutOfBoundsException__init_0());
+                                            },
+                                            jl_String_length = $this => {
+                                                return $this.$nativeString.length;
+                                            },
+                                            jl_String_isEmpty = $this => {
+                                                return $this.$nativeString.length ? 0 : 1;
+                                            },
+                                            jl_String_toString = $this => {
+                                                return $this;
+                                            },
+                                            jl_String_equals = ($this, $other) => {
+                                                let $str;
+                                                if ($this === $other) return 1;
+                                                if (!($other instanceof jl_String)) return 0;
+                                                $str = $other;
+                                                return $this.$nativeString !== $str.$nativeString ? 0 : 1;
+                                            },
+                                            jl_String_hashCode = $this => {
+                                                let $i;
+                                                a: {
+                                                    if (!$this.$hashCode0) {
+                                                        $i = 0;
+                                                        while (true) {
+                                                            if ($i >= $this.$nativeString.length) break a;
+                                                            $this.$hashCode0 = (((31 * $this.$hashCode0) | 0) + $this.$nativeString.charCodeAt($i)) | 0;
+                                                            $i = ($i + 1) | 0;
+                                                        }
+                                                    }
+                                                }
+                                                return $this.$hashCode0;
+                                            },
+                                            jl_String__clinit_ = () => {
+                                                jl_String_EMPTY_CHARS = $rt_createCharArray(0);
+                                                jl_String_EMPTY = jl_String__init_4();
+                                                jl_String_CASE_INSENSITIVE_ORDER = jl_String$_clinit_$lambda$_118_0__init_0();
+                                            },
+                                            jl_NegativeArraySizeException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_NegativeArraySizeException__init_ = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_NegativeArraySizeException__init_0 = () => {
+                                                let var_0 = new jl_NegativeArraySizeException();
+                                                jl_NegativeArraySizeException__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_UnsupportedOperationException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_UnsupportedOperationException__init_ = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_UnsupportedOperationException__init_0 = () => {
+                                                let var_0 = new jl_UnsupportedOperationException();
+                                                jl_UnsupportedOperationException__init_(var_0);
+                                                return var_0;
+                                            },
+                                            otci_RandomUtils = $rt_classWithoutFields(),
+                                            otci_RandomUtils_checkBound = $bound => {
+                                                if ($bound > 0) return;
+                                                $rt_throw(jl_IllegalArgumentException__init_());
+                                            };
+                                        function ju_AbstractMap$KeySet$1() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$val$it = null;
+                                            a.$this$1 = null;
+                                        }
+                                        let ju_AbstractMap$KeySet$1__init_ = ($this, $this$1, var$2) => {
+                                            $this.$this$1 = $this$1;
+                                            $this.$val$it = var$2;
+                                            jl_Object__init_($this);
+                                        },
+                                            ju_AbstractMap$KeySet$1__init_0 = (var_0, var_1) => {
+                                                let var_2 = new ju_AbstractMap$KeySet$1();
+                                                ju_AbstractMap$KeySet$1__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            ju_AbstractMap$KeySet$1_hasNext = $this => {
+                                                return $this.$val$it.$hasNext();
+                                            },
+                                            ju_AbstractMap$KeySet$1_next = $this => {
+                                                return $this.$val$it.$next().$getKey();
+                                            };
+                                        function jl_Enum() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$name1 = null;
+                                            a.$ordinal = 0;
+                                        }
+                                        let jl_Enum__init_ = ($this, $name, $ordinal) => {
+                                            jl_Object__init_($this);
+                                            $this.$name1 = $name;
+                                            $this.$ordinal = $ordinal;
+                                        },
+                                            cru_GameModel$State = $rt_classWithoutFields(jl_Enum),
+                                            cru_GameModel$State_$VALUES = null,
+                                            cru_GameModel$State_PLAYING = null,
+                                            cru_GameModel$State_READY = null,
+                                            cru_GameModel$State_TIMEOUT = null,
+                                            cru_GameModel$State_WON = null,
+                                            cru_GameModel$State_$callClinit = () => {
+                                                cru_GameModel$State_$callClinit = $rt_eraseClinit(cru_GameModel$State);
+                                                cru_GameModel$State__clinit_();
+                                            },
+                                            cru_GameModel$State__clinit_ = () => {
+                                                let var$1, var$2, var$3, var$4;
+                                                var$1 = cru_GameModel$State__init_($rt_s(20), 0);
+                                                cru_GameModel$State_READY = var$1;
+                                                var$2 = cru_GameModel$State__init_($rt_s(21), 1);
+                                                cru_GameModel$State_PLAYING = var$2;
+                                                var$3 = cru_GameModel$State__init_($rt_s(22), 2);
+                                                cru_GameModel$State_WON = var$3;
+                                                var$4 = cru_GameModel$State__init_($rt_s(23), 3);
+                                                cru_GameModel$State_TIMEOUT = var$4;
+                                                cru_GameModel$State_$VALUES = $rt_wrapArray(cru_GameModel$State, [var$1, var$2, var$3, var$4]);
+                                            },
+                                            cru_GameModel$State__init_0 = (var$0, var$1, var$2) => {
+                                                cru_GameModel$State_$callClinit();
+                                                jl_Enum__init_(var$0, var$1, var$2);
+                                            },
+                                            cru_GameModel$State__init_ = (var_0, var_1) => {
+                                                let var_2 = new cru_GameModel$State();
+                                                cru_GameModel$State__init_0(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            ju_SortedMap = $rt_classWithoutFields(0),
+                                            ju_NavigableMap = $rt_classWithoutFields(0);
+                                        function ju_TreeMap() {
+                                            let a = this;
+                                            ju_AbstractMap.call(a);
+                                            a.$root = null;
+                                            a.$comparator = null;
+                                            a.$originalComparator = null;
+                                            a.$modCount1 = 0;
+                                            a.$cachedEntrySet = null;
+                                        }
+                                        let ju_TreeMap__init_0 = $this => {
+                                            ju_TreeMap__init_($this, null);
+                                        },
+                                            ju_TreeMap__init_1 = () => {
+                                                let var_0 = new ju_TreeMap();
+                                                ju_TreeMap__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_TreeMap__init_ = ($this, $comparator) => {
+                                                ju_AbstractMap__init_($this);
+                                                $this.$originalComparator = $comparator;
+                                                if ($comparator === null) $comparator = ju_Comparator$NaturalOrder_instance();
+                                                $this.$comparator = $comparator;
+                                            },
+                                            ju_TreeMap__init_2 = var_0 => {
+                                                let var_1 = new ju_TreeMap();
+                                                ju_TreeMap__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_TreeMap_put = ($this, $key, $value) => {
+                                                let $node, $old;
+                                                $this.$root = ju_TreeMap_getOrCreateNode($this, $this.$root, $key);
+                                                $node = $this.$findExact($key);
+                                                $old = $node.$setValue($value);
+                                                $node.$setValue($value);
+                                                $this.$modCount1 = ($this.$modCount1 + 1) | 0;
+                                                return $old;
+                                            },
+                                            ju_TreeMap_containsKey = ($this, $key) => {
+                                                return $this.$findExact($key) === null ? 0 : 1;
+                                            },
+                                            ju_TreeMap_findExact = ($this, $key) => {
+                                                let $node, $cmp;
+                                                $node = $this.$root;
+                                                $this.$comparator.$compare($key, $key);
+                                                while (true) {
+                                                    if ($node === null) return null;
+                                                    $cmp = $this.$comparator.$compare($key, $node.$getKey());
+                                                    if (!$cmp) break;
+                                                    $node = $cmp >= 0 ? $node.$right : $node.$left;
+                                                }
+                                                return $node;
+                                            },
+                                            ju_TreeMap_pathToExactOrNext = ($this, $key, $reverse) => {
+                                                let $path, $depth, $node, $cmp, var$7, var$8;
+                                                $path = $rt_createArray(ju_TreeMap$TreeNode, $this.$height());
+                                                $depth = 0;
+                                                $node = $this.$root;
+                                                a: {
+                                                    while ($node !== null) {
+                                                        $cmp = $this.$comparator.$compare($key, $node.$getKey());
+                                                        if ($reverse) $cmp = -$cmp | 0;
+                                                        if (!$cmp) {
+                                                            var$7 = $path.data;
+                                                            var$8 = ($depth + 1) | 0;
+                                                            var$7[$depth] = $node;
+                                                            break a;
+                                                        }
+                                                        if ($cmp >= 0) $node = $node.$down($reverse);
+                                                        else {
+                                                            var$7 = $path.data;
+                                                            var$8 = ($depth + 1) | 0;
+                                                            var$7[$depth] = $node;
+                                                            $node = $node.$forward($reverse);
+                                                            $depth = var$8;
+                                                        }
+                                                    }
+                                                    var$8 = $depth;
+                                                }
+                                                return ju_Arrays_copyOf($path, var$8);
+                                            },
+                                            ju_TreeMap_pathToNext = ($this, $key, $reverse) => {
+                                                let $path, $depth, $node, $cmp, var$7, var$8;
+                                                $path = $rt_createArray(ju_TreeMap$TreeNode, $this.$height());
+                                                $depth = 0;
+                                                $node = $this.$root;
+                                                while ($node !== null) {
+                                                    $cmp = $this.$comparator.$compare($key, $node.$getKey());
+                                                    if ($reverse) $cmp = -$cmp | 0;
+                                                    if ($cmp >= 0) $node = $node.$down($reverse);
+                                                    else {
+                                                        var$7 = $path.data;
+                                                        var$8 = ($depth + 1) | 0;
+                                                        var$7[$depth] = $node;
+                                                        $node = $node.$forward($reverse);
+                                                        $depth = var$8;
+                                                    }
+                                                }
+                                                return ju_Arrays_copyOf($path, $depth);
+                                            },
+                                            ju_TreeMap_pathToFirst = ($this, $reverse) => {
+                                                let $path, $depth, $node, var$5, var$6;
+                                                $path = $rt_createArray(ju_TreeMap$TreeNode, $this.$height());
+                                                $depth = 0;
+                                                $node = $this.$root;
+                                                while ($node !== null) {
+                                                    var$5 = $path.data;
+                                                    var$6 = ($depth + 1) | 0;
+                                                    var$5[$depth] = $node;
+                                                    $node = $node.$forward($reverse);
+                                                    $depth = var$6;
+                                                }
+                                                return ju_Arrays_copyOf($path, $depth);
+                                            },
+                                            ju_TreeMap_getOrCreateNode = ($this, $root, $key) => {
+                                                let $cmp;
+                                                if ($root === null) return ju_TreeMap$TreeNode__init_0($key);
+                                                $cmp = $this.$comparator.$compare($key, $root.$getKey());
+                                                if (!$cmp) return $root;
+                                                if ($cmp >= 0) $root.$right = ju_TreeMap_getOrCreateNode($this, $root.$right, $key);
+                                                else $root.$left = ju_TreeMap_getOrCreateNode($this, $root.$left, $key);
+                                                $root.$fix();
+                                                return $root.$balance();
+                                            },
+                                            ju_TreeMap_entrySet = $this => {
+                                                return $this.$sequencedEntrySet();
+                                            },
+                                            ju_TreeMap_sequencedEntrySet = $this => {
+                                                if ($this.$cachedEntrySet === null) $this.$cachedEntrySet = ju_TreeMap$EntrySet__init_0($this, null, 1, 0, null, 1, 0, 0);
+                                                return $this.$cachedEntrySet;
+                                            },
+                                            ju_TreeMap_size = $this => {
+                                                return $this.$root === null ? 0 : $this.$root.$size1;
+                                            },
+                                            ju_TreeMap_height = $this => {
+                                                return $this.$root === null ? 0 : $this.$root.$height0;
+                                            };
+                                        function cru_TautGeometry() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$along = null;
+                                            a.$clearance = 0.0;
+                                            a.$count = 0;
+                                            a.$cx = null;
+                                            a.$cy = null;
+                                            a.$g = null;
+                                            a.$hits = null;
+                                            a.$pairFirst = null;
+                                            a.$x0 = null;
+                                            a.$y0 = null;
+                                        }
+                                        let cru_TautGeometry__init_0 = (var$0, var$1) => {
+                                            let var$2, var$3, var$4, var$5, var$6, var$7;
+                                            jl_Object__init_(var$0);
+                                            var$0.$g = var$1;
+                                            var$0.$count = 128;
+                                            var$2 = 0;
+                                            var$0.$x0 = $rt_createDoubleMultiArray([128, 6]);
+                                            var$3 = $rt_createDoubleMultiArray([var$0.$count, 6]);
+                                            var$0.$y0 = var$3;
+                                            cru_ReferenceLayouts_thirdShape(var$0.$x0, var$3);
+                                            var$4 = var$1.$knots.$size();
+                                            var$0.$hits = $rt_createIntArray(var$4);
+                                            var$0.$along = $rt_createDoubleMultiArray([var$4, 6]);
+                                            var$0.$cx = $rt_createDoubleArray(var$4);
+                                            var$0.$cy = $rt_createDoubleArray(var$4);
+                                            var$5 = $rt_createIntMultiArray([6, 6]);
+                                            var$3 = var$5.data;
+                                            var$0.$pairFirst = var$5;
+                                            var$6 = var$3.length;
+                                            while (var$2 < var$6) {
+                                                ju_Arrays_fill(var$3[var$2], -1);
+                                                var$2 = (var$2 + 1) | 0;
+                                            }
+                                            var$4 = (var$4 - 1) | 0;
+                                            while (var$4 >= 0) {
+                                                var$7 = var$1.$knots.$get(var$4);
+                                                var$0.$pairFirst.data[var$7.$a].data[var$7.$b] = var$4;
+                                                var$4 = (var$4 + -1) | 0;
+                                            }
+                                        },
+                                            cru_TautGeometry__init_1 = var_0 => {
+                                                let var_1 = new cru_TautGeometry();
+                                                cru_TautGeometry__init_0(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            cru_TautGeometry__init_ = (var$0, var$1, var$2, var$3) => {
+                                                let var$4, var$5, var$6, var$7, var$8, var$9, var$10;
+                                                var$4 = var$3.data;
+                                                jl_Object__init_(var$0);
+                                                var$0.$g = var$1;
+                                                var$5 = (var$4.length + 1) | 0;
+                                                var$0.$count = var$5;
+                                                var$6 = 0;
+                                                var$0.$x0 = $rt_createDoubleMultiArray([var$5, 6]);
+                                                var$0.$y0 = $rt_createDoubleMultiArray([var$0.$count, 6]);
+                                                var$5 = 0;
+                                                while (var$5 < 6) {
+                                                    var$4 = var$2.data;
+                                                    jl_System_fastArraycopy(var$4[var$5], 0, var$0.$x0.data[var$5], 0, (var$0.$count - 1) | 0);
+                                                    jl_System_fastArraycopy(var$3, 0, var$0.$y0.data[var$5], 0, (var$0.$count - 1) | 0);
+                                                    var$7 = var$0.$x0.data[var$5].data;
+                                                    var$8 = var$0.$count;
+                                                    var$9 = (var$8 - 1) | 0;
+                                                    var$7[var$9] = var$4[var$5].data[(var$8 - 2) | 0];
+                                                    var$0.$y0.data[var$5].data[var$9] = 494.0;
+                                                    var$5 = (var$5 + 1) | 0;
+                                                }
+                                                var$5 = var$1.$knots.$size();
+                                                var$0.$hits = $rt_createIntArray(var$5);
+                                                var$0.$along = $rt_createDoubleMultiArray([var$5, 6]);
+                                                var$0.$cx = $rt_createDoubleArray(var$5);
+                                                var$0.$cy = $rt_createDoubleArray(var$5);
+                                                var$2 = $rt_createIntMultiArray([6, 6]);
+                                                var$3 = var$2.data;
+                                                var$0.$pairFirst = var$2;
+                                                var$8 = var$3.length;
+                                                while (var$6 < var$8) {
+                                                    ju_Arrays_fill(var$3[var$6], -1);
+                                                    var$6 = (var$6 + 1) | 0;
+                                                }
+                                                var$5 = (var$5 - 1) | 0;
+                                                while (var$5 >= 0) {
+                                                    var$10 = var$1.$knots.$get(var$5);
+                                                    var$0.$pairFirst.data[var$10.$a].data[var$10.$b] = var$5;
+                                                    var$5 = (var$5 + -1) | 0;
+                                                }
+                                            },
+                                            cru_TautGeometry__init_2 = (var_0, var_1, var_2) => {
+                                                let var_3 = new cru_TautGeometry();
+                                                cru_TautGeometry__init_(var_3, var_0, var_1, var_2);
+                                                return var_3;
+                                            },
+                                            cru_TautGeometry_resample = (var$1, var$2, var$3, var$4, var$5, var$6) => {
+                                                let var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20;
+                                                var$7 = 0;
+                                                if (var$3 > var$6) {
+                                                    while (var$7 < var$6) {
+                                                        var$8 = var$5.data;
+                                                        var$9 = var$2.data;
+                                                        var$10 = var$4.data;
+                                                        var$11 = var$1.data;
+                                                        var$12 = $rt_imul((var$3 - 1) | 0, var$7) / ((var$6 - 1) | 0);
+                                                        var$13 = jl_Math_min0((var$3 - 2) | 0, var$12 | 0);
+                                                        var$12 = var$12 - var$13;
+                                                        var$14 = var$11[var$13];
+                                                        var$15 = 1.0 - var$12;
+                                                        var$16 = (var$13 + 1) | 0;
+                                                        var$10[var$7] = var$14 * var$15 + var$11[var$16] * var$12;
+                                                        var$8[var$7] = var$9[var$13] * var$15 + var$9[var$16] * var$12;
+                                                        var$7 = (var$7 + 1) | 0;
+                                                    }
+                                                    return;
+                                                }
+                                                var$17 = (var$3 - 1) | 0;
+                                                var$8 = $rt_createIntArray(var$17);
+                                                ju_Arrays_fill(var$8, 1);
+                                                while (var$3 < var$6) {
+                                                    var$18 = -1.0;
+                                                    var$7 = 0;
+                                                    var$19 = 0;
+                                                    while (var$7 < var$17) {
+                                                        var$9 = var$8.data;
+                                                        var$10 = var$2.data;
+                                                        var$11 = var$1.data;
+                                                        var$13 = (var$7 + 1) | 0;
+                                                        var$12 = jl_Math_hypot(var$11[var$13] - var$11[var$7], var$10[var$13] - var$10[var$7]) / var$9[var$7];
+                                                        if (var$12 > var$18) {
+                                                            var$18 = var$12;
+                                                            var$19 = var$7;
+                                                        }
+                                                        var$7 = var$13;
+                                                    }
+                                                    var$11 = var$8.data;
+                                                    var$11[var$19] = (var$11[var$19] + 1) | 0;
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                                var$3 = 0;
+                                                var$13 = 0;
+                                                while (var$3 < var$17) {
+                                                    var$16 = 0;
+                                                    while (true) {
+                                                        var$7 = var$8.data[var$3];
+                                                        if (var$16 >= var$7) break;
+                                                        var$10 = var$5.data;
+                                                        var$9 = var$2.data;
+                                                        var$20 = var$4.data;
+                                                        var$11 = var$1.data;
+                                                        var$12 = var$16 / var$7;
+                                                        var$14 = var$11[var$3];
+                                                        var$15 = 1.0 - var$12;
+                                                        var$7 = (var$3 + 1) | 0;
+                                                        var$20[var$13] = var$14 * var$15 + var$11[var$7] * var$12;
+                                                        var$10[var$13] = var$9[var$3] * var$15 + var$9[var$7] * var$12;
+                                                        var$16 = (var$16 + 1) | 0;
+                                                        var$13 = (var$13 + 1) | 0;
+                                                    }
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                                var$11 = var$5.data;
+                                                var$5 = var$2.data;
+                                                var$2 = var$4.data;
+                                                var$1 = var$1.data;
+                                                var$3 = (var$6 - 1) | 0;
+                                                var$2[var$3] = var$1[var$17];
+                                                var$11[var$3] = var$5[var$17];
+                                            },
+                                            cru_TautGeometry_simplify = (var$1, var$2, var$3, var$4, var$5, var$6) => {
+                                                let var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15;
+                                                var$7 = var$2.data;
+                                                var$8 = var$1.data;
+                                                var$9 = var$8[var$5] - var$8[var$4];
+                                                var$10 = var$7[var$5] - var$7[var$4];
+                                                var$11 = var$9 * var$9 + var$10 * var$10;
+                                                var$12 = (var$4 + 1) | 0;
+                                                var$13 = -1;
+                                                var$14 = var$6;
+                                                while (var$12 < var$5) {
+                                                    var$15 = 0.0;
+                                                    if (var$11 > 0.0) var$15 = jl_Math_max(0.0, jl_Math_min(1.0, ((var$8[var$12] - var$8[var$4]) * var$9 + (var$7[var$12] - var$7[var$4]) * var$10) / var$11));
+                                                    var$15 = jl_Math_hypot(var$8[var$12] - var$8[var$4] - var$9 * var$15, var$7[var$12] - var$7[var$4] - var$15 * var$10);
+                                                    if (var$15 > var$14) {
+                                                        var$13 = var$12;
+                                                        var$14 = var$15;
+                                                    }
+                                                    var$12 = (var$12 + 1) | 0;
+                                                }
+                                                if (var$13 >= 0) {
+                                                    var$3.data[var$13] = 1;
+                                                    cru_TautGeometry_simplify(var$1, var$2, var$3, var$4, var$13, var$6);
+                                                    cru_TautGeometry_simplify(var$1, var$2, var$3, var$13, var$5, var$6);
+                                                }
+                                            },
+                                            cru_TautGeometry_writeRopes = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13;
+                                                var$1 = 0;
+                                                while (var$1 < 6) {
+                                                    if (!var$0.$g.$awarded.data[var$1]) {
+                                                        var$2 = var$0.$g.$ropes.data[var$1];
+                                                        var$3 = $rt_createIntArray((var$0.$count - 1) | 0);
+                                                        ju_Arrays_fill(var$3, 1);
+                                                        var$4 = var$0.$count;
+                                                        while (var$4 < 128) {
+                                                            var$5 = -1.0;
+                                                            var$6 = 0;
+                                                            var$7 = 0;
+                                                            while (var$6 < ((var$0.$count - 1) | 0)) {
+                                                                var$8 = var$3.data;
+                                                                var$9 = var$0.$x0.data[var$1].data;
+                                                                var$10 = (var$6 + 1) | 0;
+                                                                var$11 = var$9[var$10];
+                                                                var$12 = var$9[var$6];
+                                                                var$9 = var$0.$y0.data[var$1].data;
+                                                                var$11 = jl_Math_hypot(var$11 - var$12, var$9[var$10] - var$9[var$6]) / var$8[var$6];
+                                                                if (var$11 > var$5) {
+                                                                    var$5 = var$11;
+                                                                    var$7 = var$6;
+                                                                }
+                                                                var$6 = var$10;
+                                                            }
+                                                            var$9 = var$3.data;
+                                                            var$9[var$7] = (var$9[var$7] + 1) | 0;
+                                                            var$4 = (var$4 + 1) | 0;
+                                                        }
+                                                        var$10 = 0;
+                                                        var$13 = 0;
+                                                        while (var$10 < ((var$0.$count - 1) | 0)) {
+                                                            var$4 = 0;
+                                                            while (true) {
+                                                                var$6 = var$3.data[var$10];
+                                                                if (var$4 >= var$6) break;
+                                                                var$5 = var$4 / var$6;
+                                                                var$8 = var$2.$x.data;
+                                                                var$9 = var$0.$x0.data[var$1].data;
+                                                                var$11 = var$9[var$10];
+                                                                var$12 = 1.0 - var$5;
+                                                                var$6 = (var$10 + 1) | 0;
+                                                                var$8[var$13] = var$11 * var$12 + var$9[var$6] * var$5;
+                                                                var$9 = var$2.$y.data;
+                                                                var$8 = var$0.$y0.data[var$1].data;
+                                                                var$9[var$13] = var$8[var$10] * var$12 + var$8[var$6] * var$5;
+                                                                var$13 = (var$13 + 1) | 0;
+                                                                var$4 = (var$4 + 1) | 0;
+                                                            }
+                                                            var$10 = (var$10 + 1) | 0;
+                                                        }
+                                                        var$3 = var$2.$x.data;
+                                                        var$5 = var$0.$x0.data[var$1].data[(var$0.$count - 1) | 0];
+                                                        var$2.$endX = var$5;
+                                                        var$3[127] = var$5;
+                                                        var$3 = var$2.$y.data;
+                                                        var$5 = var$0.$y0.data[var$1].data[(var$0.$count - 1) | 0];
+                                                        var$2.$endY = var$5;
+                                                        var$3[127] = var$5;
+                                                    }
+                                                    var$1 = (var$1 + 1) | 0;
+                                                }
+                                            },
+                                            cru_TautGeometry_deformLocally = (var$0, var$1) => {
+                                                cru_TautGeometry_deformLocally0(var$0, var$1, 0.0);
+                                            },
+                                            cru_TautGeometry_deformLocally0 = (var$0, var$1, var$2) => {
+                                                let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27, var$28, var$29, var$30, var$31, var$32, var$33, var$34, var$35;
+                                                if (var$0.$g.$selected < 0) return;
+                                                if (!cru_TautGeometry_valid(var$0)) $rt_throw(jl_IllegalStateException__init_($rt_s(24)));
+                                                var$3 = var$0.$x0;
+                                                var$4 = var$0.$y0;
+                                                var$5 = var$0.$count;
+                                                var$0.$count = var$1;
+                                                var$0.$x0 = $rt_createDoubleMultiArray([var$1, 6]);
+                                                var$0.$y0 = $rt_createDoubleMultiArray([var$0.$count, 6]);
+                                                var$6 = $rt_createBooleanMultiArray([var$0.$count, 6]);
+                                                var$7 = 0;
+                                                while (var$7 < 6) {
+                                                    var$8 = ju_TreeSet__init_();
+                                                    var$1 = 0;
+                                                    while (var$1 < var$5) {
+                                                        var$8.$add(jl_Double_valueOf(var$1));
+                                                        var$1 = (var$1 + 1) | 0;
+                                                    }
+                                                    var$9 = ju_TreeSet__init_();
+                                                    var$1 = 0;
+                                                    while (var$1 < var$0.$hits.data.length) {
+                                                        if (cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$1), var$7)) {
+                                                            var$10 = var$4.data;
+                                                            var$11 = var$3.data;
+                                                            var$12 = var$0.$along.data[var$7].data[var$1];
+                                                            var$13 = jl_Math_min0((var$5 - 2) | 0, var$12 | 0);
+                                                            var$11 = var$11[var$7].data;
+                                                            var$14 = (var$13 + 1) | 0;
+                                                            var$15 = var$11[var$14];
+                                                            var$16 = var$11[var$13];
+                                                            var$11 = var$10[var$7].data;
+                                                            var$15 = jl_Math_hypot(var$15 - var$16, var$11[var$14] - var$11[var$13]);
+                                                            var$16 = jl_Math_min(0.02, 0.7 / jl_Math_max(1.0, var$15));
+                                                            var$9.$add(jl_Double_valueOf(jl_Math_max(0.0, var$12 - var$16)));
+                                                            var$9.$add(jl_Double_valueOf(jl_Math_min((var$5 - 1) | 0, var$12 + var$16)));
+                                                        }
+                                                        var$1 = (var$1 + 1) | 0;
+                                                    }
+                                                    var$8.$addAll(var$9);
+                                                    var$11 = $rt_createDoubleArray(var$8.$size());
+                                                    var$10 = $rt_createDoubleArray(var$8.$size());
+                                                    var$17 = ju_ArrayList__init_();
+                                                    var$8 = var$8.$iterator();
+                                                    var$1 = 0;
+                                                    while (var$8.$hasNext()) {
+                                                        var$18 = var$10.data;
+                                                        var$19 = var$4.data;
+                                                        var$20 = var$11.data;
+                                                        var$21 = var$3.data;
+                                                        var$16 = var$8.$next().$doubleValue();
+                                                        var$13 = jl_Math_min0((var$5 - 2) | 0, var$16 | 0);
+                                                        var$22 = var$16 - var$13;
+                                                        var$21 = var$21[var$7].data;
+                                                        var$15 = var$21[var$13];
+                                                        var$12 = 1.0 - var$22;
+                                                        var$14 = (var$13 + 1) | 0;
+                                                        var$20[var$1] = var$15 * var$12 + var$21[var$14] * var$22;
+                                                        var$19 = var$19[var$7].data;
+                                                        var$18[var$1] = var$19[var$13] * var$12 + var$19[var$14] * var$22;
+                                                        if (var$9.$contains(jl_Double_valueOf(var$16))) var$17.$add($rt_createDoubleArrayFromData([var$20[var$1], var$18[var$1]]));
+                                                        var$1 = (var$1 + 1) | 0;
+                                                    }
+                                                    cru_TautGeometry_resample(var$11, var$10, var$1, var$0.$x0.data[var$7], var$0.$y0.data[var$7], var$0.$count);
+                                                    var$8 = var$17.$iterator();
+                                                    a: while (var$8.$hasNext()) {
+                                                        var$11 = var$8.$next();
+                                                        var$13 = 0;
+                                                        while (true) {
+                                                            if (var$13 >= var$0.$count) continue a;
+                                                            var$10 = var$11.data;
+                                                            if (jl_Math_hypot(var$0.$x0.data[var$7].data[var$13] - var$10[0], var$0.$y0.data[var$7].data[var$13] - var$10[1]) < 1.0e-7) var$6.data[var$7].data[var$13] = 1;
+                                                            var$13 = (var$13 + 1) | 0;
+                                                        }
+                                                    }
+                                                    var$7 = (var$7 + 1) | 0;
+                                                }
+                                                var$5 = var$0.$g.$selected;
+                                                var$12 = var$0.$x0.data[var$5].data[(var$0.$count - 1) | 0];
+                                                var$15 = cru_GameModel_pointerX(var$0.$g) - var$12;
+                                                var$16 = cru_GameModel_pointerY(var$0.$g) - 494.0;
+                                                var$22 = jl_Math_max(1.0, jl_Math_hypot(var$15, var$16));
+                                                var$16 = (cru_GameModel_pointerX(var$0.$g) + var$12) * 0.5 - (var$16 / var$22) * var$2;
+                                                var$22 = (cru_GameModel_pointerY(var$0.$g) + 494.0) * 0.5 + (var$15 / var$22) * var$2;
+                                                var$7 = var$2 === 0.0 ? 0 : 1;
+                                                var$23 = 494.0;
+                                                var$14 = 0;
+                                                while (var$14 < 1200) {
+                                                    var$24 = (var$7 ? var$16 : cru_GameModel_pointerX(var$0.$g)) - var$12;
+                                                    var$25 = (var$7 ? var$22 : cru_GameModel_pointerY(var$0.$g)) - var$23;
+                                                    var$26 = jl_Math_hypot(var$24, var$25);
+                                                    if (var$26 < 1.0e-7) {
+                                                        if (!var$7) break;
+                                                        var$7 = 0;
+                                                    } else {
+                                                        var$27 = 0;
+                                                        var$28 = 1000.0;
+                                                        while (var$27 < 6) {
+                                                            if (!var$0.$g.$awarded.data[var$27]) {
+                                                                var$28 = jl_Math_min(var$28, jl_Math_hypot(var$12 - var$0.$x0.data[var$27].data[0], var$23 - var$0.$y0.data[var$27].data[0]));
+                                                                if (var$27 != var$5) {
+                                                                    var$11 = var$0.$x0.data[var$27].data;
+                                                                    var$1 = (var$0.$count - 1) | 0;
+                                                                    var$28 = jl_Math_min(var$28, jl_Math_hypot(var$12 - var$11[var$1], var$23 - var$0.$y0.data[var$27].data[var$1]));
+                                                                }
+                                                            }
+                                                            var$27 = (var$27 + 1) | 0;
+                                                        }
+                                                        var$2 = jl_Math_min(var$26, jl_Math_max(0.02, jl_Math_min(5.0, var$28 * 0.1))) / var$26;
+                                                        var$15 = var$24 * var$2;
+                                                        var$2 = var$2 * var$25;
+                                                        var$1 = 0;
+                                                        while (var$1 < 6) {
+                                                            b: {
+                                                                if (!var$0.$g.$awarded.data[var$1]) {
+                                                                    var$13 = 1;
+                                                                    while (true) {
+                                                                        var$27 = var$0.$count;
+                                                                        if (var$13 >= var$27) break b;
+                                                                        if (!(var$13 == ((var$27 - 1) | 0) && var$1 != var$5)) {
+                                                                            var$24 = var$0.$x0.data[var$1].data[var$13] - var$12;
+                                                                            var$25 = var$0.$y0.data[var$1].data[var$13] - var$23;
+                                                                            var$29 = 1.736111111111111e-5;
+                                                                            var$27 = 0;
+                                                                            while (var$27 < 6) {
+                                                                                if (!var$0.$g.$awarded.data[var$27]) {
+                                                                                    var$11 = var$0.$x0.data;
+                                                                                    var$26 = var$11[var$1].data[var$13] - var$11[var$27].data[0];
+                                                                                    var$11 = var$0.$y0.data;
+                                                                                    var$28 = var$11[var$1].data[var$13] - var$11[var$27].data[0];
+                                                                                    var$29 = var$29 + 1.0 / jl_Math_max(1.0e-9, var$26 * var$26 + var$28 * var$28);
+                                                                                    if (var$27 != var$5) {
+                                                                                        var$11 = var$0.$x0.data;
+                                                                                        var$26 = var$11[var$1].data[var$13];
+                                                                                        var$11 = var$11[var$27].data;
+                                                                                        var$30 = (var$0.$count - 1) | 0;
+                                                                                        var$26 = var$26 - var$11[var$30];
+                                                                                        var$11 = var$0.$y0.data;
+                                                                                        var$28 = var$11[var$1].data[var$13] - var$11[var$27].data[var$30];
+                                                                                        var$29 = var$29 + 1.0 / jl_Math_max(1.0e-9, var$26 * var$26 + var$28 * var$28);
+                                                                                    }
+                                                                                }
+                                                                                var$27 = (var$27 + 1) | 0;
+                                                                            }
+                                                                            var$24 = 1.0 / ((var$24 * var$24 + var$25 * var$25) * var$29 + 1.0);
+                                                                            var$11 = var$0.$x0.data[var$1].data;
+                                                                            var$11[var$13] = var$11[var$13] + var$15 * var$24;
+                                                                            var$11 = var$0.$y0.data[var$1].data;
+                                                                            var$11[var$13] = var$11[var$13] + var$24 * var$2;
+                                                                        }
+                                                                        var$13 = (var$13 + 1) | 0;
+                                                                    }
+                                                                }
+                                                            }
+                                                            var$1 = (var$1 + 1) | 0;
+                                                        }
+                                                        var$12 = var$12 + var$15;
+                                                        var$23 = var$23 + var$2;
+                                                    }
+                                                    var$14 = (var$14 + 1) | 0;
+                                                }
+                                                var$0.$x0.data[var$5].data[(var$0.$count - 1) | 0] = cru_GameModel_pointerX(var$0.$g);
+                                                var$0.$y0.data[var$5].data[(var$0.$count - 1) | 0] = cru_GameModel_pointerY(var$0.$g);
+                                                var$11 = var$0.$x0;
+                                                var$10 = var$0.$y0;
+                                                var$13 = var$0.$count;
+                                                var$1 = 0;
+                                                while (true) {
+                                                    if (var$1 >= 4) {
+                                                        var$0.$count = 128;
+                                                        var$0.$x0 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, 128]));
+                                                        var$0.$y0 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$0.$count]));
+                                                        var$1 = 0;
+                                                        while (var$1 < 6) {
+                                                            var$19 = var$10.data;
+                                                            cru_TautGeometry_resample(var$11.data[var$1], var$19[var$1], var$13, var$0.$x0.data[var$1], var$0.$y0.data[var$1], var$0.$count);
+                                                            var$1 = (var$1 + 1) | 0;
+                                                        }
+                                                        return;
+                                                    }
+                                                    var$20 = $rt_createDoubleArray(4).data;
+                                                    var$20[0] = 0.5;
+                                                    var$20[1] = 0.1;
+                                                    var$20[2] = 0.02;
+                                                    var$20[3] = 0.004;
+                                                    var$2 = var$20[var$1];
+                                                    var$20 = $rt_createIntArray(6);
+                                                    var$19 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$13]));
+                                                    var$18 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$13]));
+                                                    var$5 = 2;
+                                                    var$7 = 0;
+                                                    while (var$7 < 6) {
+                                                        var$21 = var$6.data;
+                                                        var$3 = var$21[var$7].$clone0();
+                                                        var$31 = var$3.data;
+                                                        var$27 = (var$13 - 1) | 0;
+                                                        var$31[var$27] = 1;
+                                                        var$31[0] = 1;
+                                                        var$30 = 1;
+                                                        var$32 = 0;
+                                                        while (var$30 < var$13) {
+                                                            if (!(!var$21[var$7].data[var$30] && var$30 != var$27)) {
+                                                                var$33 = var$10.data;
+                                                                cru_TautGeometry_simplify(var$11.data[var$7], var$33[var$7], var$3, var$32, var$30, var$2);
+                                                                var$32 = var$30;
+                                                            }
+                                                            var$30 = (var$30 + 1) | 0;
+                                                        }
+                                                        var$14 = 0;
+                                                        while (var$14 < var$13) {
+                                                            if (var$31[var$14]) {
+                                                                var$34 = var$10.data;
+                                                                var$35 = var$18.data;
+                                                                var$4 = var$11.data;
+                                                                var$3 = var$20.data;
+                                                                var$33 = var$19.data[var$7].data;
+                                                                var$27 = var$3[var$7];
+                                                                var$33[var$27] = var$4[var$7].data[var$14];
+                                                                var$4 = var$35[var$7].data;
+                                                                var$3[var$7] = (var$27 + 1) | 0;
+                                                                var$4[var$27] = var$34[var$7].data[var$14];
+                                                            }
+                                                            var$14 = (var$14 + 1) | 0;
+                                                        }
+                                                        var$5 = jl_Math_max0(var$5, var$20.data[var$7]);
+                                                        var$7 = (var$7 + 1) | 0;
+                                                    }
+                                                    if (var$5 <= 128) {
+                                                        var$0.$count = var$5;
+                                                        var$0.$x0 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$5]));
+                                                        var$0.$y0 = cru_EngineSupport_newInstance($rt_cls($rt_doublecls), $rt_createIntArrayFromData([6, var$0.$count]));
+                                                        var$5 = 0;
+                                                        while (var$5 < 6) {
+                                                            var$4 = var$20.data;
+                                                            var$3 = var$18.data;
+                                                            cru_TautGeometry_resample(var$19.data[var$5], var$3[var$5], var$4[var$5], var$0.$x0.data[var$5], var$0.$y0.data[var$5], var$0.$count);
+                                                            var$5 = (var$5 + 1) | 0;
+                                                        }
+                                                        if (cru_TautGeometry_valid(var$0)) break;
+                                                    }
+                                                    var$1 = (var$1 + 1) | 0;
+                                                }
+                                            },
+                                            cru_TautGeometry_relax = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24;
+                                                var$1 = var$0.$x0;
+                                                var$2 = var$0.$y0;
+                                                var$3 = var$0.$count;
+                                                cru_TautGeometry_deformLocally(var$0, 128);
+                                                if (!cru_TautGeometry_valid(var$0)) {
+                                                    var$0.$x0 = var$1;
+                                                    var$0.$y0 = var$2;
+                                                    var$0.$count = var$3;
+                                                    cru_TautGeometry_deformLocally(var$0, 256);
+                                                }
+                                                if (!cru_TautGeometry_valid(var$0)) {
+                                                    var$0.$x0 = var$1;
+                                                    var$0.$y0 = var$2;
+                                                    var$0.$count = var$3;
+                                                    cru_TautGeometry_deformLocally(var$0, 1024);
+                                                }
+                                                a: {
+                                                    var$4 = cru_TautGeometry_valid(var$0);
+                                                    var$5 = 0;
+                                                    if (!var$4) {
+                                                        var$4 = 0;
+                                                        while (true) {
+                                                            if (var$4 >= 4) break a;
+                                                            var$6 = $rt_createDoubleArray(4).data;
+                                                            var$6[0] = 100.0;
+                                                            var$6[1] = -100.0;
+                                                            var$6[2] = 200.0;
+                                                            var$6[3] = -200.0;
+                                                            var$7 = var$6[var$4];
+                                                            var$0.$x0 = var$1;
+                                                            var$0.$y0 = var$2;
+                                                            var$0.$count = var$3;
+                                                            cru_TautGeometry_deformLocally0(var$0, 512, var$7);
+                                                            if (cru_TautGeometry_valid(var$0)) break;
+                                                            var$4 = (var$4 + 1) | 0;
+                                                        }
+                                                    }
+                                                }
+                                                if (!cru_TautGeometry_valid(var$0)) $rt_throw(jl_IllegalStateException__init_(jl_StringBuilder__init_().$append7($rt_s(25)).$append8(var$0.$g.$layout).$append7($rt_s(26)).$append8(var$0.$g.$selected).$append7($rt_s(27)).$append9(cru_GameModel_pointerX(var$0.$g)).$append7($rt_s(28)).$append9(cru_GameModel_pointerY(var$0.$g)).$append7($rt_s(29)).$append8(var$0.$count).$toString()));
+                                                var$0.$clearance = 22.0;
+                                                var$3 = 0;
+                                                while (var$3 < var$0.$hits.data.length) {
+                                                    var$8 = (var$3 + 1) | 0;
+                                                    var$9 = var$8;
+                                                    while (var$9 < var$0.$hits.data.length) {
+                                                        var$10 = var$0.$clearance;
+                                                        var$1 = var$0.$cx.data;
+                                                        var$7 = var$1[var$3];
+                                                        var$11 = var$1[var$9];
+                                                        var$1 = var$0.$cy.data;
+                                                        var$0.$clearance = jl_Math_min(var$10, jl_Math_hypot(var$7 - var$11, var$1[var$3] - var$1[var$9]) * 0.98);
+                                                        var$9 = (var$9 + 1) | 0;
+                                                    }
+                                                    var$3 = var$8;
+                                                }
+                                                var$4 = 0;
+                                                while (var$4 < 2) {
+                                                    var$3 = 0;
+                                                    while (var$3 < 6) {
+                                                        var$8 = (((jl_Math_max0(0, var$0.$g.$selected) + var$3) | 0) % 6) | 0;
+                                                        if (!var$0.$g.$awarded.data[var$8]) cru_TautGeometry_tightenThroughCovers(var$0, var$8);
+                                                        var$3 = (var$3 + 1) | 0;
+                                                    }
+                                                    var$4 = (var$4 + 1) | 0;
+                                                }
+                                                var$4 = 0;
+                                                while (var$4 < 2) {
+                                                    var$3 = var$5;
+                                                    while (var$5 < 6) {
+                                                        var$8 = (((jl_Math_max0(var$3, var$0.$g.$selected) + var$5) | 0) % 6) | 0;
+                                                        if (!var$0.$g.$awarded.data[var$8]) {
+                                                            var$7 = -1.0;
+                                                            var$9 = var$3;
+                                                            while (var$9 < var$0.$hits.data.length) {
+                                                                if (cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$9), var$8)) var$7 = jl_Math_max(var$7, var$0.$along.data[var$8].data[var$9]);
+                                                                var$9 = (var$9 + 1) | 0;
+                                                            }
+                                                            if (var$7 >= 0.0 && var$7 < ((var$0.$count - 2) | 0)) {
+                                                                var$9 = var$7 | 0;
+                                                                var$12 = (var$9 + 1) | 0;
+                                                                var$1 = var$0.$x0.data[var$8].$clone0();
+                                                                var$6 = var$1.data;
+                                                                var$2 = var$0.$y0.data[var$8].$clone0();
+                                                                var$13 = var$2.data;
+                                                                var$11 = jl_Math_hypot(var$6[var$12] - var$6[var$9], var$13[var$12] - var$13[var$9]);
+                                                                var$14 = $rt_createDoubleArray(3).data;
+                                                                var$14[0] = 18.0;
+                                                                var$14[1] = 8.0;
+                                                                var$14[2] = 2.0;
+                                                                b: {
+                                                                    while (var$3 < 3) {
+                                                                        var$10 = var$14[var$3];
+                                                                        var$10 = jl_Math_min(0.999999, var$7 - var$9 + var$10 / jl_Math_max(1.0, var$11));
+                                                                        var$15 = var$6[var$9];
+                                                                        var$16 = 1.0 - var$10;
+                                                                        var$17 = var$6[var$12];
+                                                                        var$18 = var$13[var$9];
+                                                                        var$19 = var$13[var$12];
+                                                                        var$20 = var$12;
+                                                                        while (true) {
+                                                                            var$21 = (var$0.$count - 1) | 0;
+                                                                            if (var$20 >= var$21) break;
+                                                                            var$22 = ((var$20 - var$12) | 0) / ((var$21 - var$12) | 0);
+                                                                            var$23 = var$0.$x0.data[var$8].data;
+                                                                            var$24 = 1.0 - var$22;
+                                                                            var$23[var$20] = (var$15 * var$16 + var$17 * var$10) * var$24 + var$6[var$21] * var$22;
+                                                                            var$0.$y0.data[var$8].data[var$20] = var$24 * (var$18 * var$16 + var$19 * var$10) + var$13[var$21] * var$22;
+                                                                            var$20 = (var$20 + 1) | 0;
+                                                                        }
+                                                                        if (cru_TautGeometry_valid0(var$0, var$8)) break b;
+                                                                        jl_System_fastArraycopy(var$1, 0, var$0.$x0.data[var$8], 0, var$0.$count);
+                                                                        jl_System_fastArraycopy(var$2, 0, var$0.$y0.data[var$8], 0, var$0.$count);
+                                                                        var$3 = (var$3 + 1) | 0;
+                                                                    }
+                                                                }
+                                                                cru_TautGeometry_valid0(var$0, var$8);
+                                                            }
+                                                            var$7 = 0.0;
+                                                            var$3 = 0;
+                                                            while (true) {
+                                                                var$9 = $rt_compare(var$3, var$0.$hits.data.length);
+                                                                if (var$9 > 0) break;
+                                                                if (!(var$9 && !cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$3), var$8))) {
+                                                                    var$11 = var$3 == var$0.$hits.data.length ? (var$0.$count - 1) | 0 : var$0.$along.data[var$8].data[var$3];
+                                                                    var$9 = jl_Math_ceil(var$7) | 0;
+                                                                    var$12 = jl_Math_floor(var$11) | 0;
+                                                                    var$21 = (var$9 + 1) | 0;
+                                                                    if (var$12 <= var$21) var$7 = var$11;
+                                                                    else {
+                                                                        var$6 = var$0.$x0.data[var$8].$clone0();
+                                                                        var$13 = var$0.$y0.data[var$8].$clone0();
+                                                                        while (var$21 < var$12) {
+                                                                            var$14 = var$6.data;
+                                                                            var$2 = var$13.data;
+                                                                            var$15 = ((var$21 - var$9) | 0) / ((var$12 - var$9) | 0);
+                                                                            var$1 = var$0.$x0.data[var$8].data;
+                                                                            var$7 = var$14[var$9];
+                                                                            var$10 = 1.0 - var$15;
+                                                                            var$1[var$21] = var$7 * var$10 + var$14[var$12] * var$15;
+                                                                            var$0.$y0.data[var$8].data[var$21] = var$2[var$9] * var$10 + var$2[var$12] * var$15;
+                                                                            var$21 = (var$21 + 1) | 0;
+                                                                        }
+                                                                        if (cru_TautGeometry_valid0(var$0, var$8)) var$7 = var$11;
+                                                                        else {
+                                                                            jl_System_fastArraycopy(var$6, 0, var$0.$x0.data[var$8], 0, var$0.$count);
+                                                                            jl_System_fastArraycopy(var$13, 0, var$0.$y0.data[var$8], 0, var$0.$count);
+                                                                            cru_TautGeometry_valid0(var$0, var$8);
+                                                                            var$7 = var$11;
+                                                                        }
+                                                                    }
+                                                                }
+                                                                var$3 = (var$3 + 1) | 0;
+                                                            }
+                                                            var$3 = 0;
+                                                        }
+                                                        var$5 = (var$5 + 1) | 0;
+                                                    }
+                                                    var$4 = (var$4 + 1) | 0;
+                                                    var$5 = var$3;
+                                                }
+                                                var$4 = var$5;
+                                                c: {
+                                                    while (true) {
+                                                        if (var$5 >= 1) break c;
+                                                        var$7 = 0.0;
+                                                        while (var$4 < 6) {
+                                                            if (!var$0.$g.$awarded.data[var$4]) {
+                                                                var$3 = 1;
+                                                                while (true) {
+                                                                    var$8 = (var$0.$count - 1) | 0;
+                                                                    if (var$3 >= var$8) break;
+                                                                    var$8 = (var$5 % 2) | 0 ? var$3 : (var$8 - var$3) | 0;
+                                                                    var$1 = var$0.$x0.data[var$4].data;
+                                                                    var$11 = var$1[var$8];
+                                                                    var$2 = var$0.$y0.data[var$4].data;
+                                                                    var$10 = var$2[var$8];
+                                                                    var$9 = (var$8 + 1) | 0;
+                                                                    var$15 = var$1[var$9];
+                                                                    var$12 = (var$8 - 1) | 0;
+                                                                    var$16 = var$1[var$12];
+                                                                    var$15 = var$15 - var$16;
+                                                                    var$17 = var$2[var$9];
+                                                                    var$18 = var$2[var$12];
+                                                                    var$17 = var$17 - var$18;
+                                                                    var$19 = var$15 * var$15 + var$17 * var$17;
+                                                                    if (!(var$19 < 1.0e-9)) {
+                                                                        var$16 = jl_Math_max(0.05, jl_Math_min(0.95, ((var$11 - var$16) * var$15 + (var$10 - var$18) * var$17) / var$19));
+                                                                        var$18 = var$0.$x0.data[var$4].data[var$12];
+                                                                        var$19 = var$0.$y0.data[var$4].data[var$12];
+                                                                        var$15 = var$18 + var$15 * var$16 - var$11;
+                                                                        var$16 = var$19 + var$16 * var$17 - var$10;
+                                                                        if (!(jl_Math_hypot(var$15, var$16) < 0.08)) {
+                                                                            var$17 = 1.0;
+                                                                            d: {
+                                                                                while (var$17 >= 0.0625) {
+                                                                                    var$0.$x0.data[var$4].data[var$8] = var$11 + var$15 * var$17;
+                                                                                    var$0.$y0.data[var$4].data[var$8] = var$10 + var$16 * var$17;
+                                                                                    if (cru_TautGeometry_valid0(var$0, var$4)) {
+                                                                                        var$7 = var$7 + jl_Math_hypot(var$0.$x0.data[var$4].data[var$8] - var$11, var$0.$y0.data[var$4].data[var$8] - var$10);
+                                                                                        var$9 = 1;
+                                                                                        break d;
+                                                                                    }
+                                                                                    var$17 = var$17 * 0.5;
+                                                                                }
+                                                                                var$9 = 0;
+                                                                            }
+                                                                            if (!var$9) {
+                                                                                var$0.$x0.data[var$4].data[var$8] = var$11;
+                                                                                var$0.$y0.data[var$4].data[var$8] = var$10;
+                                                                                cru_TautGeometry_valid0(var$0, var$4);
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    var$3 = (var$3 + 1) | 0;
+                                                                }
+                                                            }
+                                                            var$4 = (var$4 + 1) | 0;
+                                                        }
+                                                        if (var$7 < 0.1) break;
+                                                        var$5 = (var$5 + 1) | 0;
+                                                        var$4 = 0;
+                                                    }
+                                                }
+                                                cru_TautGeometry_writeRopes(var$0);
+                                                return 1;
+                                            },
+                                            cru_TautGeometry_relaxReference = var$0 => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6;
+                                                var$1 = var$0.$x0;
+                                                var$2 = var$0.$y0;
+                                                var$3 = var$0.$count;
+                                                cru_TautGeometry_deformLocally(var$0, 256);
+                                                if (!cru_TautGeometry_valid(var$0)) {
+                                                    var$0.$x0 = var$1;
+                                                    var$0.$y0 = var$2;
+                                                    var$0.$count = var$3;
+                                                    cru_TautGeometry_deformLocally(var$0, 1024);
+                                                }
+                                                a: {
+                                                    if (!cru_TautGeometry_valid(var$0)) {
+                                                        var$4 = 0;
+                                                        while (true) {
+                                                            if (var$4 >= 4) break a;
+                                                            var$5 = $rt_createDoubleArray(4).data;
+                                                            var$5[0] = 100.0;
+                                                            var$5[1] = -100.0;
+                                                            var$5[2] = 200.0;
+                                                            var$5[3] = -200.0;
+                                                            var$6 = var$5[var$4];
+                                                            var$0.$x0 = var$1;
+                                                            var$0.$y0 = var$2;
+                                                            var$0.$count = var$3;
+                                                            cru_TautGeometry_deformLocally0(var$0, 512, var$6);
+                                                            if (cru_TautGeometry_valid(var$0)) break;
+                                                            var$4 = (var$4 + 1) | 0;
+                                                        }
+                                                    }
+                                                }
+                                                if (cru_TautGeometry_valid(var$0)) {
+                                                    cru_TautGeometry_writeRopes(var$0);
+                                                    return;
+                                                }
+                                                $rt_throw(jl_IllegalStateException__init_($rt_s(30)));
+                                            },
+                                            cru_TautGeometry_tightenThroughCovers = (var$0, var$1) => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18;
+                                                var$2 = var$0.$x0.data[var$1].$clone0();
+                                                var$3 = var$0.$y0.data[var$1].$clone0();
+                                                var$4 = ju_ArrayList__init_();
+                                                var$4.$add(jl_Double_valueOf(0.0));
+                                                var$5 = 0;
+                                                while (var$5 < var$0.$hits.data.length) {
+                                                    if (cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$5), var$1)) var$4.$add(jl_Double_valueOf(var$0.$along.data[var$1].data[var$5]));
+                                                    var$5 = (var$5 + 1) | 0;
+                                                }
+                                                var$4 = var$4.$iterator();
+                                                while (true) {
+                                                    if (!var$4.$hasNext()) {
+                                                        cru_TautGeometry_valid0(var$0, var$1);
+                                                        return;
+                                                    }
+                                                    var$6 = var$4.$next().$doubleValue();
+                                                    var$5 = jl_Math_min0((var$0.$count - 2) | 0, var$6 | 0);
+                                                    var$7 = $rt_compare_less(var$6, 0.0);
+                                                    var$8 = !var$7 ? 0 : (var$5 + 1) | 0;
+                                                    if (var$8 >= ((var$0.$count - 1) | 0)) continue;
+                                                    var$9 = var$2.data;
+                                                    var$10 = var$3.data;
+                                                    var$11 = (var$5 + 1) | 0;
+                                                    var$12 = jl_Math_hypot(var$9[var$11] - var$9[var$5], var$10[var$11] - var$10[var$5]);
+                                                    var$13 = !var$7 ? 0.0 : jl_Math_min(0.999999, var$6 - var$5 + 1.0 / jl_Math_max(1.0, var$12));
+                                                    var$12 = var$9[var$5];
+                                                    var$14 = 1.0 - var$13;
+                                                    var$12 = var$12 * var$14 + var$9[var$11] * var$13;
+                                                    var$6 = var$10[var$5];
+                                                    var$15 = var$10[var$11];
+                                                    var$11 = var$8;
+                                                    while (true) {
+                                                        var$5 = (var$0.$count - 1) | 0;
+                                                        if (var$11 >= var$5) break;
+                                                        var$16 = ((var$11 - var$8) | 0) / ((var$5 - var$8) | 0);
+                                                        var$17 = var$0.$x0.data[var$1].data;
+                                                        var$18 = 1.0 - var$16;
+                                                        var$17[var$11] = var$12 * var$18 + var$9[var$5] * var$16;
+                                                        var$0.$y0.data[var$1].data[var$11] = var$18 * (var$6 * var$14 + var$15 * var$13) + var$10[var$5] * var$16;
+                                                        var$11 = (var$11 + 1) | 0;
+                                                    }
+                                                    if (cru_TautGeometry_valid0(var$0, var$1)) break;
+                                                    jl_System_fastArraycopy(var$2, 0, var$0.$x0.data[var$1], 0, var$0.$count);
+                                                    jl_System_fastArraycopy(var$3, 0, var$0.$y0.data[var$1], 0, var$0.$count);
+                                                }
+                                            },
+                                            cru_TautGeometry_valid = var$0 => {
+                                                return cru_TautGeometry_valid0(var$0, -1);
+                                            },
+                                            cru_TautGeometry_valid0 = (var$0, var$1) => {
+                                                let var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21;
+                                                var$2 = 0;
+                                                while (true) {
+                                                    if (var$2 >= 6) {
+                                                        var$2 = 0;
+                                                        a: while (true) {
+                                                            if (var$2 >= 6) {
+                                                                var$1 = 0;
+                                                                while (true) {
+                                                                    var$3 = var$0.$hits.data;
+                                                                    if (var$1 >= var$3.length) {
+                                                                        var$1 = 0;
+                                                                        b: while (true) {
+                                                                            if (var$1 >= 6) {
+                                                                                c: {
+                                                                                    if (var$0.$clearance > 0.0) {
+                                                                                        var$1 = 0;
+                                                                                        while (true) {
+                                                                                            if (var$1 >= var$0.$hits.data.length) break c;
+                                                                                            var$2 = (var$1 + 1) | 0;
+                                                                                            var$4 = var$2;
+                                                                                            while (var$4 < var$0.$hits.data.length) {
+                                                                                                var$3 = var$0.$cx.data;
+                                                                                                var$5 = var$3[var$1];
+                                                                                                var$6 = var$3[var$4];
+                                                                                                var$3 = var$0.$cy.data;
+                                                                                                if (jl_Math_hypot(var$5 - var$6, var$3[var$1] - var$3[var$4]) < var$0.$clearance) return 0;
+                                                                                                var$4 = (var$4 + 1) | 0;
+                                                                                            }
+                                                                                            var$1 = var$2;
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                                return 1;
+                                                                            }
+                                                                            var$5 = -1.0;
+                                                                            var$2 = 0;
+                                                                            while (var$2 < var$0.$hits.data.length) {
+                                                                                if (cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$2), var$1)) {
+                                                                                    var$6 = var$0.$along.data[var$1].data[var$2];
+                                                                                    if (var$6 <= var$5 + 1.0e-7) break b;
+                                                                                    var$5 = var$6;
+                                                                                }
+                                                                                var$2 = (var$2 + 1) | 0;
+                                                                            }
+                                                                            var$1 = (var$1 + 1) | 0;
+                                                                        }
+                                                                        return 0;
+                                                                    }
+                                                                    if (var$3[var$1] != 1) break;
+                                                                    var$1 = (var$1 + 1) | 0;
+                                                                }
+                                                                return 0;
+                                                            }
+                                                            d: {
+                                                                if (!var$0.$g.$awarded.data[var$2]) {
+                                                                    var$7 = (var$2 + 1) | 0;
+                                                                    while (true) {
+                                                                        if (var$7 >= 6) break d;
+                                                                        if (!var$0.$g.$awarded.data[var$7] && !(var$1 >= 0 && var$2 != var$1 && var$7 != var$1)) {
+                                                                            var$8 = 0;
+                                                                            while (var$8 < var$0.$hits.data.length) {
+                                                                                if (cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$8), var$2) && cru_GameModel$Knot_touches(var$0.$g.$knots.$get(var$8), var$7)) var$0.$hits.data[var$8] = 0;
+                                                                                var$8 = (var$8 + 1) | 0;
+                                                                            }
+                                                                            var$9 = var$0.$pairFirst.data[var$2].data[var$7];
+                                                                            var$8 = 0;
+                                                                            while (var$8 < ((var$0.$count - 1) | 0)) {
+                                                                                var$10 = 0;
+                                                                                while (var$10 < ((var$0.$count - 1) | 0)) {
+                                                                                    e: {
+                                                                                        var$3 = var$0.$y0.data[var$2].data;
+                                                                                        var$5 = var$3[var$8];
+                                                                                        var$11 = (var$8 + 1) | 0;
+                                                                                        var$5 = jl_Math_max(var$5, var$3[var$11]);
+                                                                                        var$3 = var$0.$y0.data[var$7].data;
+                                                                                        var$6 = var$3[var$10];
+                                                                                        var$12 = (var$10 + 1) | 0;
+                                                                                        if (!(var$5 < jl_Math_min(var$6, var$3[var$12]))) {
+                                                                                            var$3 = var$0.$y0.data[var$2].data;
+                                                                                            var$13 = jl_Math_min(var$3[var$8], var$3[var$11]);
+                                                                                            var$3 = var$0.$y0.data[var$7].data;
+                                                                                            if (!(var$13 > jl_Math_max(var$3[var$10], var$3[var$12]))) {
+                                                                                                var$3 = var$0.$x0.data[var$2].data;
+                                                                                                var$5 = jl_Math_max(var$3[var$8], var$3[var$11]);
+                                                                                                var$3 = var$0.$x0.data[var$7].data;
+                                                                                                if (!(var$5 < jl_Math_min(var$3[var$10], var$3[var$12]))) {
+                                                                                                    var$3 = var$0.$x0.data[var$2].data;
+                                                                                                    var$5 = jl_Math_min(var$3[var$8], var$3[var$11]);
+                                                                                                    var$3 = var$0.$x0.data[var$7].data;
+                                                                                                    if (!(var$5 > jl_Math_max(var$3[var$10], var$3[var$12]))) {
+                                                                                                        var$3 = var$0.$x0.data;
+                                                                                                        var$14 = var$3[var$2].data;
+                                                                                                        var$5 = var$14[var$11] - var$14[var$8];
+                                                                                                        var$14 = var$0.$y0.data;
+                                                                                                        var$15 = var$14[var$2].data;
+                                                                                                        var$6 = var$15[var$11] - var$15[var$8];
+                                                                                                        var$3 = var$3[var$7].data;
+                                                                                                        var$13 = var$3[var$12] - var$3[var$10];
+                                                                                                        var$3 = var$14[var$7].data;
+                                                                                                        var$16 = var$3[var$12] - var$3[var$10];
+                                                                                                        var$17 = var$5 * var$16 - var$6 * var$13;
+                                                                                                        if (!(jl_Math_abs(var$17) < 1.0e-8)) {
+                                                                                                            var$3 = var$0.$x0.data;
+                                                                                                            var$18 = var$3[var$7].data[var$10];
+                                                                                                            var$3 = var$3[var$2].data;
+                                                                                                            var$18 = var$18 - var$3[var$8];
+                                                                                                            var$14 = var$0.$y0.data;
+                                                                                                            var$19 = var$14[var$7].data[var$10];
+                                                                                                            var$14 = var$14[var$2].data;
+                                                                                                            var$19 = var$19 - var$14[var$8];
+                                                                                                            var$16 = (var$16 * var$18 - var$13 * var$19) / var$17;
+                                                                                                            var$17 = (var$18 * var$6 - var$19 * var$5) / var$17;
+                                                                                                            if (!(var$16 < 0.0) && !(var$16 >= 1.0) && !(var$17 < 0.0) && !(var$17 >= 1.0)) {
+                                                                                                                if (var$9 < 0) return 0;
+                                                                                                                var$15 = var$0.$hits.data;
+                                                                                                                var$15[var$9] = (var$15[var$9] + 1) | 0;
+                                                                                                                var$20 = var$0.$along.data;
+                                                                                                                var$20[var$2].data[var$9] = var$8 + var$16;
+                                                                                                                var$20[var$7].data[var$9] = var$10 + var$17;
+                                                                                                                var$0.$cx.data[var$9] = var$3[var$8] + var$5 * var$16;
+                                                                                                                var$0.$cy.data[var$9] = var$14[var$8] + var$16 * var$6;
+                                                                                                                var$9 = (var$9 + 1) | 0;
+                                                                                                                while (true) {
+                                                                                                                    if (var$9 >= var$0.$g.$knots.$size()) {
+                                                                                                                        var$9 = -1;
+                                                                                                                        break e;
+                                                                                                                    }
+                                                                                                                    var$21 = var$0.$g.$knots.$get(var$9);
+                                                                                                                    if (var$21.$a == var$2 && var$21.$b == var$7) break;
+                                                                                                                    var$9 = (var$9 + 1) | 0;
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                    var$10 = var$12;
+                                                                                }
+                                                                                var$8 = (var$8 + 1) | 0;
+                                                                            }
+                                                                            if (var$9 >= 0) break a;
+                                                                        }
+                                                                        var$7 = (var$7 + 1) | 0;
+                                                                    }
+                                                                }
+                                                            }
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        return 0;
+                                                    }
+                                                    if (!var$0.$g.$awarded.data[var$2] && !(var$1 >= 0 && var$2 != var$1) && cru_GameModel_selfIntersects(var$0.$x0.data[var$2], var$0.$y0.data[var$2], var$0.$count)) break;
+                                                    var$2 = (var$2 + 1) | 0;
+                                                }
+                                                return 0;
+                                            };
+                                        function ju_AbstractList$1() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$index = 0;
+                                            a.$modCount3 = 0;
+                                            a.$size2 = 0;
+                                            a.$removeIndex = 0;
+                                            a.$this$0 = null;
+                                        }
+                                        let ju_AbstractList$1__init_ = ($this, $this$0) => {
+                                            $this.$this$0 = $this$0;
+                                            jl_Object__init_($this);
+                                            $this.$modCount3 = $this.$this$0.$modCount;
+                                            $this.$size2 = $this.$this$0.$size();
+                                            $this.$removeIndex = -1;
+                                        },
+                                            ju_AbstractList$1__init_0 = var_0 => {
+                                                let var_1 = new ju_AbstractList$1();
+                                                ju_AbstractList$1__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_AbstractList$1_hasNext = $this => {
+                                                return $this.$index >= $this.$size2 ? 0 : 1;
+                                            },
+                                            ju_AbstractList$1_next = $this => {
+                                                let var$1, var$2;
+                                                ju_AbstractList$1_checkConcurrentModification($this);
+                                                $this.$removeIndex = $this.$index;
+                                                var$1 = $this.$this$0;
+                                                var$2 = $this.$index;
+                                                $this.$index = (var$2 + 1) | 0;
+                                                return var$1.$get(var$2);
+                                            },
+                                            ju_AbstractList$1_remove = $this => {
+                                                if ($this.$removeIndex < 0) $rt_throw(jl_IllegalStateException__init_2());
+                                                ju_AbstractList$1_checkConcurrentModification($this);
+                                                $this.$this$0.$remove0($this.$removeIndex);
+                                                $this.$modCount3 = $this.$this$0.$modCount;
+                                                if ($this.$removeIndex < $this.$index) $this.$index = ($this.$index - 1) | 0;
+                                                $this.$size2 = ($this.$size2 - 1) | 0;
+                                                $this.$removeIndex = -1;
+                                            },
+                                            ju_AbstractList$1_checkConcurrentModification = $this => {
+                                                if ($this.$modCount3 == $this.$this$0.$modCount) return;
+                                                $rt_throw(ju_ConcurrentModificationException__init_());
+                                            };
+                                        function ju_AbstractMap$SimpleEntry() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$key = null;
+                                            a.$value1 = null;
+                                        }
+                                        let ju_AbstractMap$SimpleEntry__init_ = ($this, $key, $value) => {
+                                            jl_Object__init_($this);
+                                            $this.$key = $key;
+                                            $this.$value1 = $value;
+                                        },
+                                            ju_AbstractMap$SimpleEntry__init_0 = (var_0, var_1) => {
+                                                let var_2 = new ju_AbstractMap$SimpleEntry();
+                                                ju_AbstractMap$SimpleEntry__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            ju_AbstractMap$SimpleEntry_getValue = $this => {
+                                                return $this.$value1;
+                                            },
+                                            ju_AbstractMap$SimpleEntry_setValue = ($this, $value) => {
+                                                let $old;
+                                                $old = $this.$value1;
+                                                $this.$value1 = $value;
+                                                return $old;
+                                            },
+                                            ju_AbstractMap$SimpleEntry_getKey = $this => {
+                                                return $this.$key;
+                                            },
+                                            ju_AbstractMap$SimpleEntry_equals = ($this, $obj) => {
+                                                let $entry;
+                                                if ($this === $obj) return 1;
+                                                if (!$rt_isInstance($obj, ju_Map$Entry)) return 0;
+                                                $entry = $obj;
+                                                return ju_Objects_equals($this.$key, $entry.$getKey()) && ju_Objects_equals($this.$value1, $entry.$getValue()) ? 1 : 0;
+                                            },
+                                            ju_Queue = $rt_classWithoutFields(0),
+                                            ju_Deque = $rt_classWithoutFields(0);
+                                        function ju_ArrayDeque() {
+                                            let a = this;
+                                            ju_AbstractCollection.call(a);
+                                            a.$version = 0;
+                                            a.$array0 = null;
+                                            a.$head = 0;
+                                            a.$tail = 0;
+                                        }
+                                        let ju_ArrayDeque__init_0 = $this => {
+                                            ju_ArrayDeque__init_($this, 8);
+                                        },
+                                            ju_ArrayDeque__init_1 = () => {
+                                                let var_0 = new ju_ArrayDeque();
+                                                ju_ArrayDeque__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_ArrayDeque__init_ = ($this, $numElements) => {
+                                                ju_AbstractCollection__init_($this);
+                                                $this.$array0 = $rt_createArray(jl_Object, ($numElements + 1) | 0);
+                                            },
+                                            ju_ArrayDeque__init_2 = var_0 => {
+                                                let var_1 = new ju_ArrayDeque();
+                                                ju_ArrayDeque__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_ArrayDeque_addLast = ($this, $e) => {
+                                                ju_Objects_requireNonNull($e);
+                                                ju_ArrayDeque_ensureCapacity($this, ($this.$size() + 1) | 0);
+                                                $this.$array0.data[$this.$tail] = $e;
+                                                $this.$tail = ju_ArrayDeque_modInc($this.$tail, $this.$array0.data.length);
+                                                $this.$version = ($this.$version + 1) | 0;
+                                            },
+                                            ju_ArrayDeque_removeFirst = $this => {
+                                                let $value;
+                                                $value = $this.$pollFirst();
+                                                if ($value !== null) return $value;
+                                                $rt_throw(ju_NoSuchElementException__init_());
+                                            },
+                                            ju_ArrayDeque_pollFirst = $this => {
+                                                let $result;
+                                                if ($this.$head == $this.$tail) return null;
+                                                $result = $this.$array0.data[$this.$head];
+                                                $this.$array0.data[$this.$head] = null;
+                                                $this.$head = ju_ArrayDeque_modInc($this.$head, $this.$array0.data.length);
+                                                $this.$version = ($this.$version + 1) | 0;
+                                                return $result;
+                                            },
+                                            ju_ArrayDeque_add = ($this, $e) => {
+                                                $this.$addLast($e);
+                                                return 1;
+                                            },
+                                            ju_ArrayDeque_remove = $this => {
+                                                return $this.$removeFirst();
+                                            },
+                                            ju_ArrayDeque_size = $this => {
+                                                return $this.$tail >= $this.$head ? ($this.$tail - $this.$head) | 0 : ((($this.$array0.data.length - $this.$head) | 0) + $this.$tail) | 0;
+                                            },
+                                            ju_ArrayDeque_isEmpty = $this => {
+                                                return $this.$head != $this.$tail ? 0 : 1;
+                                            },
+                                            ju_ArrayDeque_modInc = ($i, $mod) => {
+                                                let var$3;
+                                                var$3 = ($i + 1) | 0;
+                                                if (var$3 == $mod) var$3 = 0;
+                                                return var$3;
+                                            },
+                                            ju_ArrayDeque_ensureCapacity = ($this, $capacity) => {
+                                                let $newArraySize, $newArray, $j, $i, var$6, var$7, var$8;
+                                                if ($capacity < $this.$array0.data.length) return;
+                                                $newArraySize = jl_Math_max0(($this.$array0.data.length * 2) | 0, ((((($capacity * 3) | 0) / 2) | 0) + 1) | 0);
+                                                if ($newArraySize < 1) $newArraySize = 2147483647;
+                                                $newArray = $rt_createArray(jl_Object, $newArraySize);
+                                                $j = 0;
+                                                if ($this.$head <= $this.$tail) {
+                                                    $i = $this.$head;
+                                                    while ($i < $this.$tail) {
+                                                        var$6 = $newArray.data;
+                                                        var$7 = ($j + 1) | 0;
+                                                        var$6[$j] = $this.$array0.data[$i];
+                                                        $i = ($i + 1) | 0;
+                                                        $j = var$7;
+                                                    }
+                                                } else {
+                                                    $i = $this.$head;
+                                                    while ($i < $this.$array0.data.length) {
+                                                        var$8 = $newArray.data;
+                                                        var$7 = ($j + 1) | 0;
+                                                        var$8[$j] = $this.$array0.data[$i];
+                                                        $i = ($i + 1) | 0;
+                                                        $j = var$7;
+                                                    }
+                                                    $i = 0;
+                                                    while ($i < $this.$tail) {
+                                                        var$6 = $newArray.data;
+                                                        var$7 = ($j + 1) | 0;
+                                                        var$6[$j] = $this.$array0.data[$i];
+                                                        $i = ($i + 1) | 0;
+                                                        $j = var$7;
+                                                    }
+                                                }
+                                                $this.$head = 0;
+                                                $this.$tail = $j;
+                                                $this.$array0 = $newArray;
+                                            },
+                                            jl_IllegalStateException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_IllegalStateException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_IllegalStateException__init_2 = () => {
+                                                let var_0 = new jl_IllegalStateException();
+                                                jl_IllegalStateException__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            jl_IllegalStateException__init_1 = ($this, $message) => {
+                                                jl_RuntimeException__init_0($this, $message);
+                                            },
+                                            jl_IllegalStateException__init_ = var_0 => {
+                                                let var_1 = new jl_IllegalStateException();
+                                                jl_IllegalStateException__init_1(var_1, var_0);
+                                                return var_1;
+                                            };
+                                        function cru_GameModel$Rope() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$cornerCount = 0;
+                                            a.$corners = null;
+                                            a.$endX = 0.0;
+                                            a.$endY = 0.0;
+                                            a.$id = 0;
+                                            a.$layer = 0;
+                                            a.$length1 = null;
+                                            a.$monotonic = 0;
+                                            a.$motionReady = 0;
+                                            a.$motionV = null;
+                                            a.$motionX = null;
+                                            a.$motionY0 = null;
+                                            a.$ripple = 0.0;
+                                            a.$rippleV = 0.0;
+                                            a.$seedX = null;
+                                            a.$seedY = null;
+                                            a.$slot = 0;
+                                            a.$x = null;
+                                            a.$y = null;
+                                            a.$z = null;
+                                        }
+                                        let cru_GameModel$Rope__init_ = (var$0, var$1, var$2) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$x = $rt_createDoubleArray(128);
+                                            var$0.$y = $rt_createDoubleArray(128);
+                                            var$0.$z = $rt_createDoubleArray(128);
+                                            var$0.$length1 = $rt_createDoubleArray(127);
+                                            var$0.$motionX = $rt_createDoubleArray(128);
+                                            var$0.$motionY0 = $rt_createDoubleArray(128);
+                                            var$0.$motionV = $rt_createDoubleArray(128);
+                                            var$0.$seedX = $rt_createDoubleArray(128);
+                                            var$0.$seedY = $rt_createDoubleArray(128);
+                                            var$0.$corners = $rt_createIntArray(128);
+                                            var$0.$id = var$1;
+                                            var$0.$slot = var$2;
+                                        },
+                                            cru_GameModel$Rope__init_0 = (var_0, var_1) => {
+                                                let var_2 = new cru_GameModel$Rope();
+                                                cru_GameModel$Rope__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            jlr_Array = $rt_classWithoutFields(),
+                                            jlr_Array_getLength = $array => {
+                                                let $cls;
+                                                $cls = jl_Class_getClassInfo(jl_Object_getClass($array));
+                                                if ($cls[$rt_meta].itemType !== null) return $rt_arrayLength($array);
+                                                $rt_throw(jl_IllegalArgumentException__init_());
+                                            },
+                                            jlr_Array_newInstance = ($componentType, $length) => {
+                                                let $cls;
+                                                if ($componentType === null) $rt_throw(jl_NullPointerException__init_2());
+                                                if ($componentType === $rt_cls($rt_voidcls)) $rt_throw(jl_IllegalArgumentException__init_());
+                                                if ($length < 0) $rt_throw(jl_NegativeArraySizeException__init_0());
+                                                $cls = jl_Class_getClassInfo($componentType);
+                                                return otrr_ClassInfo_newArrayInstance($cls, $length);
+                                            };
+                                        function otcit_DoubleAnalyzer$Result() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$mantissa = Long_ZERO;
+                                            a.$exponent = 0;
+                                            a.$sign0 = 0;
+                                        }
+                                        let otcit_DoubleAnalyzer$Result__init_0 = $this => {
+                                            jl_Object__init_($this);
+                                        },
+                                            otcit_DoubleAnalyzer$Result__init_ = () => {
+                                                let var_0 = new otcit_DoubleAnalyzer$Result();
+                                                otcit_DoubleAnalyzer$Result__init_0(var_0);
+                                                return var_0;
+                                            };
+                                        function ju_Random() {
+                                            jl_Object.call(this);
+                                            this.$seed = Long_ZERO;
+                                        }
+                                        let ju_Random__init_0 = $this => {
+                                            ju_Random__init_($this, Long_fromNumber(jl_Math_random() * 2.81474976710656e14 - 1.0));
+                                        },
+                                            ju_Random__init_1 = () => {
+                                                let var_0 = new ju_Random();
+                                                ju_Random__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Random__init_ = ($this, $seed) => {
+                                                jl_Object__init_($this);
+                                                $this.$setSeed($seed);
+                                            },
+                                            ju_Random__init_2 = var_0 => {
+                                                let var_1 = new ju_Random();
+                                                ju_Random__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_Random_setSeed = ($this, $seed) => {
+                                                $this.$seed = Long_and(Long_xor($seed, Long_create(3740067437, 5)), Long_create(4294967295, 65535));
+                                            },
+                                            ju_Random_nextInt = $this => {
+                                                return $this.$next0(32);
+                                            },
+                                            ju_Random_next = ($this, $bits) => {
+                                                let $newSeed;
+                                                $newSeed = Long_and(Long_add(Long_mul($this.$seed, Long_create(3740067437, 5)), Long_fromInt(11)), Long_create(4294967295, 65535));
+                                                $this.$seed = $newSeed;
+                                                return Long_lo(Long_shr($newSeed, (48 - $bits) | 0));
+                                            },
+                                            jl_NullPointerException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_NullPointerException__init_ = ($this, $message) => {
+                                                jl_RuntimeException__init_0($this, $message);
+                                            },
+                                            jl_NullPointerException__init_1 = var_0 => {
+                                                let var_1 = new jl_NullPointerException();
+                                                jl_NullPointerException__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_NullPointerException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_NullPointerException__init_2 = () => {
+                                                let var_0 = new jl_NullPointerException();
+                                                jl_NullPointerException__init_0(var_0);
+                                                return var_0;
+                                            };
+                                        function jl_ThreadLocal() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$map = null;
+                                            a.$initialized = 0;
+                                            a.$value5 = null;
+                                        }
+                                        let jl_ThreadLocal_NULL = null,
+                                            jl_ThreadLocal_$callClinit = () => {
+                                                jl_ThreadLocal_$callClinit = $rt_eraseClinit(jl_ThreadLocal);
+                                                jl_ThreadLocal__clinit_();
+                                            },
+                                            jl_ThreadLocal__init_ = $this => {
+                                                jl_ThreadLocal_$callClinit();
+                                                jl_Object__init_($this);
+                                            },
+                                            jl_ThreadLocal__init_0 = () => {
+                                                let var_0 = new jl_ThreadLocal();
+                                                jl_ThreadLocal__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_ThreadLocal_get = $this => {
+                                                let $key, $value;
+                                                if (jl_ThreadLocal_isInMainThread()) {
+                                                    if (!$this.$initialized) {
+                                                        $this.$value5 = $this.$initialValue();
+                                                        $this.$initialized = 1;
+                                                    }
+                                                    jl_ThreadLocal_cleanupMap($this);
+                                                    return $this.$value5;
+                                                }
+                                                $key = jl_Thread_currentThread0().$key1;
+                                                jl_ThreadLocal_initMap($this);
+                                                $value = $this.$map.$get1($key);
+                                                if ($value === null) {
+                                                    $value = $this.$initialValue();
+                                                    $this.$map.$put($key, $value !== null ? $value : jl_ThreadLocal_NULL);
+                                                } else if ($value === jl_ThreadLocal_NULL) $value = null;
+                                                jl_ThreadLocal_cleanupMap($this);
+                                                return $value;
+                                            },
+                                            jl_ThreadLocal_initMap = $this => {
+                                                if ($this.$map === null) $this.$map = ju_WeakHashMap__init_1();
+                                            },
+                                            jl_ThreadLocal_cleanupMap = $this => {
+                                                if ($this.$map !== null && $this.$map.$isEmpty()) $this.$map = null;
+                                            },
+                                            jl_ThreadLocal_isInMainThread = () => {
+                                                jl_ThreadLocal_$callClinit();
+                                                return jl_Thread_currentThread0() !== jl_Thread_getMainThread() ? 0 : 1;
+                                            },
+                                            jl_ThreadLocal__clinit_ = () => {
+                                                jl_ThreadLocal_NULL = jl_Object__init_0();
+                                            },
+                                            cru_GameModel$1 = $rt_classWithoutFields(jl_ThreadLocal),
+                                            cru_GameModel$1__init_ = var$0 => {
+                                                jl_ThreadLocal__init_(var$0);
+                                            },
+                                            cru_GameModel$1__init_0 = () => {
+                                                let var_0 = new cru_GameModel$1();
+                                                cru_GameModel$1__init_(var_0);
+                                                return var_0;
+                                            },
+                                            cru_GameModel$1_initialValue = var$0 => {
+                                                return cru_GameModel$SelfScan__init_1(null);
+                                            },
+                                            cru_GameModel$1_initialValue0 = var$0 => {
+                                                return var$0.$initialValue0();
+                                            },
+                                            otr_EventQueue$Event = $rt_classWithoutFields(0),
+                                            otci_IntegerUtil = $rt_classWithoutFields(),
+                                            otci_IntegerUtil_toUnsignedLogRadixString = ($value, $radixLog2) => {
+                                                let $radix, $mask, $sz, $chars, $pos, $target, var$9, $target_0;
+                                                if (!$value) return $rt_s(31);
+                                                $radix = 1 << $radixLog2;
+                                                $mask = ($radix - 1) | 0;
+                                                $sz = (((((((32 - jl_Integer_numberOfLeadingZeros($value)) | 0) + $radixLog2) | 0) - 1) | 0) / $radixLog2) | 0;
+                                                $chars = $rt_createCharArray($sz);
+                                                $pos = $rt_imul(($sz - 1) | 0, $radixLog2);
+                                                $target = 0;
+                                                while ($pos >= 0) {
+                                                    var$9 = $chars.data;
+                                                    $target_0 = ($target + 1) | 0;
+                                                    var$9[$target] = jl_Character_forDigit((($value >>> $pos) | 0) & $mask, $radix);
+                                                    $pos = ($pos - $radixLog2) | 0;
+                                                    $target = $target_0;
+                                                }
+                                                return jl_String__init_3($chars);
+                                            },
+                                            jl_ThreadInterruptHandler = $rt_classWithoutFields(0),
+                                            otp_PlatformRunnable = $rt_classWithoutFields(0),
+                                            oti_AsyncCallback = $rt_classWithoutFields(0),
+                                            jlr_ReferenceQueue$RemoveCallback = $rt_classWithoutFields(),
+                                            jl_Thread$UncaughtExceptionHandler = $rt_classWithoutFields(0),
+                                            jl_DefaultUncaughtExceptionHandler = $rt_classWithoutFields(),
+                                            jl_DefaultUncaughtExceptionHandler__init_ = $this => {
+                                                jl_Object__init_($this);
+                                            },
+                                            jl_DefaultUncaughtExceptionHandler__init_0 = () => {
+                                                let var_0 = new jl_DefaultUncaughtExceptionHandler();
+                                                jl_DefaultUncaughtExceptionHandler__init_(var_0);
+                                                return var_0;
+                                            },
+                                            jl_Math = $rt_classWithoutFields(),
+                                            jl_Math_sin = var$1 => {
+                                                return Math.sin(var$1);
+                                            },
+                                            jl_Math_cos = var$1 => {
+                                                return Math.cos(var$1);
+                                            },
+                                            jl_Math_exp = var$1 => {
+                                                return Math.exp(var$1);
+                                            },
+                                            jl_Math_sqrt = var$1 => {
+                                                return Math.sqrt(var$1);
+                                            },
+                                            jl_Math_ceil = var$1 => {
+                                                return Math.ceil(var$1);
+                                            },
+                                            jl_Math_floor = var$1 => {
+                                                return Math.floor(var$1);
+                                            },
+                                            jl_Math_round = var$1 => {
+                                                return Long_fromNumber(var$1 + jl_Math_signum(var$1) * 0.5);
+                                            },
+                                            jl_Math_random = () => {
+                                                return jl_Math_randomImpl();
+                                            },
+                                            jl_Math_randomImpl = () => {
+                                                return Math.random();
+                                            },
+                                            jl_Math_min0 = ($a, $b) => {
+                                                if ($a < $b) $b = $a;
+                                                return $b;
+                                            },
+                                            jl_Math_max0 = ($a, $b) => {
+                                                if ($a > $b) $b = $a;
+                                                return $b;
+                                            },
+                                            jl_Math_minImpl = (var$1, var$2) => {
+                                                return Math.min(var$1, var$2);
+                                            },
+                                            jl_Math_min = (var$1, var$2) => {
+                                                return jl_Math_minImpl(var$1, var$2);
+                                            },
+                                            jl_Math_maxImpl = (var$1, var$2) => {
+                                                return Math.max(var$1, var$2);
+                                            },
+                                            jl_Math_max = (var$1, var$2) => {
+                                                return jl_Math_maxImpl(var$1, var$2);
+                                            },
+                                            jl_Math_abs0 = $n => {
+                                                if ($n < 0) $n = -$n | 0;
+                                                return $n;
+                                            },
+                                            jl_Math_absImpl = var$1 => {
+                                                return Math.abs(var$1);
+                                            },
+                                            jl_Math_abs = var$1 => {
+                                                return jl_Math_absImpl(var$1);
+                                            },
+                                            jl_Math_sign = var$1 => {
+                                                return Math.sign(var$1);
+                                            },
+                                            jl_Math_signum = var$1 => {
+                                                return jl_Math_sign(var$1);
+                                            },
+                                            jl_Math_hypot = ($x, $y) => {
+                                                return jl_Math_sqrt($x * $x + $y * $y);
+                                            };
+                                        function cru_GameModel$Crossing() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$a0 = 0;
+                                            a.$b0 = 0;
+                                            a.$ia = 0;
+                                            a.$ib = 0;
+                                            a.$over0 = 0;
+                                            a.$sa = 0.0;
+                                            a.$sb = 0.0;
+                                            a.$ta = 0.0;
+                                            a.$tb = 0.0;
+                                            a.$x1 = 0.0;
+                                            a.$y1 = 0.0;
+                                        }
+                                        let cru_GameModel$Crossing__init_ = (var$0, var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$a0 = var$1;
+                                            var$0.$b0 = var$2;
+                                            var$0.$ia = var$3;
+                                            var$0.$ib = var$4;
+                                            var$0.$x1 = var$5;
+                                            var$0.$y1 = var$6;
+                                            var$0.$sa = var$7;
+                                            var$0.$sb = var$8;
+                                            var$0.$ta = (var$3 + var$7) / 127.0;
+                                            var$0.$tb = (var$4 + var$8) / 127.0;
+                                        },
+                                            cru_GameModel$Crossing__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7) => {
+                                                let var_8 = new cru_GameModel$Crossing();
+                                                cru_GameModel$Crossing__init_(var_8, var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7);
+                                                return var_8;
+                                            },
+                                            cru_GameModel$Crossing_under = var$0 => {
+                                                let var$1, var$2;
+                                                var$1 = var$0.$over0;
+                                                var$2 = var$0.$a0;
+                                                if (var$1 == var$2) var$2 = var$0.$b0;
+                                                return var$2;
+                                            },
+                                            cru_EngineBridge = $rt_classWithoutFields(),
+                                            cru_EngineBridge_game = null,
+                                            cru_EngineBridge_snapshot = null,
+                                            cru_EngineBridge_$callClinit = () => {
+                                                cru_EngineBridge_$callClinit = $rt_eraseClinit(cru_EngineBridge);
+                                                cru_EngineBridge__clinit_();
+                                            },
+                                            cru_EngineBridge_stateCode = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel$State_$callClinit();
+                                                if (var$1 === cru_GameModel$State_READY) return 0;
+                                                if (var$1 === cru_GameModel$State_PLAYING) return 1;
+                                                if (var$1 !== cru_GameModel$State_WON) return 3;
+                                                return 2;
+                                            },
+                                            cru_EngineBridge_modeCode = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel$Mode_$callClinit();
+                                                if (var$1 === cru_GameModel$Mode_TIMED) return 0;
+                                                if (var$1 === cru_GameModel$Mode_STOPWATCH) return 1;
+                                                if (var$1 !== cru_GameModel$Mode_GUIDED) return 3;
+                                                return 2;
+                                            },
+                                            cru_EngineBridge_modeFromCode = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                if (!var$1) {
+                                                    cru_GameModel$Mode_$callClinit();
+                                                    return cru_GameModel$Mode_TIMED;
+                                                }
+                                                if (var$1 == 1) {
+                                                    cru_GameModel$Mode_$callClinit();
+                                                    return cru_GameModel$Mode_STOPWATCH;
+                                                }
+                                                if (var$1 != 2) {
+                                                    cru_GameModel$Mode_$callClinit();
+                                                    return cru_GameModel$Mode_LAYERED;
+                                                }
+                                                cru_GameModel$Mode_$callClinit();
+                                                return cru_GameModel$Mode_GUIDED;
+                                            },
+                                            cru_EngineBridge_prepare = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_prepare(cru_EngineBridge_game, var$1);
+                                            },
+                                            cru_EngineBridge_setMode = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_game.$mode = cru_EngineBridge_modeFromCode(var$1);
+                                            },
+                                            cru_EngineBridge_getMode = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_EngineBridge_modeCode(cru_EngineBridge_game.$mode);
+                                            },
+                                            cru_EngineBridge_start = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_start(cru_EngineBridge_game);
+                                            },
+                                            cru_EngineBridge_getState = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_EngineBridge_stateCode(cru_EngineBridge_game.$state);
+                                            },
+                                            cru_EngineBridge_grab = (var$1, var$2) => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GameModel_grab(cru_EngineBridge_game, var$1, var$2);
+                                            },
+                                            cru_EngineBridge_drag = (var$1, var$2) => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_drag(cru_EngineBridge_game, var$1, var$2);
+                                            },
+                                            cru_EngineBridge_release = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GameModel_release(cru_EngineBridge_game);
+                                            },
+                                            cru_EngineBridge_cancelDrag = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_cancelDrag(cru_EngineBridge_game);
+                                            },
+                                            cru_EngineBridge_tick = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_tick(cru_EngineBridge_game, var$1);
+                                            },
+                                            cru_EngineBridge_physics = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_physics(cru_EngineBridge_game, var$1);
+                                            },
+                                            cru_EngineBridge_guideHint = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GameModel_guideHint(cru_EngineBridge_game);
+                                            },
+                                            cru_EngineBridge_awardWords = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GameModel_awardWords(cru_EngineBridge_game);
+                                            },
+                                            cru_EngineBridge_word = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_GameModel_$callClinit();
+                                                return cru_GameModel_WORDS.data[var$1];
+                                            },
+                                            cru_EngineBridge_slotX = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GameModel_slotX(var$1);
+                                            },
+                                            cru_EngineBridge_topX = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GameModel_topX(var$1);
+                                            },
+                                            cru_EngineBridge_routeIds = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GuideRoutes_ids(cru_EngineBridge_game.$mode, cru_EngineBridge_game.$layout);
+                                            },
+                                            cru_EngineBridge_routeHoles = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_GuideRoutes_holes(cru_EngineBridge_game.$mode, cru_EngineBridge_game.$layout);
+                                            },
+                                            cru_EngineBridge_slots = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_ReferenceLayouts_$callClinit();
+                                                return cru_ReferenceLayouts_SLOTS.data[cru_EngineBridge_game.$layout];
+                                            },
+                                            cru_EngineBridge_modeName = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                switch (var$1) {
+                                                    case 0:
+                                                        break;
+                                                    case 1:
+                                                        return $rt_s(32);
+                                                    case 2:
+                                                        return $rt_s(33);
+                                                    default:
+                                                        return $rt_s(34);
+                                                }
+                                                return $rt_s(35);
+                                            },
+                                            cru_EngineBridge_putRope = var$1 => {
+                                                let var$2, var$3, var$4, var$5;
+                                                cru_EngineBridge_$callClinit();
+                                                var$2 = cru_EngineBridge_game.$ropes.data[var$1];
+                                                var$3 = (64 + ((var$1 * 264) | 0)) | 0;
+                                                jl_System_fastArraycopy(var$2.$x, 0, cru_EngineBridge_snapshot, var$3, 128);
+                                                jl_System_fastArraycopy(var$2.$y, 0, cru_EngineBridge_snapshot, (var$3 + 128) | 0, 128);
+                                                cru_EngineBridge_snapshot.data[(var$3 + 256) | 0] = var$2.$endX;
+                                                cru_EngineBridge_snapshot.data[(var$3 + 257) | 0] = var$2.$endY;
+                                                cru_EngineBridge_snapshot.data[(var$3 + 258) | 0] = var$2.$slot;
+                                                cru_EngineBridge_snapshot.data[(var$3 + 259) | 0] = var$2.$layer;
+                                                cru_EngineBridge_snapshot.data[(var$3 + 260) | 0] = var$2.$ripple;
+                                                cru_EngineBridge_snapshot.data[(var$3 + 261) | 0] = var$2.$rippleV;
+                                                var$4 = cru_EngineBridge_snapshot;
+                                                var$1 = (var$3 + 262) | 0;
+                                                var$4.data[var$1] = !var$2.$motionReady ? 0.0 : 1.0;
+                                                var$4 = cru_EngineBridge_snapshot;
+                                                var$1 = (var$3 + 263) | 0;
+                                                var$5 = !var$2.$monotonic ? 0.0 : 1.0;
+                                                var$4.data[var$1] = var$5;
+                                            },
+                                            cru_EngineBridge_frame = () => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7;
+                                                cru_EngineBridge_$callClinit();
+                                                var$1 = 0;
+                                                while (var$1 < cru_EngineBridge_snapshot.data.length) {
+                                                    cru_EngineBridge_snapshot.data[var$1] = 0.0;
+                                                    var$1 = (var$1 + 1) | 0;
+                                                }
+                                                cru_EngineBridge_snapshot.data[0] = cru_EngineBridge_stateCode(cru_EngineBridge_game.$state);
+                                                cru_EngineBridge_snapshot.data[1] = cru_EngineBridge_modeCode(cru_EngineBridge_game.$mode);
+                                                cru_EngineBridge_snapshot.data[2] = cru_EngineBridge_game.$layout;
+                                                cru_EngineBridge_snapshot.data[3] = cru_EngineBridge_game.$selected;
+                                                cru_EngineBridge_snapshot.data[4] = cru_EngineBridge_game.$moves;
+                                                cru_EngineBridge_snapshot.data[5] = cru_GameModel_awardCount(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[6] = cru_EngineBridge_game.$elapsed;
+                                                cru_EngineBridge_snapshot.data[7] = cru_EngineBridge_game.$finishTime;
+                                                cru_EngineBridge_snapshot.data[8] = cru_EngineBridge_game.$guideStep;
+                                                var$2 = cru_EngineBridge_snapshot;
+                                                var$2.data[9] = !cru_EngineBridge_game.$guideOffRoute ? 0.0 : 1.0;
+                                                cru_EngineBridge_snapshot.data[10] = cru_GameModel_guideCount(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[11] = cru_GameModel_guideRope(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[12] = cru_GameModel_guideHole(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[13] = cru_GameModel_pendingSlot(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[14] = cru_GameModel_socketProgress(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[15] = cru_GameModel_pendingPickup(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[16] = cru_GameModel_pickupProgress(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[17] = cru_GameModel_dragResistance(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[18] = cru_GameModel_maximumStretch(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[19] = cru_GameModel_pointerX(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[20] = cru_GameModel_pointerY(cru_EngineBridge_game);
+                                                cru_EngineBridge_snapshot.data[21] = cru_EngineBridge_game.$winner;
+                                                cru_EngineBridge_snapshot.data[22] = cru_EngineBridge_game.$contacts;
+                                                cru_EngineBridge_snapshot.data[23] = cru_EngineBridge_game.$drags;
+                                                var$2 = cru_EngineBridge_snapshot;
+                                                var$3 = !cru_EngineBridge_game.$gestureActive ? 0.0 : 1.0;
+                                                var$2.data[24] = var$3;
+                                                var$1 = 0;
+                                                while (var$1 < 6) {
+                                                    var$2 = cru_EngineBridge_snapshot;
+                                                    var$4 = (25 + var$1) | 0;
+                                                    var$3 = !cru_EngineBridge_game.$awarded.data[var$1] ? 0.0 : 1.0;
+                                                    var$2.data[var$4] = var$3;
+                                                    var$1 = (var$1 + 1) | 0;
+                                                }
+                                                var$1 = 0;
+                                                while (var$1 < 6) {
+                                                    var$2 = cru_EngineBridge_snapshot;
+                                                    var$4 = (31 + var$1) | 0;
+                                                    var$3 = !cru_EngineBridge_game.$blocked.data[var$1] ? 0.0 : 1.0;
+                                                    var$2.data[var$4] = var$3;
+                                                    var$1 = (var$1 + 1) | 0;
+                                                }
+                                                var$1 = 0;
+                                                while (var$1 < 6) {
+                                                    cru_EngineBridge_putRope(var$1);
+                                                    var$1 = (var$1 + 1) | 0;
+                                                }
+                                                var$1 = jl_Math_min0(64, cru_EngineBridge_game.$knots.$size());
+                                                cru_EngineBridge_snapshot.data[1648] = var$1;
+                                                var$4 = 0;
+                                                while (var$4 < var$1) {
+                                                    var$5 = cru_EngineBridge_game.$knots.$get(var$4);
+                                                    var$6 = (1649 + ((var$4 * 8) | 0)) | 0;
+                                                    cru_EngineBridge_snapshot.data[var$6] = var$5.$a;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 1) | 0] = var$5.$b;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 2) | 0] = var$5.$over;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 3) | 0] = var$5.$x2;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 4) | 0] = var$5.$y2;
+                                                    var$2 = cru_EngineBridge_snapshot;
+                                                    var$7 = (var$6 + 5) | 0;
+                                                    var$2.data[var$7] = !(isNaN(var$5.$motionY) ? 1 : 0) ? var$5.$motionY : -99999.0;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 6) | 0] = var$5.$level;
+                                                    var$2 = cru_EngineBridge_snapshot;
+                                                    var$6 = (var$6 + 7) | 0;
+                                                    var$3 = !var$5.$contact ? 0.0 : 1.0;
+                                                    var$2.data[var$6] = var$3;
+                                                    var$4 = (var$4 + 1) | 0;
+                                                }
+                                                var$1 = jl_Math_min0(64, cru_EngineBridge_game.$crossings.$size());
+                                                cru_EngineBridge_snapshot.data[2161] = var$1;
+                                                var$4 = 0;
+                                                while (var$4 < var$1) {
+                                                    var$5 = cru_EngineBridge_game.$crossings.$get(var$4);
+                                                    var$6 = (2162 + ((var$4 * 10) | 0)) | 0;
+                                                    cru_EngineBridge_snapshot.data[var$6] = var$5.$a0;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 1) | 0] = var$5.$b0;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 2) | 0] = var$5.$over0;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 3) | 0] = var$5.$ta;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 4) | 0] = var$5.$tb;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 5) | 0] = var$5.$x1;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 6) | 0] = var$5.$y1;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 7) | 0] = var$5.$ia;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 8) | 0] = var$5.$ib;
+                                                    cru_EngineBridge_snapshot.data[(var$6 + 9) | 0] = cru_GameModel$Crossing_under(var$5);
+                                                    var$4 = (var$4 + 1) | 0;
+                                                }
+                                                return cru_EngineBridge_snapshot;
+                                            },
+                                            cru_EngineBridge_main = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                            },
+                                            cru_EngineBridge__clinit_ = () => {
+                                                cru_EngineBridge_game = cru_GameModel__init_();
+                                                cru_EngineBridge_snapshot = $rt_createDoubleArray(4096);
+                                            },
+                                            cru_EngineBridge_prepare$exported$0 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_prepare(var$1);
+                                            },
+                                            cru_EngineBridge_setMode$exported$1 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_setMode(var$1);
+                                            },
+                                            cru_EngineBridge_getMode$exported$2 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_EngineBridge_getMode();
+                                            },
+                                            cru_EngineBridge_start$exported$3 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_start();
+                                            },
+                                            cru_EngineBridge_getState$exported$4 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_EngineBridge_getState();
+                                            },
+                                            cru_EngineBridge_grab$exported$5 = (var$1, var$2) => {
+                                                cru_EngineBridge_$callClinit();
+                                                return !!cru_EngineBridge_grab(var$1, var$2);
+                                            },
+                                            cru_EngineBridge_drag$exported$6 = (var$1, var$2) => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_drag(var$1, var$2);
+                                            },
+                                            cru_EngineBridge_release$exported$7 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return !!cru_EngineBridge_release();
+                                            },
+                                            cru_EngineBridge_cancelDrag$exported$8 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_cancelDrag();
+                                            },
+                                            cru_EngineBridge_tick$exported$9 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_tick(var$1);
+                                            },
+                                            cru_EngineBridge_physics$exported$10 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                cru_EngineBridge_physics(var$1);
+                                            },
+                                            cru_EngineBridge_guideHint$exported$11 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return $rt_ustr(cru_EngineBridge_guideHint());
+                                            },
+                                            cru_EngineBridge_awardWords$exported$12 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return $rt_ustr(cru_EngineBridge_awardWords());
+                                            },
+                                            cru_EngineBridge_word$exported$13 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                return $rt_ustr(cru_EngineBridge_word(var$1));
+                                            },
+                                            cru_EngineBridge_slotX$exported$14 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_EngineBridge_slotX(var$1);
+                                            },
+                                            cru_EngineBridge_topX$exported$15 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                return cru_EngineBridge_topX(var$1);
+                                            };
+                                        let cru_EngineBridge_routeIds$exported$16 = () => {
+                                            cru_EngineBridge_$callClinit();
+                                            return otji_JS_wrap(cru_EngineBridge_routeIds());
+                                        },
+                                            cru_EngineBridge_routeHoles$exported$17 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return otji_JS_wrap(cru_EngineBridge_routeHoles());
+                                            },
+                                            cru_EngineBridge_slots$exported$18 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return otji_JS_wrap(cru_EngineBridge_slots());
+                                            },
+                                            cru_EngineBridge_modeName$exported$19 = var$1 => {
+                                                cru_EngineBridge_$callClinit();
+                                                return $rt_ustr(cru_EngineBridge_modeName(var$1));
+                                            },
+                                            cru_EngineBridge_frame$exported$20 = () => {
+                                                cru_EngineBridge_$callClinit();
+                                                return otji_JS_wrap0(cru_EngineBridge_frame());
+                                            },
+                                            cru_EngineSupport = $rt_classWithoutFields(),
+                                            cru_EngineSupport_newInstance = (var$1, var$2) => {
+                                                var$2 = var$2.data;
+                                                return $rt_createDoubleMultiArray([var$2[1], var$2[0]]);
+                                            },
+                                            otji_JS = $rt_classWithoutFields(),
+                                            otji_JS_wrap = $array => {
+                                                let var$2, var$3, $result, $i, var$6;
+                                                if ($array === null) return null;
+                                                var$2 = $array.data;
+                                                var$3 = var$2.length;
+                                                $result = new Int32Array(var$3);
+                                                $i = 0;
+                                                while ($i < var$3) {
+                                                    var$6 = var$2[$i];
+                                                    $result[$i] = var$6;
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                return $result;
+                                            },
+                                            otji_JS_wrap0 = $array => {
+                                                let var$2, var$3, $result, $i, var$6;
+                                                if ($array === null) return null;
+                                                var$2 = $array.data;
+                                                var$3 = var$2.length;
+                                                $result = new Float64Array(var$3);
+                                                $i = 0;
+                                                while ($i < var$3) {
+                                                    var$6 = var$2[$i];
+                                                    $result[$i] = var$6;
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                return $result;
+                                            };
+                                        function ju_TreeMap$EntryIterator() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$modCount4 = 0;
+                                            a.$owner0 = null;
+                                            a.$path = null;
+                                            a.$last = null;
+                                            a.$to0 = null;
+                                            a.$toChecked0 = 0;
+                                            a.$toIncluded0 = 0;
+                                            a.$depth = 0;
+                                            a.$reverse = 0;
+                                        }
+                                        let ju_TreeMap$EntryIterator__init_ = ($this, $owner, $path, $to, $toChecked, $toIncluded, $reverse) => {
+                                            let var$7, var$8;
+                                            jl_Object__init_($this);
+                                            $this.$owner0 = $owner;
+                                            $this.$modCount4 = $owner.$modCount1;
+                                            var$7 = $owner.$root === null ? 0 : $owner.$root.$height0;
+                                            var$8 = $path.data;
+                                            $this.$path = ju_Arrays_copyOf($path, var$7);
+                                            $this.$depth = var$8.length;
+                                            $this.$to0 = $to;
+                                            $this.$toChecked0 = $toChecked;
+                                            $this.$toIncluded0 = $toIncluded;
+                                            $this.$reverse = $reverse;
+                                            ju_TreeMap$EntryIterator_checkFinished($this);
+                                        },
+                                            ju_TreeMap$EntryIterator__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5) => {
+                                                let var_6 = new ju_TreeMap$EntryIterator();
+                                                ju_TreeMap$EntryIterator__init_(var_6, var_0, var_1, var_2, var_3, var_4, var_5);
+                                                return var_6;
+                                            },
+                                            ju_TreeMap$EntryIterator_hasNext = $this => {
+                                                return $this.$depth <= 0 ? 0 : 1;
+                                            },
+                                            ju_TreeMap$EntryIterator_next = $this => {
+                                                let var$1, var$2, $node, $down, var$5;
+                                                if ($this.$modCount4 != $this.$owner0.$modCount1) $rt_throw(ju_ConcurrentModificationException__init_());
+                                                if (!$this.$depth) $rt_throw(ju_NoSuchElementException__init_());
+                                                a: {
+                                                    var$1 = $this.$path.data;
+                                                    var$2 = ($this.$depth - 1) | 0;
+                                                    $this.$depth = var$2;
+                                                    $node = var$1[var$2];
+                                                    $this.$last = $node;
+                                                    $down = $node.$down($this.$reverse);
+                                                    if ($down !== null)
+                                                        while (true) {
+                                                            if ($down === null) break a;
+                                                            var$1 = $this.$path.data;
+                                                            var$5 = $this.$depth;
+                                                            $this.$depth = (var$5 + 1) | 0;
+                                                            var$1[var$5] = $down;
+                                                            $down = $down.$forward($this.$reverse);
+                                                        }
+                                                }
+                                                ju_TreeMap$EntryIterator_checkFinished($this);
+                                                return $this.$last;
+                                            },
+                                            ju_TreeMap$EntryIterator_checkFinished = $this => {
+                                                let $cmp;
+                                                if ($this.$toChecked0 && $this.$depth) {
+                                                    $cmp = $this.$owner0.$comparator.$compare($this.$path.data[($this.$depth - 1) | 0].$getKey(), $this.$to0);
+                                                    if ($this.$reverse) $cmp = -$cmp | 0;
+                                                    if (!$this.$toIncluded0) {
+                                                        if ($cmp >= 0) $this.$depth = 0;
+                                                    } else if ($cmp > 0) $this.$depth = 0;
+                                                    return;
+                                                }
+                                            },
+                                            ju_TreeMap$EntryIterator_next0 = $this => {
+                                                return $this.$next1();
+                                            },
+                                            ju_Objects = $rt_classWithoutFields(),
+                                            ju_Objects_equals = ($a, $b) => {
+                                                if ($a === $b) return 1;
+                                                return $a !== null ? $a.$equals1($b) : $b !== null ? 0 : 1;
+                                            },
+                                            ju_Objects_requireNonNull = $obj => {
+                                                return ju_Objects_requireNonNull0($obj, $rt_s(36));
+                                            },
+                                            ju_Objects_requireNonNull0 = ($obj, $message) => {
+                                                if ($obj !== null) return $obj;
+                                                $rt_throw(jl_NullPointerException__init_1($message));
+                                            },
+                                            ju_Objects_checkFromIndexSize = ($fromIndex, $size, $length) => {
+                                                if ($fromIndex >= 0 && $size >= 0 && $size <= (($length - $fromIndex) | 0)) return $fromIndex;
+                                                $rt_throw(jl_IndexOutOfBoundsException__init_());
+                                            };
+                                        function ju_TreeMap$TreeNode() {
+                                            let a = this;
+                                            ju_AbstractMap$SimpleEntry.call(a);
+                                            a.$left = null;
+                                            a.$right = null;
+                                            a.$height0 = 0;
+                                            a.$size1 = 0;
+                                        }
+                                        let ju_TreeMap$TreeNode__init_ = ($this, $key) => {
+                                            ju_AbstractMap$SimpleEntry__init_($this, $key, null);
+                                            $this.$height0 = 1;
+                                            $this.$size1 = 1;
+                                        },
+                                            ju_TreeMap$TreeNode__init_0 = var_0 => {
+                                                let var_1 = new ju_TreeMap$TreeNode();
+                                                ju_TreeMap$TreeNode__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_TreeMap$TreeNode_balance = $this => {
+                                                let $factor;
+                                                $factor = $this.$factor();
+                                                if ($factor == 2) {
+                                                    if ($this.$right.$factor() < 0) $this.$right = $this.$right.$rotateRight();
+                                                    return $this.$rotateLeft();
+                                                }
+                                                if ($factor != -2) return $this;
+                                                if ($this.$left.$factor() > 0) $this.$left = $this.$left.$rotateLeft();
+                                                return $this.$rotateRight();
+                                            },
+                                            ju_TreeMap$TreeNode_factor = $this => {
+                                                return (($this.$right === null ? 0 : $this.$right.$height0) - ($this.$left === null ? 0 : $this.$left.$height0)) | 0;
+                                            },
+                                            ju_TreeMap$TreeNode_rotateRight = $this => {
+                                                let $left;
+                                                $left = $this.$left;
+                                                $this.$left = $left.$right;
+                                                $left.$right = $this;
+                                                $this.$fix();
+                                                $left.$fix();
+                                                return $left;
+                                            },
+                                            ju_TreeMap$TreeNode_rotateLeft = $this => {
+                                                let $right;
+                                                $right = $this.$right;
+                                                $this.$right = $right.$left;
+                                                $right.$left = $this;
+                                                $this.$fix();
+                                                $right.$fix();
+                                                return $right;
+                                            },
+                                            ju_TreeMap$TreeNode_fix = $this => {
+                                                let var$1, var$2;
+                                                var$1 = $this.$right === null ? 0 : $this.$right.$height0;
+                                                var$2 = $this.$left === null ? 0 : $this.$left.$height0;
+                                                $this.$height0 = (jl_Math_max0(var$1, var$2) + 1) | 0;
+                                                $this.$size1 = 1;
+                                                if ($this.$left !== null) $this.$size1 = ($this.$size1 + $this.$left.$size1) | 0;
+                                                if ($this.$right !== null) $this.$size1 = ($this.$size1 + $this.$right.$size1) | 0;
+                                            },
+                                            ju_TreeMap$TreeNode_forward = ($this, $reverse) => {
+                                                return $reverse ? $this.$right : $this.$left;
+                                            },
+                                            ju_TreeMap$TreeNode_down = ($this, $reverse) => {
+                                                return $reverse ? $this.$left : $this.$right;
+                                            };
+                                        function ju_MapEntry() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$key0 = null;
+                                            a.$value3 = null;
+                                        }
+                                        let ju_MapEntry__init_ = ($this, $theKey, $theValue) => {
+                                            jl_Object__init_($this);
+                                            $this.$key0 = $theKey;
+                                            $this.$value3 = $theValue;
+                                        },
+                                            ju_MapEntry__init_0 = (var_0, var_1) => {
+                                                let var_2 = new ju_MapEntry();
+                                                ju_MapEntry__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            };
+                                        function ju_HashMap$HashEntry() {
+                                            let a = this;
+                                            ju_MapEntry.call(a);
+                                            a.$origKeyHash = 0;
+                                            a.$next3 = null;
+                                        }
+                                        let ju_HashMap$HashEntry__init_ = ($this, $theKey, $hash) => {
+                                            ju_MapEntry__init_($this, $theKey, null);
+                                            $this.$origKeyHash = $hash;
+                                        },
+                                            ju_HashMap$HashEntry__init_0 = (var_0, var_1) => {
+                                                let var_2 = new ju_HashMap$HashEntry();
+                                                ju_HashMap$HashEntry__init_(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            jlr_Type = $rt_classWithoutFields(0),
+                                            ju_Comparator$NaturalOrder = $rt_classWithoutFields(),
+                                            ju_Comparator$NaturalOrder_INSTANCE = null,
+                                            ju_Comparator$NaturalOrder_$callClinit = () => {
+                                                ju_Comparator$NaturalOrder_$callClinit = $rt_eraseClinit(ju_Comparator$NaturalOrder);
+                                                ju_Comparator$NaturalOrder__clinit_();
+                                            },
+                                            ju_Comparator$NaturalOrder__init_ = $this => {
+                                                ju_Comparator$NaturalOrder_$callClinit();
+                                                jl_Object__init_($this);
+                                            },
+                                            ju_Comparator$NaturalOrder__init_0 = () => {
+                                                let var_0 = new ju_Comparator$NaturalOrder();
+                                                ju_Comparator$NaturalOrder__init_(var_0);
+                                                return var_0;
+                                            },
+                                            ju_Comparator$NaturalOrder_compare = ($this, $o1, $o2) => {
+                                                return $o1.$compareTo1($o2);
+                                            },
+                                            ju_Comparator$NaturalOrder_instance = () => {
+                                                ju_Comparator$NaturalOrder_$callClinit();
+                                                return ju_Comparator$NaturalOrder_INSTANCE;
+                                            },
+                                            ju_Comparator$NaturalOrder__clinit_ = () => {
+                                                ju_Comparator$NaturalOrder_INSTANCE = ju_Comparator$NaturalOrder__init_0();
+                                            },
+                                            jl_ArrayStoreException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_ArrayStoreException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_ArrayStoreException__init_ = () => {
+                                                let var_0 = new jl_ArrayStoreException();
+                                                jl_ArrayStoreException__init_0(var_0);
+                                                return var_0;
+                                            };
+                                        function ju_TreeMap$EntrySet() {
+                                            let a = this;
+                                            ju_AbstractSet.call(a);
+                                            a.$modCount5 = 0;
+                                            a.$owner = null;
+                                            a.$from = null;
+                                            a.$fromIncluded = 0;
+                                            a.$fromChecked = 0;
+                                            a.$to = null;
+                                            a.$toIncluded = 0;
+                                            a.$toChecked = 0;
+                                            a.$reverse0 = 0;
+                                        }
+                                        let ju_TreeMap$EntrySet__init_ = ($this, $owner, $from, $fromIncluded, $fromChecked, $to, $toIncluded, $toChecked, $reverse) => {
+                                            ju_AbstractSet__init_($this);
+                                            $this.$modCount5 = -1;
+                                            $this.$owner = $owner;
+                                            $this.$from = $from;
+                                            $this.$fromIncluded = $fromIncluded;
+                                            $this.$fromChecked = $fromChecked;
+                                            $this.$to = $to;
+                                            $this.$toIncluded = $toIncluded;
+                                            $this.$toChecked = $toChecked;
+                                            $this.$reverse0 = $reverse;
+                                        },
+                                            ju_TreeMap$EntrySet__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7) => {
+                                                let var_8 = new ju_TreeMap$EntrySet();
+                                                ju_TreeMap$EntrySet__init_(var_8, var_0, var_1, var_2, var_3, var_4, var_5, var_6, var_7);
+                                                return var_8;
+                                            },
+                                            ju_TreeMap$EntrySet_iterator = $this => {
+                                                return $this.$reverse0 ? ju_TreeMap$EntrySet_descendingIterator($this) : ju_TreeMap$EntrySet_ascendingIterator($this);
+                                            },
+                                            ju_TreeMap$EntrySet_ascendingIterator = $this => {
+                                                let $fromPath;
+                                                $fromPath = !$this.$fromChecked ? $this.$owner.$pathToFirst(0) : !$this.$fromIncluded ? $this.$owner.$pathToNext($this.$from, 0) : $this.$owner.$pathToExactOrNext($this.$from, 0);
+                                                return ju_TreeMap$EntryIterator__init_0($this.$owner, $fromPath, $this.$to, $this.$toChecked, $this.$toIncluded, 0);
+                                            },
+                                            ju_TreeMap$EntrySet_descendingIterator = $this => {
+                                                let $toPath;
+                                                $toPath = !$this.$toChecked ? $this.$owner.$pathToFirst(1) : !$this.$toIncluded ? $this.$owner.$pathToNext($this.$to, 1) : $this.$owner.$pathToExactOrNext($this.$to, 1);
+                                                return ju_TreeMap$EntryIterator__init_0($this.$owner, $toPath, $this.$from, $this.$fromChecked, $this.$fromIncluded, 1);
+                                            };
+                                        function ju_HashMap() {
+                                            let a = this;
+                                            ju_AbstractMap.call(a);
+                                            a.$elementCount0 = 0;
+                                            a.$elementData0 = null;
+                                            a.$modCount0 = 0;
+                                            a.$loadFactor0 = 0.0;
+                                            a.$threshold = 0;
+                                        }
+                                        let ju_HashMap_newElementArray = ($this, $s) => {
+                                            return $rt_createArray(ju_HashMap$HashEntry, $s);
+                                        },
+                                            ju_HashMap__init_1 = $this => {
+                                                ju_HashMap__init_($this, 16);
+                                            },
+                                            ju_HashMap__init_2 = () => {
+                                                let var_0 = new ju_HashMap();
+                                                ju_HashMap__init_1(var_0);
+                                                return var_0;
+                                            },
+                                            ju_HashMap__init_ = ($this, $capacity) => {
+                                                ju_HashMap__init_0($this, $capacity, 0.75);
+                                            },
+                                            ju_HashMap__init_3 = var_0 => {
+                                                let var_1 = new ju_HashMap();
+                                                ju_HashMap__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_HashMap_calculateCapacity = $x => {
+                                                let var$2, var$3;
+                                                if ($x >= 1073741824) return 1073741824;
+                                                if (!$x) return 16;
+                                                var$2 = ($x - 1) | 0;
+                                                var$3 = var$2 | (var$2 >> 1);
+                                                var$3 = var$3 | (var$3 >> 2);
+                                                var$3 = var$3 | (var$3 >> 4);
+                                                var$3 = var$3 | (var$3 >> 8);
+                                                var$3 = var$3 | (var$3 >> 16);
+                                                return (var$3 + 1) | 0;
+                                            },
+                                            ju_HashMap__init_0 = ($this, $capacity, $loadFactor) => {
+                                                let var$3;
+                                                ju_AbstractMap__init_($this);
+                                                if ($capacity >= 0 && $loadFactor > 0.0) {
+                                                    var$3 = ju_HashMap_calculateCapacity($capacity);
+                                                    $this.$elementCount0 = 0;
+                                                    $this.$elementData0 = $this.$newElementArray(var$3);
+                                                    $this.$loadFactor0 = $loadFactor;
+                                                    ju_HashMap_computeThreshold($this);
+                                                    return;
+                                                }
+                                                $rt_throw(jl_IllegalArgumentException__init_());
+                                            },
+                                            ju_HashMap__init_4 = (var_0, var_1) => {
+                                                let var_2 = new ju_HashMap();
+                                                ju_HashMap__init_0(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            ju_HashMap_computeThreshold = $this => {
+                                                $this.$threshold = ($this.$elementData0.data.length * $this.$loadFactor0) | 0;
+                                            },
+                                            ju_HashMap_containsKey = ($this, $key) => {
+                                                let $m;
+                                                $m = ju_HashMap_entryByKey($this, $key);
+                                                return $m === null ? 0 : 1;
+                                            },
+                                            ju_HashMap_entryByKey = ($this, $key) => {
+                                                let $m, $hash, $index;
+                                                if ($key === null) $m = ju_HashMap_findNullKeyEntry($this);
+                                                else {
+                                                    $hash = $key.$hashCode();
+                                                    $index = $hash & (($this.$elementData0.data.length - 1) | 0);
+                                                    $m = ju_HashMap_findNonNullKeyEntry($this, $key, $index, $hash);
+                                                }
+                                                return $m;
+                                            },
+                                            ju_HashMap_findNonNullKeyEntry = ($this, $key, $index, $keyHash) => {
+                                                let $m;
+                                                $m = $this.$elementData0.data[$index];
+                                                while ($m !== null && !($m.$origKeyHash == $keyHash && ju_HashMap_areEqualKeys($key, $m.$key0))) {
+                                                    $m = $m.$next3;
+                                                }
+                                                return $m;
+                                            },
+                                            ju_HashMap_findNullKeyEntry = $this => {
+                                                let $m;
+                                                $m = $this.$elementData0.data[0];
+                                                while ($m !== null && $m.$key0 !== null) {
+                                                    $m = $m.$next3;
+                                                }
+                                                return $m;
+                                            },
+                                            ju_HashMap_put = ($this, $key, $value) => {
+                                                return ju_HashMap_putImpl($this, $key, $value);
+                                            },
+                                            ju_HashMap_putImpl = ($this, $key, $value) => {
+                                                let $entry, var$4, $hash, $index, $result;
+                                                if ($key === null) {
+                                                    $entry = ju_HashMap_findNullKeyEntry($this);
+                                                    if ($entry === null) {
+                                                        $this.$modCount0 = ($this.$modCount0 + 1) | 0;
+                                                        $entry = ju_HashMap_createHashedEntry($this, null, 0, 0);
+                                                        var$4 = ($this.$elementCount0 + 1) | 0;
+                                                        $this.$elementCount0 = var$4;
+                                                        if (var$4 > $this.$threshold) $this.$rehash();
+                                                    }
+                                                } else {
+                                                    $hash = $key.$hashCode();
+                                                    $index = $hash & (($this.$elementData0.data.length - 1) | 0);
+                                                    $entry = ju_HashMap_findNonNullKeyEntry($this, $key, $index, $hash);
+                                                    if ($entry === null) {
+                                                        $this.$modCount0 = ($this.$modCount0 + 1) | 0;
+                                                        $entry = ju_HashMap_createHashedEntry($this, $key, $index, $hash);
+                                                        var$4 = ($this.$elementCount0 + 1) | 0;
+                                                        $this.$elementCount0 = var$4;
+                                                        if (var$4 > $this.$threshold) $this.$rehash();
+                                                    }
+                                                }
+                                                $result = $entry.$value3;
+                                                $entry.$value3 = $value;
+                                                return $result;
+                                            },
+                                            ju_HashMap_createHashedEntry = ($this, $key, $index, $hash) => {
+                                                let $entry;
+                                                $entry = ju_HashMap$HashEntry__init_0($key, $hash);
+                                                $entry.$next3 = $this.$elementData0.data[$index];
+                                                $this.$elementData0.data[$index] = $entry;
+                                                return $entry;
+                                            },
+                                            ju_HashMap_rehash = ($this, $capacity) => {
+                                                let $length, $newData, $i, $entry, var$6, $index, $next;
+                                                $length = ju_HashMap_calculateCapacity(!$capacity ? 1 : $capacity << 1);
+                                                $newData = $this.$newElementArray($length);
+                                                $i = 0;
+                                                while ($i < $this.$elementData0.data.length) {
+                                                    $entry = $this.$elementData0.data[$i];
+                                                    $this.$elementData0.data[$i] = null;
+                                                    while ($entry !== null) {
+                                                        var$6 = $newData.data;
+                                                        $index = $entry.$origKeyHash & (($length - 1) | 0);
+                                                        $next = $entry.$next3;
+                                                        $entry.$next3 = var$6[$index];
+                                                        var$6[$index] = $entry;
+                                                        $entry = $next;
+                                                    }
+                                                    $i = ($i + 1) | 0;
+                                                }
+                                                $this.$elementData0 = $newData;
+                                                ju_HashMap_computeThreshold($this);
+                                            },
+                                            ju_HashMap_rehash0 = $this => {
+                                                $this.$rehash0($this.$elementData0.data.length);
+                                            },
+                                            ju_HashMap_areEqualKeys = ($key1, $key2) => {
+                                                return $key1 !== $key2 && !$key1.$equals1($key2) ? 0 : 1;
+                                            },
+                                            otji_JSWrapper = $rt_classWithoutFields();
+                                        function ju_HashSet() {
+                                            ju_AbstractSet.call(this);
+                                            this.$backingMap = null;
+                                        }
+                                        let ju_HashSet__init_0 = $this => {
+                                            ju_HashSet__init_($this, ju_HashMap__init_2());
+                                        },
+                                            ju_HashSet__init_1 = () => {
+                                                let var_0 = new ju_HashSet();
+                                                ju_HashSet__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_HashSet__init_ = ($this, $backingMap) => {
+                                                ju_AbstractSet__init_($this);
+                                                $this.$backingMap = $backingMap;
+                                            },
+                                            ju_HashSet__init_2 = var_0 => {
+                                                let var_1 = new ju_HashSet();
+                                                ju_HashSet__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_HashSet_add = ($this, $object) => {
+                                                return $this.$backingMap.$put($object, $this) !== null ? 0 : 1;
+                                            },
+                                            ju_HashSet_contains = ($this, $object) => {
+                                                return $this.$backingMap.$containsKey($object);
+                                            },
+                                            cru_GuideRoutes = $rt_classWithoutFields(),
+                                            cru_GuideRoutes_AWARDS = null,
+                                            cru_GuideRoutes_HOLES = null,
+                                            cru_GuideRoutes_IDS = null,
+                                            cru_GuideRoutes_LAYER_HOLES = null,
+                                            cru_GuideRoutes_LAYER_IDS = null,
+                                            cru_GuideRoutes_X = null,
+                                            cru_GuideRoutes_$callClinit = () => {
+                                                cru_GuideRoutes_$callClinit = $rt_eraseClinit(cru_GuideRoutes);
+                                                cru_GuideRoutes__clinit_();
+                                            },
+                                            cru_GuideRoutes__clinit_ = () => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8;
+                                                var$1 = $rt_createIntArrayFromData([5, 2, 1, 0, 1, 5, 0, 3, 2, 5, 4, 0]);
+                                                var$2 = $rt_createIntArrayFromData([1, 3, 0, 3, 0, 3, 4, 2, 5, 3, 4, 5, 3, 0, 1, 0, 5, 4, 3, 2, 1, 0]);
+                                                var$3 = $rt_createArray($rt_arraycls($rt_intcls), 3);
+                                                var$4 = var$3.data;
+                                                var$4[0] = $rt_createIntArrayFromData([3, 4, 3, 5, 0, 3, 5, 4, 0, 5, 1, 2, 1, 3, 0]);
+                                                var$4[1] = var$1;
+                                                var$4[2] = var$2;
+                                                cru_GuideRoutes_LAYER_IDS = var$3;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_intcls), 3);
+                                                var$5 = var$1.data;
+                                                var$5[0] = $rt_createIntArrayFromData([6, 7, 5, 6, 3, 2, 4, 5, 7, 6, 4, 3, 1, 4, 0]);
+                                                var$5[1] = $rt_createIntArrayFromData([7, 6, 5, 4, 1, 5, 7, 4, 2, 6, 5, 0]);
+                                                var$5[2] = $rt_createIntArrayFromData([7, 2, 1, 0, 6, 2, 1, 0, 5, 4, 3, 2, 1, 4, 6, 7, 5, 4, 3, 2, 1, 0]);
+                                                cru_GuideRoutes_LAYER_HOLES = var$1;
+                                                var$1 = $rt_createIntArrayFromData([3, 1, 5, 4, 3, 5, 4, 3, 4, 0, 2, 3, 1, 0]);
+                                                var$2 = $rt_createIntArrayFromData([3, 0, 3, 1, 3, 1, 4, 5, 2, 3, 4, 5, 3, 5, 4, 3, 2, 0]);
+                                                var$3 = $rt_createArray($rt_arraycls($rt_intcls), 3);
+                                                var$5 = var$3.data;
+                                                var$5[0] = var$1;
+                                                var$5[1] = $rt_createIntArrayFromData([5, 2, 3, 4, 1, 0, 1, 5, 0, 2, 5, 0]);
+                                                var$5[2] = var$2;
+                                                cru_GuideRoutes_IDS = var$3;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_intcls), 3);
+                                                var$5 = var$1.data;
+                                                var$5[0] = $rt_createIntArrayFromData([6, 7, 1, 3, 4, 5, 6, 1, 4, 6, 2, 3, 1, 0]);
+                                                var$5[1] = $rt_createIntArrayFromData([7, 6, 4, 5, 3, 2, 1, 3, 7, 2, 6, 0]);
+                                                var$5[2] = $rt_createIntArrayFromData([7, 6, 0, 7, 2, 1, 0, 5, 7, 4, 2, 3, 0, 5, 4, 3, 2, 0]);
+                                                cru_GuideRoutes_HOLES = var$1;
+                                                cru_GuideRoutes_X = $rt_createArray($rt_arraycls($rt_doublecls), 3);
+                                                cru_GuideRoutes_AWARDS = $rt_createArray($rt_arraycls($rt_intcls), 3);
+                                                var$6 = 0;
+                                                while (var$6 < 3) {
+                                                    var$3 = cru_GuideRoutes_X.data;
+                                                    var$1 = cru_GuideRoutes_IDS.data;
+                                                    var$3[var$6] = $rt_createDoubleArray(var$1[var$6].data.length);
+                                                    cru_GuideRoutes_AWARDS.data[var$6] = $rt_createIntArray(var$1[var$6].data.length);
+                                                    var$7 = 0;
+                                                    while (true) {
+                                                        var$1 = cru_GuideRoutes_IDS.data;
+                                                        if (var$7 >= var$1[var$6].data.length) break;
+                                                        cru_GuideRoutes_X.data[var$6].data[var$7] = cru_GameModel_slotX(cru_GuideRoutes_HOLES.data[var$6].data[var$7]);
+                                                        var$2 = cru_GuideRoutes_AWARDS.data[var$6];
+                                                        var$8 = var$7 != ((var$1[var$6].data.length - 1) | 0) ? 0 : 63;
+                                                        var$2.data[var$7] = var$8;
+                                                        var$7 = (var$7 + 1) | 0;
+                                                    }
+                                                    var$6 = (var$6 + 1) | 0;
+                                                }
+                                            },
+                                            cru_GuideRoutes_holes = (var$1, var$2) => {
+                                                cru_GuideRoutes_$callClinit();
+                                                cru_GameModel$Mode_$callClinit();
+                                                return var$1 !== cru_GameModel$Mode_LAYERED ? cru_GuideRoutes_HOLES.data[var$2] : cru_GuideRoutes_LAYER_HOLES.data[var$2];
+                                            },
+                                            cru_GuideRoutes_ids = (var$1, var$2) => {
+                                                cru_GuideRoutes_$callClinit();
+                                                cru_GameModel$Mode_$callClinit();
+                                                return var$1 !== cru_GameModel$Mode_LAYERED ? cru_GuideRoutes_IDS.data[var$2] : cru_GuideRoutes_LAYER_IDS.data[var$2];
+                                            },
+                                            otcit_DoubleAnalyzer = $rt_classWithoutFields(),
+                                            otcit_DoubleAnalyzer_MAX_MANTISSA = Long_ZERO,
+                                            otcit_DoubleAnalyzer_resultForLog10 = null,
+                                            otcit_DoubleAnalyzer_mantissa10Table = null,
+                                            otcit_DoubleAnalyzer_exp10Table = null,
+                                            otcit_DoubleAnalyzer_$callClinit = () => {
+                                                otcit_DoubleAnalyzer_$callClinit = $rt_eraseClinit(otcit_DoubleAnalyzer);
+                                                otcit_DoubleAnalyzer__clinit_();
+                                            },
+                                            otcit_DoubleAnalyzer_analyze = ($d, $result) => {
+                                                let $bits, $mantissa, $exponent, var$6, $decExponent, var$8, var$9, $binExponentCorrection, $mantissaShift, $decMantissa, var$13, var$14, var$15, $decMantissaHi, $decMantissaLow, $lowerPos, $upperPos, $posCmp;
+                                                otcit_DoubleAnalyzer_$callClinit();
+                                                $bits = jl_Double_doubleToLongBits($d);
+                                                $result.$sign0 = Long_eq(Long_and($bits, Long_create(0, 2147483648)), Long_ZERO) ? 0 : 1;
+                                                $mantissa = Long_and($bits, Long_create(4294967295, 1048575));
+                                                $exponent = Long_lo(Long_shr($bits, 52)) & 2047;
+                                                if (Long_eq($mantissa, Long_ZERO) && !$exponent) {
+                                                    $result.$mantissa = Long_ZERO;
+                                                    $result.$exponent = 0;
+                                                    return;
+                                                }
+                                                if ($exponent) var$6 = Long_or($mantissa, Long_create(0, 1048576));
+                                                else {
+                                                    var$6 = Long_shl($mantissa, 1);
+                                                    while (Long_eq(Long_and(var$6, Long_create(0, 1048576)), Long_ZERO)) {
+                                                        var$6 = Long_shl(var$6, 1);
+                                                        $exponent = ($exponent + -1) | 0;
+                                                    }
+                                                }
+                                                $decExponent = ju_Arrays_binarySearch(otcit_DoubleAnalyzer_exp10Table, ($exponent << 16) >> 16);
+                                                if ($decExponent < 0) $decExponent = -$decExponent | 0;
+                                                var$8 = otcit_DoubleAnalyzer_exp10Table.data;
+                                                var$9 = ($decExponent + 1) | 0;
+                                                $binExponentCorrection = ($exponent - var$8[var$9]) | 0;
+                                                $mantissaShift = (12 + $binExponentCorrection) | 0;
+                                                $decMantissa = otcit_DoubleAnalyzer_mulAndShiftRight(var$6, otcit_DoubleAnalyzer_mantissa10Table.data[var$9], $mantissaShift);
+                                                if (Long_le($decMantissa, otcit_DoubleAnalyzer_MAX_MANTISSA)) {
+                                                    while (jl_Long_compareUnsigned($decMantissa, otcit_DoubleAnalyzer_MAX_MANTISSA) <= 0) {
+                                                        $decExponent = ($decExponent + -1) | 0;
+                                                        $decMantissa = Long_add(Long_mul($decMantissa, Long_fromInt(10)), Long_fromInt(9));
+                                                    }
+                                                    var$8 = otcit_DoubleAnalyzer_exp10Table.data;
+                                                    var$9 = ($decExponent + 1) | 0;
+                                                    var$13 = ($exponent - var$8[var$9]) | 0;
+                                                    $mantissaShift = (12 + var$13) | 0;
+                                                    $decMantissa = otcit_DoubleAnalyzer_mulAndShiftRight(var$6, otcit_DoubleAnalyzer_mantissa10Table.data[var$9], $mantissaShift);
+                                                }
+                                                var$14 = Long_shl(var$6, 1);
+                                                var$6 = Long_add(var$14, Long_fromInt(1));
+                                                var$8 = otcit_DoubleAnalyzer_mantissa10Table.data;
+                                                var$13 = ($decExponent + 1) | 0;
+                                                var$15 = var$8[var$13];
+                                                var$9 = ($mantissaShift - 1) | 0;
+                                                $decMantissaHi = otcit_DoubleAnalyzer_mulAndShiftRight(var$6, var$15, var$9);
+                                                $decMantissaLow = otcit_DoubleAnalyzer_mulAndShiftRight(Long_sub(var$14, Long_fromInt(1)), otcit_DoubleAnalyzer_mantissa10Table.data[var$13], var$9);
+                                                $lowerPos = otcit_DoubleAnalyzer_findLowerDistance($decMantissa, $decMantissaLow);
+                                                $upperPos = otcit_DoubleAnalyzer_findUpperDistance($decMantissa, $decMantissaHi);
+                                                $posCmp = jl_Long_compareUnsigned($lowerPos, $upperPos);
+                                                var$6 = $posCmp > 0 ? Long_mul(jl_Long_divideUnsigned($decMantissa, $lowerPos), $lowerPos) : $posCmp < 0 ? Long_add(Long_mul(jl_Long_divideUnsigned($decMantissa, $upperPos), $upperPos), $upperPos) : Long_mul(jl_Long_divideUnsigned(Long_add($decMantissa, Long_div($upperPos, Long_fromInt(2))), $upperPos), $upperPos);
+                                                if (jl_Long_compareUnsigned(var$6, Long_create(2808348672, 232830643)) >= 0)
+                                                    while (true) {
+                                                        $decExponent = ($decExponent + 1) | 0;
+                                                        var$6 = jl_Long_divideUnsigned(var$6, Long_fromInt(10));
+                                                        if (jl_Long_compareUnsigned(var$6, Long_create(2808348672, 232830643)) < 0) break;
+                                                    }
+                                                else if (jl_Long_compareUnsigned(var$6, Long_create(1569325056, 23283064)) < 0) {
+                                                    $decExponent = ($decExponent + -1) | 0;
+                                                    var$6 = Long_mul(var$6, Long_fromInt(10));
+                                                }
+                                                $result.$mantissa = var$6;
+                                                $result.$exponent = ($decExponent - 330) | 0;
+                                            },
+                                            otcit_DoubleAnalyzer_findLowerDistance = ($mantissa, $lower) => {
+                                                let $pos, $pos_0, var$5, var$6;
+                                                otcit_DoubleAnalyzer_$callClinit();
+                                                $pos = Long_fromInt(1);
+                                                while (true) {
+                                                    $pos_0 = Long_mul($pos, Long_fromInt(10));
+                                                    var$5 = jl_Long_divideUnsigned($mantissa, $pos_0);
+                                                    var$6 = jl_Long_divideUnsigned($lower, $pos_0);
+                                                    if (jl_Long_compareUnsigned(var$5, var$6) <= 0) break;
+                                                    $pos = $pos_0;
+                                                }
+                                                return $pos;
+                                            },
+                                            otcit_DoubleAnalyzer_findUpperDistance = ($mantissa, $upper) => {
+                                                let $pos, $pos_0, var$5, var$6;
+                                                otcit_DoubleAnalyzer_$callClinit();
+                                                $pos = Long_fromInt(1);
+                                                while (true) {
+                                                    $pos_0 = Long_mul($pos, Long_fromInt(10));
+                                                    var$5 = jl_Long_divideUnsigned($mantissa, $pos_0);
+                                                    var$6 = jl_Long_divideUnsigned($upper, $pos_0);
+                                                    if (jl_Long_compareUnsigned(var$5, var$6) >= 0) break;
+                                                    $pos = $pos_0;
+                                                }
+                                                return $pos;
+                                            },
+                                            otcit_DoubleAnalyzer_mulAndShiftRight = ($a, $b, $shift) => {
+                                                let $a1, $a2, $a3, $a4, $b1, $b2, $b3, $b4, $cm, $c0, $c1, $c2, $c3, $c, var$18;
+                                                otcit_DoubleAnalyzer_$callClinit();
+                                                $a1 = Long_and($a, Long_fromInt(65535));
+                                                $a2 = Long_and(Long_shru($a, 16), Long_fromInt(65535));
+                                                $a3 = Long_and(Long_shru($a, 32), Long_fromInt(65535));
+                                                $a4 = Long_and(Long_shru($a, 48), Long_fromInt(65535));
+                                                $b1 = Long_and($b, Long_fromInt(65535));
+                                                $b2 = Long_and(Long_shru($b, 16), Long_fromInt(65535));
+                                                $b3 = Long_and(Long_shru($b, 32), Long_fromInt(65535));
+                                                $b4 = Long_and(Long_shru($b, 48), Long_fromInt(65535));
+                                                $cm = Long_add(Long_add(Long_mul($b3, $a1), Long_mul($b2, $a2)), Long_mul($b1, $a3));
+                                                $c0 = Long_add(Long_add(Long_add(Long_mul($b4, $a1), Long_mul($b3, $a2)), Long_mul($b2, $a3)), Long_mul($b1, $a4));
+                                                $c1 = Long_add(Long_add(Long_mul($b4, $a2), Long_mul($b3, $a3)), Long_mul($b2, $a4));
+                                                $c2 = Long_add(Long_mul($b4, $a3), Long_mul($b3, $a4));
+                                                $c3 = Long_mul($b4, $a4);
+                                                $c = Long_add(Long_add(Long_shl($c3, (32 + $shift) | 0), Long_shl($c2, (16 + $shift) | 0)), Long_shl($c1, $shift));
+                                                var$18 = Long_add($cm, Long_shl($c0, 16));
+                                                var$18 = Long_add($c, Long_shru(var$18, (32 - $shift) | 0));
+                                                return var$18;
+                                            },
+                                            otcit_DoubleAnalyzer__clinit_ = () => {
+                                                otcit_DoubleAnalyzer_MAX_MANTISSA = jl_Long_divideUnsigned(Long_fromInt(-1), Long_fromInt(10));
+                                                otcit_DoubleAnalyzer_resultForLog10 = otcit_DoubleAnalyzer$Result__init_();
+                                                otcit_DoubleAnalyzer_mantissa10Table = $rt_createLongArrayFromData([Long_create(3251292512, 2194092222), Long_create(1766094183, 3510547556), Long_create(553881887, 2808438045), Long_create(443105509, 2246750436), Long_create(3285949193, 3594800697), Long_create(910772436, 2875840558), Long_create(2446604867, 2300672446), Long_create(2196580869, 3681075914), Long_create(2616258154, 2944860731), Long_create(1234013064, 2355888585), Long_create(1974420903, 3769421736), Long_create(720543263, 3015537389), Long_create(1435428070, 2412429911), Long_create(578697993, 3859887858), Long_create(2180945313, 3087910286), Long_create(885762791, 2470328229), Long_create(3135207384, 3952525166), Long_create(1649172448, 3162020133), Long_create(3037324877, 2529616106), Long_create(3141732885, 4047385770), Long_create(2513386308, 3237908616), Long_create(1151715587, 2590326893), Long_create(983751480, 4144523029), Long_create(1645994643, 3315618423), Long_create(3034782633, 2652494738), Long_create(3996658754, 4243991581), Long_create(2338333544, 3395193265), Long_create(1870666835, 2716154612), Long_create(4073513845, 2172923689), Long_create(3940641775, 3476677903), Long_create(575533043, 2781342323), Long_create(2178413352, 2225073858), Long_create(2626467905, 3560118173), Long_create(3819161242, 2848094538), Long_create(478348616, 2278475631), Long_create(3342338164, 3645561009), Long_create(3532863990, 2916448807), Long_create(1108304273, 2333159046), Long_create(55299919, 3733054474), Long_create(903233395, 2986443579), Long_create(1581580175, 2389154863), Long_create(1671534821, 3822647781), Long_create(478234397, 3058118225), Long_create(382587518, 2446494580), Long_create(612140029, 3914391328), Long_create(2207698941, 3131513062), Long_create(48172235, 2505210450), Long_create(77075576, 4008336720), Long_create(61660460, 3206669376), Long_create(3485302205, 2565335500), Long_create(1281516232, 4104536801), Long_create(166219527, 3283629441), Long_create(3568949458, 2626903552), Long_create(2274345296, 4203045684), Long_create(2678469696, 3362436547), Long_create(424788838, 2689949238), Long_create(2057817989, 2151959390), Long_create(3292508783, 3443135024), Long_create(3493000485, 2754508019), Long_create(3653393847, 2203606415), Long_create(1550462860, 3525770265), Long_create(1240370288, 2820616212), Long_create(3569276608, 2256492969), Long_create(3133862195, 3610388751), Long_create(1648096297, 2888311001), Long_create(459483578, 2310648801), Long_create(3312154103, 3697038081), Long_create(1790729823, 2957630465), Long_create(1432583858, 2366104372), Long_create(3151127633, 3785766995), Long_create(2520902106, 3028613596), Long_create(1157728226, 2422890877), Long_create(2711358621, 3876625403), Long_create(3887073815, 3101300322), Long_create(1391672133, 2481040258), Long_create(1367681954, 3969664413), Long_create(2812132482, 3175731530), Long_create(2249705985, 2540585224), Long_create(1022549199, 4064936359), Long_create(1677032818, 3251949087), Long_create(3918606632, 2601559269), Long_create(3692790234, 4162494831), Long_create(2095238728, 3329995865), Long_create(1676190982, 2663996692), Long_create(3540899031, 4262394707), Long_create(1114732307, 3409915766), Long_create(32792386, 2727932613), Long_create(1744220827, 2182346090), Long_create(2790753324, 3491753744), Long_create(3091596118, 2793402995), Long_create(2473276894, 2234722396), Long_create(2239256113, 3575555834), Long_create(2650398349, 2860444667), Long_create(402331761, 2288355734), Long_create(2361717736, 3661369174), Long_create(2748367648, 2929095339), Long_create(3057687578, 2343276271), Long_create(3174313206, 3749242034), Long_create(3398444024, 2999393627), Long_create(1000768301, 2399514902), Long_create(2460222741, 3839223843), Long_create(3686165111, 3071379074), Long_create(3807925548, 2457103259), Long_create(3515700499, 3931365215), Long_create(2812560399, 3145092172), Long_create(532061401, 2516073738), Long_create(4287272078, 4025717980), Long_create(3429817663, 3220574384), Long_create(3602847589, 2576459507), Long_create(2328582306, 4122335212), Long_create(144878926, 3297868170), Long_create(115903141, 2638294536), Long_create(2762425404, 4221271257), Long_create(491953404, 3377017006), Long_create(3829536560, 2701613604), Long_create(3922622707, 2161290883), Long_create(1122235577, 3458065414), Long_create(1756781920, 2766452331), Long_create(546432077, 2213161865), Long_create(874291324, 3541058984), Long_create(1558426518, 2832847187), Long_create(3823721592, 2266277749), Long_create(3540974170, 3626044399), Long_create(3691772795, 2900835519), Long_create(3812411695, 2320668415), Long_create(1804891416, 3713069465), Long_create(1443913133, 2970455572), Long_create(3732110884, 2376364457), Long_create(2535403578, 3802183132), Long_create(310335944, 3041746506), Long_create(3684242592, 2433397204), Long_create(3317807769, 3893435527), Long_create(936259297, 3114748422), Long_create(3325987815, 2491798737), Long_create(1885606668, 3986877980), Long_create(1508485334, 3189502384), Long_create(2065781726, 2551601907), Long_create(4164244222, 4082563051), Long_create(2472401918, 3266050441), Long_create(1118928075, 2612840353), Long_create(931291461, 4180544565), Long_create(745033169, 3344435652), Long_create(3173006913, 2675548521), Long_create(3358824142, 4280877634), Long_create(3546052773, 3424702107), Long_create(1118855300, 2739761686), Long_create(36090780, 2191809349), Long_create(1775732167, 3506894958), Long_create(3138572652, 2805515966), Long_create(1651864662, 2244412773), Long_create(1783990001, 3591060437), Long_create(4004172378, 2872848349), Long_create(4062331362, 2298278679), Long_create(3922749802, 3677245887), Long_create(1420212923, 2941796710), Long_create(1136170338, 2353437368), Long_create(958879082, 3765499789), Long_create(1626096725, 3012399831), Long_create(441883920, 2409919865), Long_create(707014273, 3855871784), Long_create(1424604878, 3084697427), Long_create(3716664280, 2467757941), Long_create(4228675929, 3948412706), Long_create(2523947284, 3158730165), Long_create(2019157827, 2526984132), Long_create(4089645983, 4043174611), Long_create(2412723327, 3234539689), Long_create(2789172121, 2587631751), Long_create(2744688475, 4140210802), Long_create(477763862, 3312168642), Long_create(2959191467, 2649734913), Long_create(3875712888, 4239575861), Long_create(2241576851, 3391660689), Long_create(2652254940, 2713328551), Long_create(1262810493, 2170662841), Long_create(302509870, 3473060546), Long_create(3677981733, 2778448436), Long_create(2083391927, 2222758749), Long_create(756446706, 3556413999), Long_create(1464150824, 2845131199), Long_create(2030314118, 2276104959), Long_create(671522212, 3641767935), Long_create(537217769, 2913414348), Long_create(2147761134, 2330731478), Long_create(2577424355, 3729170365), Long_create(2061939484, 2983336292), Long_create(4226531965, 2386669033), Long_create(1608490388, 3818670454), Long_create(2145785770, 3054936363), Long_create(3434615534, 2443949090), Long_create(1200417559, 3910318545), Long_create(960334047, 3128254836), Long_create(4204241074, 2502603868), Long_create(1572824964, 4004166190), Long_create(1258259971, 3203332952), Long_create(3583588354, 2562666361), Long_create(4015754449, 4100266178), Long_create(635623181, 3280212943), Long_create(2226485463, 2624170354), Long_create(985396364, 4198672567), Long_create(3365297469, 3358938053), Long_create(115257597, 2687150443), Long_create(1810192996, 2149720354), Long_create(319328417, 3439552567), Long_create(2832443111, 2751642053), Long_create(3983941407, 2201313642), Long_create(2938332415, 3522101828), Long_create(4068652850, 2817681462), Long_create(1536935362, 2254145170), Long_create(2459096579, 3606632272), Long_create(249290345, 2885305818), Long_create(1917419194, 2308244654), Long_create(490890333, 3693191447), Long_create(2969692644, 2954553157), Long_create(657767197, 2363642526), Long_create(3629407892, 3781828041), Long_create(2044532855, 3025462433), Long_create(3353613202, 2420369946), Long_create(3647794205, 3872591914), Long_create(3777228823, 3098073531), Long_create(2162789599, 2478458825), Long_create(3460463359, 3965534120), Long_create(2768370687, 3172427296), Long_create(1355703090, 2537941837), Long_create(3028118404, 4060706939), Long_create(3281488183, 3248565551), Long_create(1766197087, 2598852441), Long_create(1107928421, 4158163906), Long_create(27349277, 3326531125), Long_create(21879422, 2661224900), Long_create(35007075, 4257959840), Long_create(28005660, 3406367872), Long_create(2599384905, 2725094297), Long_create(361521006, 2180075438), Long_create(4014407446, 3488120700), Long_create(3211525957, 2790496560), Long_create(2569220766, 2232397248), Long_create(3251759766, 3571835597), Long_create(883420894, 2857468478), Long_create(2424723634, 2285974782), Long_create(443583977, 3657559652), Long_create(2931847559, 2926047721), Long_create(1486484588, 2340838177), Long_create(3237368801, 3745341083), Long_create(12914663, 2996272867), Long_create(2587312108, 2397018293), Long_create(3280705914, 3835229269), Long_create(3483558190, 3068183415), Long_create(2786846552, 2454546732), Long_create(1022980646, 3927274772), Long_create(3395364895, 3141819817), Long_create(998304997, 2513455854), Long_create(3315274914, 4021529366), Long_create(1793226472, 3217223493), Long_create(3152568096, 2573778794), Long_create(2467128576, 4118046071), Long_create(1114709402, 3294436857), Long_create(3468747899, 2635549485), Long_create(1255029343, 4216879177), Long_create(3581003852, 3373503341), Long_create(2005809622, 2698802673), Long_create(3322634616, 2159042138), Long_create(162254630, 3454467422), Long_create(2706784082, 2763573937), Long_create(447440347, 2210859150), Long_create(715904555, 3537374640), Long_create(572723644, 2829899712), Long_create(3035159293, 2263919769), Long_create(2279274491, 3622271631), Long_create(964426134, 2897817305), Long_create(771540907, 2318253844), Long_create(2952452370, 3709206150), Long_create(2361961896, 2967364920), Long_create(1889569516, 2373891936), Long_create(1305324308, 3798227098), Long_create(2762246365, 3038581678), Long_create(3927784010, 2430865342), Long_create(2848480580, 3889384548), Long_create(3996771382, 3111507638), Long_create(620436728, 2489206111), Long_create(3569679143, 3982729777), Long_create(1137756396, 3186183822), Long_create(3487185494, 2548947057), Long_create(2143522954, 4078315292), Long_create(4291798741, 3262652233), Long_create(856458615, 2610121787), Long_create(2229327243, 4176194859), Long_create(2642455254, 3340955887), Long_create(395977285, 2672764710), Long_create(633563656, 4276423536), Long_create(3942824761, 3421138828), Long_create(577279431, 2736911063), Long_create(2179810463, 2189528850), Long_create(3487696741, 3503246160), Long_create(2790157393, 2802596928), Long_create(3950112833, 2242077542), Long_create(2884206696, 3587324068), Long_create(4025352275, 2869859254), Long_create(4079275279, 2295887403), Long_create(1372879692, 3673419846), Long_create(239310294, 2938735877), Long_create(2768428613, 2350988701), Long_create(2711498862, 3761581922), Long_create(451212171, 3009265538), Long_create(2078956655, 2407412430), Long_create(3326330649, 3851859888), Long_create(84084141, 3081487911), Long_create(3503241150, 2465190328), Long_create(451225085, 3944304526), Long_create(3796953905, 3155443620), Long_create(3037563124, 2524354896), Long_create(3142114080, 4038967834), Long_create(3372684723, 3231174267), Long_create(980160860, 2584939414), Long_create(3286244294, 4135903062), Long_create(911008517, 3308722450), Long_create(728806813, 2646977960), Long_create(1166090902, 4235164736), Long_create(73879262, 3388131789), Long_create(918096869, 2710505431), Long_create(4170451332, 2168404344), Long_create(4095741754, 3469446951), Long_create(2417599944, 2775557561), Long_create(1075086496, 2220446049), Long_create(3438125312, 3552713678), Long_create(173519872, 2842170943), Long_create(1856802816, 2273736754), Long_create(393904128, 3637978807), Long_create(2892103680, 2910383045), Long_create(2313682944, 2328306436), Long_create(1983905792, 3725290298), Long_create(3305111552, 2980232238), Long_create(67108864, 2384185791), Long_create(2684354560, 3814697265), Long_create(2147483648, 3051757812), Long_create(0, 2441406250), Long_create(0, 3906250000), Long_create(0, 3125000000), Long_create(0, 2500000000), Long_create(0, 4000000000), Long_create(0, 3200000000), Long_create(0, 2560000000), Long_create(0, 4096000000), Long_create(0, 3276800000), Long_create(0, 2621440000), Long_create(0, 4194304000), Long_create(0, 3355443200), Long_create(0, 2684354560), Long_create(0, 2147483648), Long_create(3435973836, 3435973836), Long_create(1889785610, 2748779069), Long_create(2370821947, 2199023255), Long_create(3793315115, 3518437208), Long_create(457671715, 2814749767), Long_create(2943117749, 2251799813), Long_create(3849994940, 3602879701), Long_create(2221002492, 2882303761), Long_create(917808535, 2305843009), Long_create(3186480574, 3689348814), Long_create(3408177918, 2951479051), Long_create(1867548875, 2361183241), Long_create(1270091283, 3777893186), Long_create(157079567, 3022314549), Long_create(984657113, 2417851639), Long_create(3293438299, 3868562622), Long_create(916763721, 3094850098), Long_create(2451397895, 2475880078), Long_create(3063243173, 3961408125), Long_create(2450594538, 3169126500), Long_create(1960475630, 2535301200), Long_create(3136761009, 4056481920), Long_create(2509408807, 3245185536), Long_create(1148533586, 2596148429), Long_create(3555640657, 4153837486), Long_create(1985519066, 3323069989), Long_create(2447408712, 2658455991), Long_create(2197867021, 4253529586), Long_create(899300158, 3402823669), Long_create(1578433585, 2722258935), Long_create(1262746868, 2177807148), Long_create(1161401530, 3484491437), Long_create(3506101601, 2787593149), Long_create(3663874740, 2230074519), Long_create(3285219207, 3568119231), Long_create(1769181906, 2854495385), Long_create(1415345525, 2283596308), Long_create(1405559381, 3653754093), Long_create(2842434423, 2923003274), Long_create(3132940998, 2338402619), Long_create(2435725219, 3741444191), Long_create(1089586716, 2993155353), Long_create(2589656291, 2394524282), Long_create(707476229, 3831238852), Long_create(3142961361, 3064991081), Long_create(1655375629, 2451992865), Long_create(2648601007, 3923188584), Long_create(2977874265, 3138550867), Long_create(664312493, 2510840694), Long_create(2780886908, 4017345110), Long_create(2224709526, 3213876088), Long_create(3497754539, 2571100870), Long_create(1301439967, 4113761393), Long_create(2759138892, 3291009114), Long_create(3066304573, 2632807291), Long_create(3188100398, 4212491666), Long_create(1691486859, 3369993333), Long_create(3071176406, 2695994666), Long_create(1597947665, 2156795733), Long_create(1697722806, 3450873173), Long_create(3076165163, 2760698538), Long_create(4178919049, 2208558830), Long_create(2391303182, 3533694129), Long_create(2772036005, 2826955303), Long_create(3935615722, 2261564242), Long_create(2861011319, 3618502788), Long_create(4006795973, 2894802230), Long_create(3205436779, 2315841784), Long_create(2551718468, 3705346855), Long_create(2041374775, 2964277484), Long_create(2492093279, 2371421987), Long_create(551375410, 3794275180), Long_create(441100328, 3035420144), Long_create(1211873721, 2428336115), Long_create(1938997954, 3885337784), Long_create(2410191822, 3108270227), Long_create(210166539, 2486616182), Long_create(1195259923, 3978585891), Long_create(97214479, 3182868713), Long_create(1795758501, 2546294970), Long_create(2873213602, 4074071952), Long_create(580583963, 3259257562), Long_create(3041447548, 2607406049), Long_create(2289335700, 4171849679), Long_create(2690462019, 3337479743), Long_create(3870356534, 2669983794), Long_create(3615590076, 4271974071), Long_create(2033478602, 3417579257), Long_create(4203763259, 2734063405), Long_create(3363010607, 2187250724), Long_create(2803836594, 3499601159), Long_create(3102062734, 2799680927), Long_create(763663269, 2239744742), Long_create(2080854690, 3583591587), Long_create(4241664129, 2866873269), Long_create(4252324763, 2293498615), Long_create(2508752324, 3669597785), Long_create(2007001859, 2935678228), Long_create(3323588406, 2348542582), Long_create(1881767613, 3757668132), Long_create(4082394468, 3006134505), Long_create(3265915574, 2404907604), Long_create(2648484541, 3847852167), Long_create(400800715, 3078281734), Long_create(1179634031, 2462625387), Long_create(2746407909, 3940200619), Long_create(3056119786, 3152160495), Long_create(2444895829, 2521728396), Long_create(2193846408, 4034765434), Long_create(2614070585, 3227812347), Long_create(373269550, 2582249878), Long_create(4033205117, 4131599804), Long_create(4085557553, 3305279843), Long_create(691465664, 2644223875), Long_create(1106345063, 4230758200), Long_create(885076050, 3384606560), Long_create(708060840, 2707685248), Long_create(2284435591, 2166148198), Long_create(2796103486, 3465837117), Long_create(518895870, 2772669694), Long_create(1274110155, 2218135755), Long_create(2038576249, 3549017208), Long_create(3348847917, 2839213766), Long_create(1820084875, 2271371013), Long_create(2053142340, 3634193621), Long_create(783520413, 2907354897), Long_create(3203796708, 2325883917), Long_create(1690100896, 3721414268), Long_create(3070067635, 2977131414), Long_create(3315047567, 2381705131), Long_create(3586089190, 3810728210), Long_create(2868871352, 3048582568), Long_create(4013084000, 2438866054), Long_create(3843954022, 3902185687), Long_create(1357176299, 3121748550), Long_create(1085741039, 2497398840), Long_create(1737185663, 3995838144), Long_create(2248741989, 3196670515), Long_create(1798993591, 2557336412), Long_create(3737383206, 4091738259), Long_create(3848900024, 3273390607), Long_create(1361133101, 2618712486), Long_create(459826043, 4189939978), Long_create(2085847752, 3351951982), Long_create(4245658579, 2681561585), Long_create(2498086431, 4290498537), Long_create(280482227, 3432398830), Long_create(224385781, 2745919064), Long_create(1038502084, 2196735251), Long_create(4238583712, 3514776401), Long_create(2531873511, 2811821121), Long_create(1166505349, 2249456897), Long_create(2725402018, 3599131035), Long_create(2180321615, 2879304828), Long_create(3462244210, 2303443862), Long_create(2103616899, 3685510180), Long_create(1682893519, 2948408144), Long_create(2205308275, 2358726515), Long_create(3528493240, 3773962424), Long_create(3681788051, 3019169939), Long_create(3804423900, 2415335951), Long_create(74124026, 3864537523), Long_create(1777286139, 3091630018), Long_create(3139815829, 2473304014), Long_create(2446724950, 3957286423), Long_create(3675366878, 3165829138), Long_create(363313125, 2532663311), Long_create(3158281377, 4052261297), Long_create(808638183, 3241809038), Long_create(2364897465, 2593447230), Long_create(3783835944, 4149515568), Long_create(450088378, 3319612455), Long_create(360070702, 2655689964), Long_create(2294100042, 4249103942), Long_create(117293115, 3399283154), Long_create(952827951, 2719426523), Long_create(2480249279, 2175541218), Long_create(3109405388, 3480865949), Long_create(3346517769, 2784692759), Long_create(3536207675, 2227754207), Long_create(2221958443, 3564406732), Long_create(59579836, 2851525386), Long_create(3483637705, 2281220308), Long_create(419859574, 3649952494), Long_create(1194881118, 2919961995), Long_create(955904894, 2335969596), Long_create(4106428209, 3737551353), Long_create(708162189, 2990041083), Long_create(2284516670, 2392032866), Long_create(1937239754, 3827252586), Long_create(690798344, 3061802069), Long_create(1411632134, 2449441655), Long_create(2258611415, 3919106648), Long_create(3524876050, 3135285318), Long_create(242920462, 2508228255), Long_create(388672740, 4013165208), Long_create(2028925110, 3210532166), Long_create(764146629, 2568425733), Long_create(363641147, 4109481173), Long_create(2008899836, 3287584938), Long_create(3325106787, 2630067950), Long_create(1025203564, 4208108721), Long_create(4256136688, 3366486976), Long_create(2545915891, 2693189581), Long_create(1177739254, 2154551665), Long_create(1884382806, 3447282664), Long_create(2366499704, 2757826131), Long_create(1034206304, 2206260905), Long_create(1654730086, 3530017448), Long_create(3041770987, 2824013958), Long_create(4151403708, 2259211166), Long_create(629291719, 3614737867), Long_create(3080413753, 2891790293), Long_create(4182317920, 2313432234), Long_create(4114728295, 3701491575), Long_create(3291782636, 2961193260), Long_create(2633426109, 2368954608), Long_create(3354488315, 3790327373), Long_create(106610275, 3032261899), Long_create(944281679, 2425809519), Long_create(3228837605, 3881295230), Long_create(2583070084, 3105036184), Long_create(2925449526, 2484028947), Long_create(1244745405, 3974446316), Long_create(136802865, 3179557053), Long_create(1827429210, 2543645642), Long_create(3782880196, 4069833027), Long_create(1308317238, 3255866422), Long_create(3623634168, 2604693137), Long_create(2361840832, 4167509020), Long_create(1889472666, 3334007216), Long_create(652584673, 2667205773), Long_create(185142018, 4267529237), Long_create(2725093992, 3414023389), Long_create(3039068653, 2731218711), Long_create(1572261463, 2184974969), Long_create(4233605259, 3495959950), Long_create(3386884207, 2796767960), Long_create(2709507366, 2237414368), Long_create(3476218326, 3579862989), Long_create(3639968120, 2863890391), Long_create(2052981037, 2291112313), Long_create(2425776200, 3665779701), Long_create(1081627501, 2932623761), Long_create(6308541, 2346099009), Long_create(1728080585, 3753758414), Long_create(2241457927, 3003006731), Long_create(934172882, 2402405385), Long_create(1494676612, 3843848616), Long_create(336747830, 3075078893), Long_create(1987385183, 2460063114), Long_create(602835915, 3936100983), Long_create(2200255650, 3148880786), Long_create(901211061, 2519104629), Long_create(3159924616, 4030567406), Long_create(1668946233, 3224453925), Long_create(1335156987, 2579563140), Long_create(2136251179, 4127301024), Long_create(2567994402, 3301840819), Long_create(2913388981, 2641472655), Long_create(366455074, 4226356249), Long_create(1152157518, 3381084999), Long_create(1780719474, 2704867999), Long_create(2283569038, 2163894399), Long_create(1076730083, 3462231039), Long_create(1720377526, 2769784831), Long_create(517308561, 2215827865), Long_create(827693699, 3545324584), Long_create(1521148418, 2836259667), Long_create(3793899112, 2269007733), Long_create(916277824, 3630412374), Long_create(1592015718, 2904329899), Long_create(2132606034, 2323463919), Long_create(835189277, 3717542271), Long_create(4104125258, 2974033816), Long_create(2424306747, 2379227053), Long_create(3019897337, 3806763285), Long_create(2415917869, 3045410628), Long_create(3650721214, 2436328502), Long_create(2405180105, 3898125604), Long_create(2783137543, 3118500483), Long_create(3944496953, 2494800386), Long_create(298240911, 3991680619), Long_create(1097586188, 3193344495), Long_create(878068950, 2554675596), Long_create(3981890698, 4087480953), Long_create(608532181, 3269984763), Long_create(2204812663, 2615987810), Long_create(3527700261, 4185580496), Long_create(1963166749, 3348464397), Long_create(4147513777, 2678771517), Long_create(3200048207, 4286034428), Long_create(4278025484, 3428827542), Long_create(1704433468, 2743062034), Long_create(2222540234, 2194449627), Long_create(120090538, 3511119404), Long_create(955065889, 2808895523), Long_create(2482039630, 2247116418), Long_create(3112269949, 3595386269), Long_create(3348809418, 2876309015), Long_create(2679047534, 2301047212), Long_create(850502218, 3681675540), Long_create(680401775, 2945340432), Long_create(3121301797, 2356272345), Long_create(699115580, 3770035753), Long_create(2277279382, 3016028602), Long_create(103836587, 2412822882), Long_create(1025131999, 3860516611), Long_create(4256079436, 3088413288), Long_create(827883168, 2470730631), Long_create(3901593088, 3953169009)]);
+                                                otcit_DoubleAnalyzer_exp10Table = $rt_createShortArrayFromData([-70, -66, -63, -60, -56, -53, -50, -46, -43, -40, -36, -33, -30, -26, -23, -20, -16, -13, -10, -6, -3, 0, 4, 7, 10, 14, 17, 20, 23, 27, 30, 33, 37, 40, 43, 47, 50, 53, 57, 60, 63, 67, 70, 73, 77, 80, 83, 87, 90, 93, 97, 100, 103, 107, 110, 113, 116, 120, 123, 126, 130, 133, 136, 140, 143, 146, 150, 153, 156, 160, 163, 166, 170, 173, 176, 180, 183, 186, 190, 193, 196, 200, 203, 206, 210, 213, 216, 219, 223, 226, 229, 233, 236, 239, 243, 246, 249, 253, 256, 259, 263, 266, 269, 273, 276, 279, 283, 286, 289, 293, 296, 299, 303, 306, 309, 312, 316, 319, 322, 326, 329, 332, 336, 339, 342, 346, 349, 352, 356, 359, 362, 366, 369, 372, 376, 379, 382, 386, 389, 392, 396, 399, 402, 406, 409, 412, 415, 419, 422, 425, 429, 432, 435, 439, 442, 445, 449, 452, 455, 459, 462, 465, 469, 472, 475, 479, 482, 485, 489, 492, 495, 499, 502, 505, 508, 512, 515, 518, 522, 525, 528, 532, 535, 538, 542, 545, 548, 552, 555, 558, 562, 565, 568, 572, 575, 578, 582, 585, 588, 592, 595, 598, 601, 605, 608, 611, 615, 618, 621, 625, 628, 631, 635, 638, 641, 645, 648, 651, 655, 658, 661, 665, 668, 671, 675, 678, 681, 685, 688, 691, 695, 698, 701, 704, 708, 711, 714, 718, 721, 724, 728, 731, 734, 738, 741, 744, 748, 751, 754, 758, 761, 764, 768, 771, 774, 778, 781, 784, 788, 791, 794, 797, 801, 804, 807, 811, 814, 817, 821, 824, 827, 831, 834, 837, 841, 844, 847, 851, 854, 857, 861, 864, 867, 871, 874, 877, 881, 884, 887, 891, 894, 897, 900, 904, 907, 910, 914, 917, 920, 924, 927, 930, 934, 937, 940, 944, 947, 950, 954, 957, 960, 964, 967, 970, 974, 977, 980, 984, 987, 990, 993, 997, 1000, 1003, 1007, 1010, 1013, 1017, 1020, 1023, 1027, 1030, 1033, 1037, 1040, 1043, 1047, 1050, 1053, 1057, 1060, 1063, 1067, 1070, 1073, 1077, 1080, 1083, 1086, 1090, 1093, 1096, 1100, 1103, 1106, 1110, 1113, 1116, 1120, 1123, 1126, 1130, 1133, 1136, 1140, 1143, 1146, 1150, 1153, 1156, 1160, 1163, 1166, 1170, 1173, 1176, 1180, 1183, 1186, 1189, 1193, 1196, 1199, 1203, 1206, 1209, 1213, 1216, 1219, 1223, 1226, 1229, 1233, 1236, 1239, 1243, 1246, 1249, 1253, 1256, 1259, 1263, 1266, 1269, 1273, 1276, 1279, 1282, 1286, 1289, 1292, 1296, 1299, 1302, 1306, 1309, 1312, 1316, 1319, 1322, 1326, 1329, 1332, 1336, 1339, 1342, 1346, 1349, 1352, 1356, 1359, 1362, 1366, 1369, 1372, 1376, 1379, 1382, 1385, 1389, 1392, 1395, 1399, 1402, 1405, 1409, 1412, 1415, 1419, 1422, 1425, 1429, 1432, 1435, 1439, 1442, 1445, 1449, 1452, 1455, 1459, 1462, 1465, 1469, 1472, 1475, 1478, 1482, 1485, 1488, 1492, 1495, 1498, 1502, 1505, 1508, 1512, 1515, 1518, 1522, 1525, 1528, 1532, 1535, 1538, 1542, 1545, 1548, 1552, 1555, 1558, 1562, 1565, 1568, 1572, 1575, 1578, 1581, 1585, 1588, 1591, 1595, 1598, 1601, 1605, 1608, 1611, 1615, 1618, 1621, 1625, 1628, 1631, 1635, 1638, 1641, 1645, 1648, 1651, 1655, 1658, 1661, 1665, 1668, 1671, 1674, 1678, 1681, 1684, 1688, 1691, 1694, 1698, 1701, 1704, 1708, 1711, 1714, 1718, 1721, 1724, 1728, 1731, 1734, 1738, 1741, 1744, 1748, 1751, 1754, 1758, 1761, 1764, 1767, 1771, 1774, 1777, 1781, 1784, 1787, 1791, 1794, 1797, 1801, 1804, 1807, 1811, 1814, 1817, 1821, 1824, 1827, 1831, 1834, 1837, 1841, 1844, 1847, 1851, 1854, 1857, 1861, 1864, 1867, 1870, 1874, 1877, 1880, 1884, 1887, 1890, 1894, 1897, 1900, 1904, 1907, 1910, 1914, 1917, 1920, 1924, 1927, 1930, 1934, 1937, 1940, 1944, 1947, 1950, 1954, 1957, 1960, 1963, 1967, 1970, 1973, 1977, 1980, 1983, 1987, 1990, 1993, 1997, 2000, 2003, 2007, 2010, 2013, 2017, 2020, 2023, 2027, 2030, 2033, 2037, 2040, 2043, 2047, 2050, 2053, 2057, 2060, 2063, 2066, 2070, 2073, 2076, 2080, 2083, 2086, 2090, 2093, 2096, 2100, 2103, 2106, 2110, 2113, 2116, 2120]);
+                                            },
+                                            otp_Platform = $rt_classWithoutFields(),
+                                            otp_Platform_clone = var$1 => {
+                                                let copy = new var$1.constructor();
+                                                for (let field in var$1) {
+                                                    if (var$1.hasOwnProperty(field)) {
+                                                        copy[field] = var$1[field];
+                                                    }
+                                                }
+                                                return copy;
+                                            },
+                                            cru_GameModel$Mode = $rt_classWithoutFields(jl_Enum),
+                                            cru_GameModel$Mode_$VALUES = null,
+                                            cru_GameModel$Mode_GUIDED = null,
+                                            cru_GameModel$Mode_LAYERED = null,
+                                            cru_GameModel$Mode_STOPWATCH = null,
+                                            cru_GameModel$Mode_TIMED = null,
+                                            cru_GameModel$Mode_$callClinit = () => {
+                                                cru_GameModel$Mode_$callClinit = $rt_eraseClinit(cru_GameModel$Mode);
+                                                cru_GameModel$Mode__clinit_();
+                                            },
+                                            cru_GameModel$Mode__clinit_ = () => {
+                                                let var$1, var$2, var$3, var$4;
+                                                var$1 = cru_GameModel$Mode__init_($rt_s(37), 0);
+                                                cru_GameModel$Mode_TIMED = var$1;
+                                                var$2 = cru_GameModel$Mode__init_($rt_s(38), 1);
+                                                cru_GameModel$Mode_STOPWATCH = var$2;
+                                                var$3 = cru_GameModel$Mode__init_($rt_s(39), 2);
+                                                cru_GameModel$Mode_GUIDED = var$3;
+                                                var$4 = cru_GameModel$Mode__init_($rt_s(40), 3);
+                                                cru_GameModel$Mode_LAYERED = var$4;
+                                                cru_GameModel$Mode_$VALUES = $rt_wrapArray(cru_GameModel$Mode, [var$1, var$2, var$3, var$4]);
+                                            },
+                                            cru_GameModel$Mode__init_0 = (var$0, var$1, var$2) => {
+                                                cru_GameModel$Mode_$callClinit();
+                                                jl_Enum__init_(var$0, var$1, var$2);
+                                            },
+                                            cru_GameModel$Mode__init_ = (var_0, var_1) => {
+                                                let var_2 = new cru_GameModel$Mode();
+                                                cru_GameModel$Mode__init_0(var_2, var_0, var_1);
+                                                return var_2;
+                                            },
+                                            otr_StringInfo = $rt_classWithoutFields(otrr_ReflectionInfo),
+                                            ju_NoSuchElementException = $rt_classWithoutFields(jl_RuntimeException),
+                                            ju_NoSuchElementException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            ju_NoSuchElementException__init_ = () => {
+                                                let var_0 = new ju_NoSuchElementException();
+                                                ju_NoSuchElementException__init_0(var_0);
+                                                return var_0;
+                                            };
+                                        function ju_Comparator$comparingDouble$lambda$_16_0() {
+                                            jl_Object.call(this);
+                                            this.$_0 = null;
+                                        }
+                                        let ju_Comparator$comparingDouble$lambda$_16_0__init_ = (var$0, var$1) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$_0 = var$1;
+                                        },
+                                            ju_Comparator$comparingDouble$lambda$_16_0__init_0 = var_0 => {
+                                                let var_1 = new ju_Comparator$comparingDouble$lambda$_16_0();
+                                                ju_Comparator$comparingDouble$lambda$_16_0__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_Comparator$comparingDouble$lambda$_16_0_compare = (var$0, var$1, var$2) => {
+                                                return ju_Comparator_lambda$comparingDouble$12(var$0.$_0, var$1, var$2);
+                                            };
+                                        function ju_WeakHashMap() {
+                                            let a = this;
+                                            ju_AbstractMap.call(a);
+                                            a.$referenceQueue = null;
+                                            a.$elementCount = 0;
+                                            a.$elementData = null;
+                                            a.$loadFactor = 0;
+                                            a.$threshold0 = 0;
+                                            a.$modCount2 = 0;
+                                        }
+                                        let ju_WeakHashMap_newEntryArray = $size => {
+                                            return $rt_createArray(ju_WeakHashMap$Entry, $size);
+                                        },
+                                            ju_WeakHashMap__init_0 = $this => {
+                                                ju_WeakHashMap__init_($this, 16);
+                                            },
+                                            ju_WeakHashMap__init_1 = () => {
+                                                let var_0 = new ju_WeakHashMap();
+                                                ju_WeakHashMap__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            ju_WeakHashMap__init_ = ($this, $capacity) => {
+                                                ju_AbstractMap__init_($this);
+                                                if ($capacity < 0) $rt_throw(jl_IllegalArgumentException__init_());
+                                                $this.$elementCount = 0;
+                                                if (!$capacity) $capacity = 1;
+                                                $this.$elementData = ju_WeakHashMap_newEntryArray($capacity);
+                                                $this.$loadFactor = 7500;
+                                                ju_WeakHashMap_computeMaxSize($this);
+                                                $this.$referenceQueue = jlr_ReferenceQueue__init_0();
+                                            },
+                                            ju_WeakHashMap__init_2 = var_0 => {
+                                                let var_1 = new ju_WeakHashMap();
+                                                ju_WeakHashMap__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_WeakHashMap_computeMaxSize = $this => {
+                                                $this.$threshold0 = Long_lo(Long_div(Long_mul(Long_fromInt($this.$elementData.data.length), Long_fromInt($this.$loadFactor)), Long_fromInt(10000)));
+                                            },
+                                            ju_WeakHashMap_get = ($this, $key) => {
+                                                let $entry, $index;
+                                                ju_WeakHashMap_poll($this);
+                                                if ($key === null) {
+                                                    $entry = $this.$elementData.data[0];
+                                                    while ($entry !== null) {
+                                                        if ($entry.$isNull) return $entry.$value2;
+                                                        $entry = $entry.$next2;
+                                                    }
+                                                    return null;
+                                                }
+                                                $index = (($key.$hashCode() & 2147483647) % $this.$elementData.data.length) | 0;
+                                                $entry = $this.$elementData.data[$index];
+                                                while ($entry !== null) {
+                                                    if ($key.$equals1($entry.$get0())) return $entry.$value2;
+                                                    $entry = $entry.$next2;
+                                                }
+                                                return null;
+                                            },
+                                            ju_WeakHashMap_isEmpty = $this => {
+                                                return $this.$size() ? 0 : 1;
+                                            },
+                                            ju_WeakHashMap_poll = $this => {
+                                                let var$1;
+                                                while (true) {
+                                                    var$1 = $this.$referenceQueue.$poll0();
+                                                    if (var$1 === null) break;
+                                                    ju_WeakHashMap_removeEntry($this, var$1);
+                                                }
+                                            },
+                                            ju_WeakHashMap_removeEntry = ($this, $toRemove) => {
+                                                let $last, $index, $entry, $entry_0;
+                                                $last = null;
+                                                $index = (($toRemove.$hash & 2147483647) % $this.$elementData.data.length) | 0;
+                                                $entry = $this.$elementData.data[$index];
+                                                a: {
+                                                    while (true) {
+                                                        if ($entry === null) break a;
+                                                        if ($toRemove === $entry) break;
+                                                        $entry_0 = $entry.$next2;
+                                                        $last = $entry;
+                                                        $entry = $entry_0;
+                                                    }
+                                                    $this.$modCount2 = ($this.$modCount2 + 1) | 0;
+                                                    if ($last !== null) $last.$next2 = $entry.$next2;
+                                                    else $this.$elementData.data[$index] = $entry.$next2;
+                                                    $this.$elementCount = ($this.$elementCount - 1) | 0;
+                                                }
+                                            },
+                                            ju_WeakHashMap_put = ($this, $key, $value) => {
+                                                let $index, $entry, $result, var$6, var$7;
+                                                a: {
+                                                    ju_WeakHashMap_poll($this);
+                                                    $index = 0;
+                                                    if ($key === null) {
+                                                        $entry = $this.$elementData.data[0];
+                                                        while ($entry !== null) {
+                                                            if ($entry.$isNull) break a;
+                                                            $entry = $entry.$next2;
+                                                        }
+                                                    } else {
+                                                        $index = (($key.$hashCode() & 2147483647) % $this.$elementData.data.length) | 0;
+                                                        $entry = $this.$elementData.data[$index];
+                                                        while ($entry !== null) {
+                                                            if ($key.$equals1($entry.$get0())) break a;
+                                                            $entry = $entry.$next2;
+                                                        }
+                                                    }
+                                                }
+                                                if ($entry !== null) {
+                                                    $result = $entry.$value2;
+                                                    $entry.$value2 = $value;
+                                                    return $result;
+                                                }
+                                                $this.$modCount2 = ($this.$modCount2 + 1) | 0;
+                                                var$6 = ($this.$elementCount + 1) | 0;
+                                                $this.$elementCount = var$6;
+                                                if (var$6 > $this.$threshold0) {
+                                                    ju_WeakHashMap_rehash($this);
+                                                    $index = $key === null ? 0 : (($key.$hashCode() & 2147483647) % $this.$elementData.data.length) | 0;
+                                                }
+                                                var$7 = ju_WeakHashMap$Entry__init_0($key, $value, $this.$referenceQueue);
+                                                var$7.$next2 = $this.$elementData.data[$index];
+                                                $this.$elementData.data[$index] = var$7;
+                                                return null;
+                                            },
+                                            ju_WeakHashMap_rehash = $this => {
+                                                let $length, $newData, var$3, var$4, var$5, $entry, $index, var$8, $entry_0;
+                                                $length = $this.$elementData.data.length << 1;
+                                                if (!$length) $length = 1;
+                                                $newData = ju_WeakHashMap_newEntryArray($length);
+                                                var$3 = $this.$elementData.data;
+                                                var$4 = var$3.length;
+                                                var$5 = 0;
+                                                while (var$5 < var$4) {
+                                                    $entry = var$3[var$5];
+                                                    while ($entry !== null) {
+                                                        $index = $entry.$isNull ? 0 : (($entry.$hash & 2147483647) % $length) | 0;
+                                                        var$8 = $newData.data;
+                                                        $entry_0 = $entry.$next2;
+                                                        $entry.$next2 = var$8[$index];
+                                                        var$8[$index] = $entry;
+                                                        $entry = $entry_0;
+                                                    }
+                                                    var$5 = (var$5 + 1) | 0;
+                                                }
+                                                $this.$elementData = $newData;
+                                                ju_WeakHashMap_computeMaxSize($this);
+                                            },
+                                            ju_WeakHashMap_size = $this => {
+                                                ju_WeakHashMap_poll($this);
+                                                return $this.$elementCount;
+                                            },
+                                            jlr_GenericDeclaration = $rt_classWithoutFields(0),
+                                            cru_ReferenceLayouts = $rt_classWithoutFields(),
+                                            cru_ReferenceLayouts_PATHS = null,
+                                            cru_ReferenceLayouts_SLOTS = null,
+                                            cru_ReferenceLayouts_THIRD = null,
+                                            cru_ReferenceLayouts_WEAVE = null,
+                                            cru_ReferenceLayouts_$callClinit = () => {
+                                                cru_ReferenceLayouts_$callClinit = $rt_eraseClinit(cru_ReferenceLayouts);
+                                                cru_ReferenceLayouts__clinit_();
+                                            },
+                                            cru_ReferenceLayouts__clinit_ = () => {
+                                                let var$1, var$2, var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23, var$24, var$25, var$26, var$27, var$28, var$29, var$30, var$31, var$32, var$33, var$34, var$35, var$36, var$37, var$38, var$39, var$40, var$41;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                var$2 = var$1.data;
+                                                var$2[0] = $rt_createDoubleArrayFromData([178.0, 65.0]);
+                                                var$2[1] = $rt_createDoubleArrayFromData([230.0, 128.0]);
+                                                var$2[2] = $rt_createDoubleArrayFromData([283.0, 184.0]);
+                                                var$2[3] = $rt_createDoubleArrayFromData([330.0, 215.0]);
+                                                var$2[4] = $rt_createDoubleArrayFromData([334.0, 234.0]);
+                                                var$2[5] = $rt_createDoubleArrayFromData([270.0, 393.0]);
+                                                var$3 = $rt_createArray($rt_arraycls($rt_doublecls), 4);
+                                                var$4 = var$3.data;
+                                                var$4[0] = $rt_createDoubleArrayFromData([255.0, 65.0]);
+                                                var$4[1] = $rt_createDoubleArrayFromData([285.0, 142.0]);
+                                                var$4[2] = $rt_createDoubleArrayFromData([278.0, 191.0]);
+                                                var$4[3] = $rt_createDoubleArrayFromData([205.0, 393.0]);
+                                                var$5 = $rt_createDoubleArrayFromData([330.0, 65.0]);
+                                                var$2 = $rt_createDoubleArrayFromData([350.0, 105.0]);
+                                                var$4 = $rt_createDoubleArrayFromData([140.0, 393.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([407.0, 65.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([337.0, 95.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([384.0, 340.0]);
+                                                var$9 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                var$10 = var$9.data;
+                                                var$10[0] = var$6;
+                                                var$10[1] = var$7;
+                                                var$10[2] = $rt_createDoubleArrayFromData([319.0, 222.0]);
+                                                var$10[3] = $rt_createDoubleArrayFromData([389.0, 265.0]);
+                                                var$10[4] = var$8;
+                                                var$10[5] = $rt_createDoubleArrayFromData([335.0, 393.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([377.0, 265.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([399.0, 310.0]);
+                                                var$11 = $rt_createArray($rt_arraycls($rt_doublecls), 4);
+                                                var$12 = var$11.data;
+                                                var$12[0] = $rt_createDoubleArrayFromData([484.0, 65.0]);
+                                                var$12[1] = var$6;
+                                                var$12[2] = var$7;
+                                                var$12[3] = $rt_createDoubleArrayFromData([465.0, 393.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([561.0, 65.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([400.0, 393.0]);
+                                                var$13 = $rt_createArray($rt_arraycls($rt_doublecls), 4);
+                                                var$8 = var$13.data;
+                                                var$8[0] = var$6;
+                                                var$8[1] = $rt_createDoubleArrayFromData([397.0, 314.0]);
+                                                var$8[2] = $rt_createDoubleArrayFromData([373.0, 338.0]);
+                                                var$8[3] = var$7;
+                                                var$6 = $rt_createDoubleArrayFromData([178.0, 65.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([180.0, 240.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([140.0, 393.0]);
+                                                var$14 = $rt_createArray($rt_arraycls($rt_doublecls), 5);
+                                                var$10 = var$14.data;
+                                                var$10[0] = var$6;
+                                                var$10[1] = $rt_createDoubleArrayFromData([188.0, 180.0]);
+                                                var$10[2] = $rt_createDoubleArrayFromData([199.0, 209.0]);
+                                                var$10[3] = var$7;
+                                                var$10[4] = var$8;
+                                                var$6 = $rt_createDoubleArrayFromData([255.0, 65.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([185.0, 209.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([205.0, 393.0]);
+                                                var$15 = $rt_createArray($rt_arraycls($rt_doublecls), 5);
+                                                var$10 = var$15.data;
+                                                var$10[0] = var$6;
+                                                var$10[1] = $rt_createDoubleArrayFromData([202.0, 170.0]);
+                                                var$10[2] = var$7;
+                                                var$10[3] = $rt_createDoubleArrayFromData([199.0, 245.0]);
+                                                var$10[4] = var$8;
+                                                var$6 = $rt_createDoubleArrayFromData([400.0, 224.0]);
+                                                var$16 = $rt_createArray($rt_arraycls($rt_doublecls), 7);
+                                                var$10 = var$16.data;
+                                                var$10[0] = $rt_createDoubleArrayFromData([330.0, 65.0]);
+                                                var$10[1] = $rt_createDoubleArrayFromData([361.0, 160.0]);
+                                                var$10[2] = var$6;
+                                                var$10[3] = $rt_createDoubleArrayFromData([449.0, 254.0]);
+                                                var$10[4] = $rt_createDoubleArrayFromData([457.0, 278.0]);
+                                                var$10[5] = $rt_createDoubleArrayFromData([434.0, 306.0]);
+                                                var$10[6] = $rt_createDoubleArrayFromData([400.0, 393.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([399.0, 183.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([270.0, 393.0]);
+                                                var$17 = $rt_createArray($rt_arraycls($rt_doublecls), 5);
+                                                var$12 = var$17.data;
+                                                var$12[0] = $rt_createDoubleArrayFromData([407.0, 65.0]);
+                                                var$12[1] = $rt_createDoubleArrayFromData([424.0, 159.0]);
+                                                var$12[2] = var$6;
+                                                var$12[3] = $rt_createDoubleArrayFromData([373.0, 208.0]);
+                                                var$12[4] = var$7;
+                                                var$18 = $rt_createDoubleArrayFromData([484.0, 65.0]);
+                                                var$19 = $rt_createDoubleArrayFromData([413.0, 144.0]);
+                                                var$20 = $rt_createDoubleArrayFromData([417.0, 183.0]);
+                                                var$21 = $rt_createDoubleArrayFromData([403.0, 230.0]);
+                                                var$22 = $rt_createDoubleArrayFromData([335.0, 393.0]);
+                                                var$23 = $rt_createDoubleArrayFromData([561.0, 65.0]);
+                                                var$24 = $rt_createDoubleArrayFromData([445.0, 254.0]);
+                                                var$25 = $rt_createDoubleArrayFromData([439.0, 286.0]);
+                                                var$26 = $rt_createDoubleArrayFromData([465.0, 393.0]);
+                                                var$10 = $rt_createDoubleArrayFromData([97.0, 83.0]);
+                                                var$12 = $rt_createDoubleArrayFromData([107.0, 205.0]);
+                                                var$27 = $rt_createDoubleArrayFromData([118.0, 312.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([112.0, 336.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([64.0, 366.0]);
+                                                var$28 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                var$8 = var$28.data;
+                                                var$8[0] = var$10;
+                                                var$8[1] = var$12;
+                                                var$8[2] = var$27;
+                                                var$8[3] = $rt_createDoubleArrayFromData([119.0, 325.0]);
+                                                var$8[4] = var$6;
+                                                var$8[5] = var$7;
+                                                var$29 = $rt_createDoubleArrayFromData([162.0, 83.0]);
+                                                var$30 = $rt_createDoubleArrayFromData([176.0, 366.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([271.0, 306.0]);
+                                                var$10 = $rt_createDoubleArrayFromData([232.0, 366.0]);
+                                                var$31 = $rt_createArray($rt_arraycls($rt_doublecls), 9);
+                                                var$12 = var$31.data;
+                                                var$12[0] = $rt_createDoubleArrayFromData([228.0, 83.0]);
+                                                var$12[1] = $rt_createDoubleArrayFromData([246.0, 242.0]);
+                                                var$12[2] = $rt_createDoubleArrayFromData([249.0, 256.0]);
+                                                var$12[3] = $rt_createDoubleArrayFromData([257.0, 270.0]);
+                                                var$12[4] = $rt_createDoubleArrayFromData([273.0, 285.0]);
+                                                var$12[5] = $rt_createDoubleArrayFromData([276.0, 296.0]);
+                                                var$12[6] = var$8;
+                                                var$12[7] = $rt_createDoubleArrayFromData([263.0, 315.0]);
+                                                var$12[8] = var$10;
+                                                var$6 = $rt_createDoubleArrayFromData([338.0, 173.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([347.0, 192.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([346.0, 203.0]);
+                                                var$10 = $rt_createDoubleArrayFromData([337.0, 213.0]);
+                                                var$12 = $rt_createDoubleArrayFromData([308.0, 231.0]);
+                                                var$27 = $rt_createDoubleArrayFromData([248.0, 266.0]);
+                                                var$32 = $rt_createDoubleArrayFromData([107.0, 340.0]);
+                                                var$33 = $rt_createDoubleArrayFromData([120.0, 366.0]);
+                                                var$34 = $rt_createArray($rt_arraycls($rt_doublecls), 14);
+                                                var$35 = var$34.data;
+                                                var$35[0] = $rt_createDoubleArrayFromData([294.0, 83.0]);
+                                                var$35[1] = $rt_createDoubleArrayFromData([315.0, 126.0]);
+                                                var$35[2] = var$6;
+                                                var$35[3] = var$7;
+                                                var$35[4] = var$8;
+                                                var$35[5] = var$10;
+                                                var$35[6] = var$12;
+                                                var$35[7] = var$27;
+                                                var$35[8] = $rt_createDoubleArrayFromData([167.0, 289.0]);
+                                                var$35[9] = $rt_createDoubleArrayFromData([110.0, 307.0]);
+                                                var$35[10] = $rt_createDoubleArrayFromData([101.0, 316.0]);
+                                                var$35[11] = $rt_createDoubleArrayFromData([100.0, 327.0]);
+                                                var$35[12] = var$32;
+                                                var$35[13] = var$33;
+                                                var$6 = $rt_createDoubleArrayFromData([360.0, 83.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([376.0, 113.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([375.0, 126.0]);
+                                                var$10 = $rt_createDoubleArrayFromData([363.0, 138.0]);
+                                                var$12 = $rt_createDoubleArrayFromData([340.0, 153.0]);
+                                                var$27 = $rt_createDoubleArrayFromData([323.0, 178.0]);
+                                                var$32 = $rt_createDoubleArrayFromData([306.0, 212.0]);
+                                                var$33 = $rt_createDoubleArrayFromData([269.0, 311.0]);
+                                                var$36 = $rt_createDoubleArrayFromData([288.0, 324.0]);
+                                                var$37 = $rt_createDoubleArrayFromData([344.0, 366.0]);
+                                                var$38 = $rt_createArray($rt_arraycls($rt_doublecls), 8);
+                                                var$39 = var$38.data;
+                                                var$39[0] = $rt_createDoubleArrayFromData([425.0, 83.0]);
+                                                var$39[1] = $rt_createDoubleArrayFromData([376.0, 105.0]);
+                                                var$39[2] = $rt_createDoubleArrayFromData([361.0, 124.0]);
+                                                var$39[3] = $rt_createDoubleArrayFromData([348.0, 149.0]);
+                                                var$39[4] = $rt_createDoubleArrayFromData([334.0, 180.0]);
+                                                var$39[5] = $rt_createDoubleArrayFromData([328.0, 207.0]);
+                                                var$39[6] = $rt_createDoubleArrayFromData([318.0, 247.0]);
+                                                var$39[7] = $rt_createDoubleArrayFromData([288.0, 366.0]);
+                                                var$35 = $rt_createArray($rt_arraycls($rt_arraycls($rt_arraycls($rt_doublecls))), 3);
+                                                var$40 = var$35.data;
+                                                var$41 = $rt_createArray($rt_arraycls($rt_arraycls($rt_doublecls)), 6);
+                                                var$39 = var$41.data;
+                                                var$39[0] = var$1;
+                                                var$39[1] = var$3;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 4);
+                                                var$3 = var$1.data;
+                                                var$3[0] = var$5;
+                                                var$3[1] = var$2;
+                                                var$3[2] = $rt_createDoubleArrayFromData([275.0, 143.0]);
+                                                var$3[3] = var$4;
+                                                var$39[2] = var$1;
+                                                var$39[3] = var$9;
+                                                var$39[4] = var$11;
+                                                var$39[5] = var$13;
+                                                var$40[0] = var$41;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_arraycls($rt_doublecls)), 6);
+                                                var$3 = var$1.data;
+                                                var$3[0] = var$14;
+                                                var$3[1] = var$15;
+                                                var$3[2] = var$16;
+                                                var$3[3] = var$17;
+                                                var$5 = $rt_createArray($rt_arraycls($rt_doublecls), 6);
+                                                var$2 = var$5.data;
+                                                var$2[0] = var$18;
+                                                var$2[1] = var$19;
+                                                var$2[2] = $rt_createDoubleArrayFromData([406.0, 163.0]);
+                                                var$2[3] = var$20;
+                                                var$2[4] = var$21;
+                                                var$2[5] = var$22;
+                                                var$3[4] = var$5;
+                                                var$3[5] = $rt_wrapArray($rt_arraycls($rt_doublecls), [var$23, var$24, var$25, var$26]);
+                                                var$40[1] = var$1;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_arraycls($rt_doublecls)), 6);
+                                                var$3 = var$1.data;
+                                                var$3[0] = var$28;
+                                                var$3[1] = $rt_wrapArray($rt_arraycls($rt_doublecls), [var$29, var$30]);
+                                                var$3[2] = var$31;
+                                                var$3[3] = var$34;
+                                                var$5 = $rt_createArray($rt_arraycls($rt_doublecls), 14);
+                                                var$2 = var$5.data;
+                                                var$2[0] = var$6;
+                                                var$2[1] = $rt_createDoubleArrayFromData([367.0, 100.0]);
+                                                var$2[2] = var$7;
+                                                var$2[3] = var$8;
+                                                var$2[4] = var$10;
+                                                var$2[5] = var$12;
+                                                var$2[6] = var$27;
+                                                var$2[7] = var$32;
+                                                var$2[8] = $rt_createDoubleArrayFromData([283.0, 258.0]);
+                                                var$2[9] = $rt_createDoubleArrayFromData([267.0, 286.0]);
+                                                var$2[10] = $rt_createDoubleArrayFromData([263.0, 298.0]);
+                                                var$2[11] = var$33;
+                                                var$2[12] = var$36;
+                                                var$2[13] = var$37;
+                                                var$3[4] = var$5;
+                                                var$3[5] = var$38;
+                                                var$40[2] = var$1;
+                                                cru_ReferenceLayouts_PATHS = var$35;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_intcls), 3);
+                                                var$2 = var$1.data;
+                                                var$2[0] = $rt_createIntArrayFromData([2, 1, 0, 3, 5, 4]);
+                                                var$2[1] = $rt_createIntArrayFromData([0, 1, 4, 2, 3, 5]);
+                                                var$2[2] = $rt_createIntArrayFromData([0, 2, 3, 1, 5, 4]);
+                                                cru_ReferenceLayouts_SLOTS = var$1;
+                                                var$1 = $rt_createDoubleArrayFromData([0.0, 2.0, 264.0, 164.0, 0.0]);
+                                                var$3 = $rt_createDoubleArrayFromData([0.0, 3.0, 321.0, 209.0, 0.0]);
+                                                var$5 = $rt_createDoubleArrayFromData([0.0, 3.0, 333.0, 230.0, 3.0]);
+                                                var$2 = $rt_createDoubleArrayFromData([2.0, 3.0, 344.0, 92.0, 3.0]);
+                                                var$4 = $rt_createDoubleArrayFromData([2.0, 3.0, 335.0, 113.0, 2.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([3.0, 4.0, 388.0, 287.0, 3.0]);
+                                                var$7 = $rt_createDoubleArrayFromData([3.0, 5.0, 385.0, 326.0, 5.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([0.0, 1.0, 190.0, 223.0, 1.0]);
+                                                var$10 = $rt_createDoubleArrayFromData([2.0, 4.0, 404.0, 227.0, 2.0]);
+                                                var$12 = $rt_createDoubleArrayFromData([2.0, 5.0, 446.0, 253.0, 2.0]);
+                                                var$27 = $rt_createDoubleArrayFromData([2.0, 5.0, 442.0, 297.0, 5.0]);
+                                                var$32 = $rt_createDoubleArrayFromData([3.0, 4.0, 411.0, 172.0, 3.0]);
+                                                var$33 = $rt_createDoubleArrayFromData([4.0, 5.0, 373.05, 108.74, 4.0]);
+                                                var$34 = $rt_createDoubleArrayFromData([3.0, 4.0, 333.15, 163.08, 3.0]);
+                                                var$36 = $rt_createDoubleArrayFromData([3.0, 5.0, 324.57, 220.71, 5.0]);
+                                                var$37 = $rt_createDoubleArrayFromData([2.0, 4.0, 269.47, 281.69, 2.0]);
+                                                var$35 = $rt_createDoubleArrayFromData([2.0, 4.0, 268.16, 309.19, 4.0]);
+                                                var$25 = $rt_createDoubleArrayFromData([4.0, 5.0, 296.9, 330.68, 4.0]);
+                                                var$26 = $rt_createArray($rt_arraycls($rt_arraycls($rt_doublecls)), 3);
+                                                var$28 = var$26.data;
+                                                var$29 = $rt_createArray($rt_arraycls($rt_doublecls), 12);
+                                                var$9 = var$29.data;
+                                                var$9[0] = $rt_createDoubleArrayFromData([0.0, 1.0, 280.0, 180.0, 0.0]);
+                                                var$9[1] = var$1;
+                                                var$9[2] = var$3;
+                                                var$9[3] = var$5;
+                                                var$9[4] = $rt_createDoubleArrayFromData([1.0, 2.0, 284.0, 139.0, 1.0]);
+                                                var$9[5] = var$2;
+                                                var$9[6] = var$4;
+                                                var$9[7] = $rt_createDoubleArrayFromData([3.0, 4.0, 380.0, 260.0, 4.0]);
+                                                var$9[8] = var$6;
+                                                var$9[9] = var$7;
+                                                var$9[10] = $rt_createDoubleArrayFromData([3.0, 5.0, 378.0, 347.0, 3.0]);
+                                                var$9[11] = $rt_createDoubleArrayFromData([4.0, 5.0, 400.0, 310.0, 5.0]);
+                                                var$28[0] = var$29;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 8);
+                                                var$2 = var$1.data;
+                                                var$2[0] = $rt_createDoubleArrayFromData([0.0, 1.0, 193.0, 192.0, 0.0]);
+                                                var$2[1] = var$8;
+                                                var$2[2] = $rt_createDoubleArrayFromData([2.0, 3.0, 384.0, 198.0, 2.0]);
+                                                var$2[3] = var$10;
+                                                var$2[4] = var$12;
+                                                var$2[5] = var$27;
+                                                var$2[6] = $rt_createDoubleArrayFromData([3.0, 4.0, 420.0, 136.0, 4.0]);
+                                                var$2[7] = var$32;
+                                                var$28[1] = var$1;
+                                                var$3 = $rt_createArray($rt_arraycls($rt_doublecls), 13);
+                                                var$5 = var$3.data;
+                                                var$5[0] = var$33;
+                                                var$5[1] = $rt_createDoubleArrayFromData([4.0, 5.0, 348.96, 147.16, 4.0]);
+                                                var$5[2] = var$34;
+                                                var$5[3] = $rt_createDoubleArrayFromData([3.0, 5.0, 337.56, 172.11, 3.0]);
+                                                var$5[4] = var$36;
+                                                var$5[5] = $rt_createDoubleArrayFromData([3.0, 4.0, 291.76, 240.47, 4.0]);
+                                                var$5[6] = $rt_createDoubleArrayFromData([2.0, 3.0, 253.04, 263.06, 2.0]);
+                                                var$5[7] = var$37;
+                                                var$5[8] = $rt_createDoubleArrayFromData([1.0, 3.0, 172.12, 287.55, 1.0]);
+                                                var$5[9] = $rt_createDoubleArrayFromData([0.0, 3.0, 117.25, 304.71, 0.0]);
+                                                var$5[10] = var$35;
+                                                var$5[11] = var$25;
+                                                var$5[12] = $rt_createDoubleArrayFromData([0.0, 3.0, 106.65, 339.35, 3.0]);
+                                                var$28[2] = var$3;
+                                                cru_ReferenceLayouts_WEAVE = var$26;
+                                                var$1 = $rt_createDoubleArrayFromData([97.0, 83.0]);
+                                                var$3 = $rt_createDoubleArrayFromData([107.0, 205.0]);
+                                                var$5 = $rt_createDoubleArrayFromData([118.0, 312.0]);
+                                                var$2 = $rt_createDoubleArrayFromData([119.0, 325.0]);
+                                                var$4 = $rt_createDoubleArrayFromData([112.0, 336.0]);
+                                                var$6 = $rt_createDoubleArrayFromData([64.0, 366.0]);
+                                                var$7 = $rt_createArray($rt_arraycls($rt_doublecls), 9);
+                                                var$12 = var$7.data;
+                                                var$12[0] = $rt_createDoubleArrayFromData([228.0, 83.0]);
+                                                var$12[1] = $rt_createDoubleArrayFromData([246.0, 242.0]);
+                                                var$12[2] = $rt_createDoubleArrayFromData([249.0, 256.0]);
+                                                var$12[3] = $rt_createDoubleArrayFromData([257.0, 270.0]);
+                                                var$12[4] = $rt_createDoubleArrayFromData([273.0, 285.0]);
+                                                var$12[5] = $rt_createDoubleArrayFromData([276.0, 296.0]);
+                                                var$12[6] = $rt_createDoubleArrayFromData([271.0, 306.0]);
+                                                var$12[7] = $rt_createDoubleArrayFromData([263.0, 315.0]);
+                                                var$12[8] = $rt_createDoubleArrayFromData([232.0, 366.0]);
+                                                var$8 = $rt_createDoubleArrayFromData([294.0, 83.0]);
+                                                var$10 = $rt_createDoubleArrayFromData([315.0, 126.0]);
+                                                var$12 = $rt_createDoubleArrayFromData([338.0, 173.0]);
+                                                var$27 = $rt_createDoubleArrayFromData([346.0, 203.0]);
+                                                var$32 = $rt_createDoubleArrayFromData([308.0, 231.0]);
+                                                var$33 = $rt_createDoubleArrayFromData([167.0, 289.0]);
+                                                var$34 = $rt_createDoubleArrayFromData([101.0, 316.0]);
+                                                var$36 = $rt_createDoubleArrayFromData([100.0, 327.0]);
+                                                var$37 = $rt_createDoubleArrayFromData([107.0, 340.0]);
+                                                var$35 = $rt_createDoubleArrayFromData([120.0, 366.0]);
+                                                var$25 = $rt_createDoubleArrayFromData([367.0, 100.0]);
+                                                var$26 = $rt_createDoubleArrayFromData([375.0, 126.0]);
+                                                var$28 = $rt_createDoubleArrayFromData([363.0, 138.0]);
+                                                var$29 = $rt_createDoubleArrayFromData([340.0, 153.0]);
+                                                var$31 = $rt_createDoubleArrayFromData([323.0, 178.0]);
+                                                var$9 = $rt_createDoubleArrayFromData([306.0, 212.0]);
+                                                var$11 = $rt_createDoubleArrayFromData([283.0, 258.0]);
+                                                var$13 = $rt_createDoubleArrayFromData([267.0, 286.0]);
+                                                var$14 = $rt_createDoubleArrayFromData([376.0, 105.0]);
+                                                var$41 = $rt_createArray($rt_arraycls($rt_arraycls($rt_doublecls)), 6);
+                                                var$30 = var$41.data;
+                                                var$30[0] = $rt_wrapArray($rt_arraycls($rt_doublecls), [var$1, var$3, var$5, var$2, var$4, var$6]);
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 2);
+                                                var$2 = var$1.data;
+                                                var$2[0] = $rt_createDoubleArrayFromData([162.0, 83.0]);
+                                                var$2[1] = $rt_createDoubleArrayFromData([176.0, 366.0]);
+                                                var$30[1] = var$1;
+                                                var$30[2] = var$7;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 14);
+                                                var$3 = var$1.data;
+                                                var$3[0] = var$8;
+                                                var$3[1] = var$10;
+                                                var$3[2] = var$12;
+                                                var$3[3] = $rt_createDoubleArrayFromData([347.0, 192.0]);
+                                                var$3[4] = var$27;
+                                                var$3[5] = $rt_createDoubleArrayFromData([337.0, 213.0]);
+                                                var$3[6] = var$32;
+                                                var$3[7] = $rt_createDoubleArrayFromData([248.0, 266.0]);
+                                                var$3[8] = var$33;
+                                                var$3[9] = $rt_createDoubleArrayFromData([110.0, 307.0]);
+                                                var$3[10] = var$34;
+                                                var$3[11] = var$36;
+                                                var$3[12] = var$37;
+                                                var$3[13] = var$35;
+                                                var$30[3] = var$1;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 14);
+                                                var$2 = var$1.data;
+                                                var$2[0] = $rt_createDoubleArrayFromData([360.0, 83.0]);
+                                                var$2[1] = var$25;
+                                                var$2[2] = $rt_createDoubleArrayFromData([376.0, 113.0]);
+                                                var$2[3] = var$26;
+                                                var$2[4] = var$28;
+                                                var$2[5] = var$29;
+                                                var$2[6] = var$31;
+                                                var$2[7] = var$9;
+                                                var$2[8] = var$11;
+                                                var$2[9] = var$13;
+                                                var$2[10] = $rt_createDoubleArrayFromData([263.0, 298.0]);
+                                                var$2[11] = $rt_createDoubleArrayFromData([269.0, 311.0]);
+                                                var$2[12] = $rt_createDoubleArrayFromData([288.0, 324.0]);
+                                                var$2[13] = $rt_createDoubleArrayFromData([344.0, 366.0]);
+                                                var$30[4] = var$1;
+                                                var$1 = $rt_createArray($rt_arraycls($rt_doublecls), 8);
+                                                var$2 = var$1.data;
+                                                var$2[0] = $rt_createDoubleArrayFromData([425.0, 83.0]);
+                                                var$2[1] = var$14;
+                                                var$2[2] = $rt_createDoubleArrayFromData([361.0, 124.0]);
+                                                var$2[3] = $rt_createDoubleArrayFromData([348.0, 149.0]);
+                                                var$2[4] = $rt_createDoubleArrayFromData([334.0, 180.0]);
+                                                var$2[5] = $rt_createDoubleArrayFromData([328.0, 207.0]);
+                                                var$2[6] = $rt_createDoubleArrayFromData([318.0, 247.0]);
+                                                var$2[7] = $rt_createDoubleArrayFromData([288.0, 366.0]);
+                                                var$30[5] = var$1;
+                                                cru_ReferenceLayouts_THIRD = var$41;
+                                            },
+                                            cru_ReferenceLayouts_isThirdStart = var$1 => {
+                                                let var$2, var$3, var$4;
+                                                cru_ReferenceLayouts_$callClinit();
+                                                if (var$1.$layout == 2 && !var$1.$moves && var$1.$knots.$size() == cru_ReferenceLayouts_WEAVE.data[2].data.length) {
+                                                    var$2 = 0;
+                                                    a: {
+                                                        while (true) {
+                                                            if (var$2 >= 6) {
+                                                                var$2 = 0;
+                                                                b: {
+                                                                    while (var$2 < var$1.$knots.$size()) {
+                                                                        var$3 = var$1.$knots.$get(var$2);
+                                                                        var$4 = cru_ReferenceLayouts_WEAVE.data[2].data[var$2].data;
+                                                                        if (var$3.$a != (var$4[0] | 0)) break b;
+                                                                        if (var$3.$b != (var$4[1] | 0)) break b;
+                                                                        if (var$3.$over != (var$4[4] | 0)) break b;
+                                                                        var$2 = (var$2 + 1) | 0;
+                                                                    }
+                                                                    return 1;
+                                                                }
+                                                                return 0;
+                                                            }
+                                                            if (var$1.$awarded.data[var$2]) break a;
+                                                            if (var$1.$ropes.data[var$2].$slot != cru_ReferenceLayouts_SLOTS.data[2].data[var$2]) break;
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                    }
+                                                    return 0;
+                                                }
+                                                return 0;
+                                            },
+                                            cru_ReferenceLayouts_thirdShape = (var$1, var$2) => {
+                                                let var$3, var$4, var$5, var$6, var$7, var$8, var$9, var$10, var$11, var$12, var$13, var$14, var$15, var$16, var$17, var$18, var$19, var$20, var$21, var$22, var$23;
+                                                cru_ReferenceLayouts_$callClinit();
+                                                var$3 = 0;
+                                                while (var$3 < 6) {
+                                                    var$4 = cru_ReferenceLayouts_THIRD.data[var$3].data;
+                                                    var$5 = var$4.length;
+                                                    var$6 = (var$5 * 7) | 0;
+                                                    var$7 = $rt_createDoubleArray(var$6);
+                                                    var$8 = var$7.data;
+                                                    var$9 = $rt_createDoubleArray(var$6);
+                                                    var$10 = var$9.data;
+                                                    var$8[0] = cru_GameModel_topX(var$3);
+                                                    var$10[0] = 126.0;
+                                                    var$11 = 1;
+                                                    var$12 = 1;
+                                                    while (var$11 < ((var$5 - 1) | 0)) {
+                                                        var$6 = (var$11 - 1) | 0;
+                                                        var$13 = cru_ReferenceLayouts_worldX(var$4[var$6].data[0]);
+                                                        var$14 = cru_ReferenceLayouts_worldY(var$4[var$6].data[1]);
+                                                        var$15 = cru_ReferenceLayouts_worldX(var$4[var$11].data[0]);
+                                                        var$16 = cru_ReferenceLayouts_worldY(var$4[var$11].data[1]);
+                                                        var$11 = (var$11 + 1) | 0;
+                                                        var$17 = cru_ReferenceLayouts_worldX(var$4[var$11].data[0]);
+                                                        var$18 = cru_ReferenceLayouts_worldY(var$4[var$11].data[1]);
+                                                        var$19 = 0;
+                                                        while (var$19 <= 5) {
+                                                            var$20 = var$19 / 5.0;
+                                                            var$21 = 1.0 - var$20;
+                                                            var$22 = var$21 * var$21;
+                                                            var$21 = 2.0 * var$20 * var$21;
+                                                            var$20 = var$20 * var$20;
+                                                            var$8[var$12] = var$22 * ((var$13 - var$15) * 0.22 + var$15) + var$21 * var$15 + var$20 * (var$15 + (var$17 - var$15) * 0.22);
+                                                            var$10[var$12] = var$22 * ((var$14 - var$16) * 0.22 + var$16) + var$21 * var$16 + var$20 * (var$16 + (var$18 - var$16) * 0.22);
+                                                            var$19 = (var$19 + 1) | 0;
+                                                            var$12 = (var$12 + 1) | 0;
+                                                        }
+                                                    }
+                                                    var$23 = var$2.data;
+                                                    var$4 = var$1.data;
+                                                    var$8[var$12] = cru_GameModel_slotX(cru_ReferenceLayouts_SLOTS.data[2].data[var$3]);
+                                                    var$10[var$12] = 494.0;
+                                                    cru_TautGeometry_resample(var$7, var$9, (var$12 + 1) | 0, var$4[var$3], var$23[var$3], 128);
+                                                    var$3 = (var$3 + 1) | 0;
+                                                }
+                                            },
+                                            cru_ReferenceLayouts_worldX = var$1 => {
+                                                cru_ReferenceLayouts_$callClinit();
+                                                return ((var$1 - 64.0) * (cru_GameModel_slotX(7) - cru_GameModel_slotX(0))) / 392.0 + cru_GameModel_slotX(0);
+                                            },
+                                            cru_ReferenceLayouts_worldY = var$1 => {
+                                                cru_ReferenceLayouts_$callClinit();
+                                                return ((var$1 - 83.0) * 368.0) / 283.0 + 126.0;
+                                            },
+                                            jl_IllegalArgumentException = $rt_classWithoutFields(jl_RuntimeException),
+                                            jl_IllegalArgumentException__init_0 = $this => {
+                                                jl_RuntimeException__init_($this);
+                                            },
+                                            jl_IllegalArgumentException__init_ = () => {
+                                                let var_0 = new jl_IllegalArgumentException();
+                                                jl_IllegalArgumentException__init_0(var_0);
+                                                return var_0;
+                                            },
+                                            otcit_FloatAnalyzer$Result = $rt_classWithoutFields(),
+                                            otcit_FloatAnalyzer$Result__init_ = $this => {
+                                                jl_Object__init_($this);
+                                            },
+                                            otcit_FloatAnalyzer$Result__init_0 = () => {
+                                                let var_0 = new otcit_FloatAnalyzer$Result();
+                                                otcit_FloatAnalyzer$Result__init_(var_0);
+                                                return var_0;
+                                            },
+                                            otrr_ClassInfo = $rt_classWithoutFields(otrr_ReflectionInfo),
+                                            otrr_ClassInfo_newArrayInstance = (var$0, var$1) => {
+                                                switch (var$0.primitiveKind) {
+                                                    default:
+                                                        return $rt_createArray(var$0, var$1);
+                                                }
+                                            };
+                                        function jl_Class() {
+                                            let a = this;
+                                            jl_Object.call(a);
+                                            a.$flags = 0;
+                                            a.$classInfo = null;
+                                            a.$name = null;
+                                        }
+                                        let jl_Class__init_ = (var$0, var$1) => {
+                                            jl_Object__init_(var$0);
+                                            var$0.$classInfo = var$1;
+                                        },
+                                            jl_Class__init_0 = var_0 => {
+                                                let var_1 = new jl_Class();
+                                                jl_Class__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            jl_Class_createClass = $classInfo => {
+                                                return jl_Class__init_0($classInfo);
+                                            },
+                                            jl_Class_getClassInfo = $this => {
+                                                return $this.$classInfo;
+                                            },
+                                            jl_Class_isInstance = ($this, $obj) => {
+                                                return $obj !== null && jl_Class_isAssignableFrom($this, jl_Object_getClass($obj)) ? 1 : 0;
+                                            },
+                                            jl_Class_isAssignableFrom = ($this, $obj) => {
+                                                return $rt_isAssignable($obj.$classInfo, $this.$classInfo);
+                                            },
+                                            jl_Class_getName = $this => {
+                                                let $metadataName, $result, $itemType, $itemName, var$5;
+                                                if (!($this.$flags & 1)) {
+                                                    $this.$flags = $this.$flags | 1;
+                                                    $metadataName = $this.$classInfo[$rt_meta].name;
+                                                    $result = $metadataName === null ? null : $rt_str($metadataName);
+                                                    if ($result === null) {
+                                                        $itemType = $this.$classInfo[$rt_meta].itemType;
+                                                        if ($itemType !== null) {
+                                                            $itemName = jl_Class_getName($rt_cls($itemType));
+                                                            if ($itemName !== null) {
+                                                                if ($itemType[$rt_meta].itemType !== null) {
+                                                                    var$5 = jl_StringBuilder__init_();
+                                                                    jl_StringBuilder_append(jl_StringBuilder_append0(var$5, 91), $itemName);
+                                                                    $result = jl_StringBuilder_toString(var$5);
+                                                                } else {
+                                                                    var$5 = jl_StringBuilder__init_();
+                                                                    jl_StringBuilder_append0(jl_StringBuilder_append(jl_StringBuilder_append(var$5, $rt_s(41)), $itemName), 59);
+                                                                    $result = jl_StringBuilder_toString(var$5);
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    $this.$name = $result;
+                                                }
+                                                return $this.$name;
+                                            },
+                                            jl_Class_isPrimitive = $this => {
+                                                return !$this.$classInfo[$rt_meta].primitiveKind ? 0 : 1;
+                                            },
+                                            jl_Class_getComponentType = $this => {
+                                                let $itemTypeInfo;
+                                                $itemTypeInfo = $this.$classInfo[$rt_meta].itemType;
+                                                return $itemTypeInfo === null ? null : $rt_cls($itemTypeInfo);
+                                            };
+                                        function ju_Arrays$ArrayAsList() {
+                                            ju_AbstractList.call(this);
+                                            this.$array1 = null;
+                                        }
+                                        let ju_Arrays$ArrayAsList__init_ = ($this, $array) => {
+                                            ju_AbstractList__init_($this);
+                                            $this.$array1 = $array;
+                                        },
+                                            ju_Arrays$ArrayAsList__init_0 = var_0 => {
+                                                let var_1 = new ju_Arrays$ArrayAsList();
+                                                ju_Arrays$ArrayAsList__init_(var_1, var_0);
+                                                return var_1;
+                                            },
+                                            ju_Arrays$ArrayAsList_get = ($this, $index) => {
+                                                return $this.$array1.data[$index];
+                                            },
+                                            ju_Arrays$ArrayAsList_size = $this => {
+                                                return $this.$array1.data.length;
+                                            },
+                                            ju_Collections = $rt_classWithoutFields(),
+                                            ju_Collections_EMPTY_SET = null,
+                                            ju_Collections_EMPTY_MAP = null,
+                                            ju_Collections_EMPTY_LIST = null,
+                                            ju_Collections_EMPTY_ITERATOR = null,
+                                            ju_Collections_EMPTY_LIST_ITERATOR = null,
+                                            ju_Collections_reverseOrder = null,
+                                            ju_Collections_$callClinit = () => {
+                                                ju_Collections_$callClinit = $rt_eraseClinit(ju_Collections);
+                                                ju_Collections__clinit_();
+                                            },
+                                            ju_Collections_swap = ($list, $i, $j) => {
+                                                let $tmp_0;
+                                                ju_Collections_$callClinit();
+                                                $tmp_0 = $list.$get($i);
+                                                $list.$set($i, $list.$get($j));
+                                                $list.$set($j, $tmp_0);
+                                            },
+                                            ju_Collections_addAll = ($c, $elements) => {
+                                                ju_Collections_$callClinit();
+                                                return $c.$addAll(ju_Arrays_asList($elements));
+                                            },
+                                            ju_Collections__clinit_ = () => {
+                                                ju_Collections_EMPTY_SET = ju_Collections$1__init_0();
+                                                ju_Collections_EMPTY_MAP = ju_Collections$2__init_0();
+                                                ju_Collections_EMPTY_LIST = ju_Collections$3__init_0();
+                                                ju_Collections_EMPTY_ITERATOR = ju_Collections$4__init_0();
+                                                ju_Collections_EMPTY_LIST_ITERATOR = ju_Collections$5__init_0();
+                                                ju_Collections_reverseOrder = ju_Collections$_clinit_$lambda$_59_0__init_0();
+                                            };
+                                        $rt_packages([-1, "java", 0, "lang"]);
+                                        $rt_metadata([jl_Object, "Object", 1, 0, [], 1, 0, 0, ["$getClass", $rt_wrapFunction0(jl_Object_getClass), "$equals1", $rt_wrapFunction1(jl_Object_equals), "$toString", $rt_wrapFunction0(jl_Object_toString), "$identity", $rt_wrapFunction0(jl_Object_identity), "$clone0", $rt_wrapFunction0(jl_Object_clone)], jl_Throwable, 0, jl_Object, [], 1, 0, 0, ["$fillInStackTrace", $rt_wrapFunction0(jl_Throwable_fillInStackTrace), "$getMessage", $rt_wrapFunction0(jl_Throwable_getMessage), "$getCause", $rt_wrapFunction0(jl_Throwable_getCause)], jl_Exception, 0, jl_Throwable, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_Exception__init_), "$_init_0", $rt_wrapFunction1(jl_Exception__init_0)], jl_RuntimeException, 0, jl_Exception, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_RuntimeException__init_), "$_init_0", $rt_wrapFunction1(jl_RuntimeException__init_0)], jl_IndexOutOfBoundsException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IndexOutOfBoundsException__init_0)], ju_Arrays, 0, jl_Object, [], 1, 0, 0, 0, jl_System, 0, jl_Object, [], 17, 0, 0, 0, ji_Serializable, 0, jl_Object, [], 1537, 0, 0, 0, jl_Number, 0, jl_Object, [ji_Serializable], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(jl_Number__init_)], jl_Comparable, 0, jl_Object, [], 1537, 0, 0, 0, jl_Integer, 0, jl_Number, [jl_Comparable], 1, 0, () => jl_Integer_$callClinit(), ["$_init_2", $rt_wrapFunction1(jl_Integer__init_), "$intValue", $rt_wrapFunction0(jl_Integer_intValue), "$equals1", $rt_wrapFunction1(jl_Integer_equals), "$compareTo", $rt_wrapFunction1(jl_Integer_compareTo), "$compareTo1", $rt_wrapFunction1(jl_Integer_compareTo0)], jl_CloneNotSupportedException, 0, jl_Exception, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_CloneNotSupportedException__init_)], ju_Iterator, 0, jl_Object, [], 1537, 0, 0, 0, ju_ListIterator, 0, jl_Object, [ju_Iterator], 1537, 0, 0, 0, ju_Collections$5, 0, jl_Object, [ju_ListIterator], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$5__init_)], jl_AbstractStringBuilder$Constants, 0, jl_Object, [], 0, 0, () => jl_AbstractStringBuilder$Constants_$callClinit(), 0, jl_Iterable, 0, jl_Object, [], 1537, 0, 0, 0, ju_Collection, 0, jl_Object, [jl_Iterable], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_AbstractCollection, 0, jl_Object, [ju_Collection], 1025, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_AbstractCollection__init_), "$isEmpty", $rt_wrapFunction0(ju_AbstractCollection_isEmpty), "$addAll", $rt_wrapFunction1(ju_AbstractCollection_addAll)], ju_SequencedCollection, 0, jl_Object, [ju_Collection], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_List, 0, jl_Object, [ju_SequencedCollection], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_AbstractList, 0, ju_AbstractCollection, [ju_List], 1025, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_AbstractList__init_), "$iterator", $rt_wrapFunction0(ju_AbstractList_iterator), "$remove0", $rt_wrapFunction1(ju_AbstractList_remove), "$indexOf", $rt_wrapFunction1(ju_AbstractList_indexOf), "$equals1", $rt_wrapFunction1(ju_AbstractList_equals)], ju_RandomAccess, 0, jl_Object, [], 1537, 0, 0, 0, ju_TemplateCollections$AbstractImmutableList, 0, ju_AbstractList, [ju_RandomAccess], 1024, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableList__init_)], ju_Collections$3, 0, ju_TemplateCollections$AbstractImmutableList, [], 0, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_Collections$3__init_)], ju_Collections$4, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$4__init_)], jl_Character, 0, jl_Object, [jl_Comparable], 1, 0, () => jl_Character_$callClinit(), 0, ju_Set, 0, jl_Object, [ju_Collection], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_AbstractSet, 0, ju_AbstractCollection, [ju_Set], 1025, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_AbstractSet__init_)], ju_TemplateCollections$AbstractImmutableSet, 0, ju_AbstractSet, [], 1024, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableSet__init_)], ju_Collections$1, 0, ju_TemplateCollections$AbstractImmutableSet, [], 0, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_Collections$1__init_)], ju_Map, 0, jl_Object, [], 1537, 0, 0, 0, ju_AbstractMap, 0, jl_Object, [ju_Map], 1025, 0, 0, ["$_init_", $rt_wrapFunction0(ju_AbstractMap__init_), "$keySet", $rt_wrapFunction0(ju_AbstractMap_keySet)], ju_TemplateCollections$AbstractImmutableMap, 0, ju_AbstractMap, [], 1024, 0, 0, ["$_init_", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableMap__init_)], ju_Collections$2, 0, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$2__init_)], jl_Long, 0, jl_Number, [jl_Comparable], 1, 0, () => jl_Long_$callClinit(), 0, jl_Runnable, 0, jl_Object, [], 1537, 0, 0, 0, jl_Thread, 0, jl_Object, [jl_Runnable], 1, 0, () => jl_Thread_$callClinit(), ["$_init_0", $rt_wrapFunction1(jl_Thread__init_0), "$_init_5", $rt_wrapFunction2(jl_Thread__init_)], otrr_ReflectionInfo, 0, jl_Object, [], 1025, 0, 0, 0, ju_SequencedSet, 0, jl_Object, [ju_SequencedCollection, ju_Set], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], jl_CharSequence, 0, jl_Object, [], 1537, 0, 0, 0, ju_SequencedMap, 0, jl_Object, [ju_Map], 1537, 0, 0, 0, cru_GameModel$Knot, 0, jl_Object, [], 17, 0, 0, ["$_init_11", $rt_wrapFunction3(cru_GameModel$Knot__init_0), "$samePair", $rt_wrapFunction1(cru_GameModel$Knot_samePair), "$touches", $rt_wrapFunction1(cru_GameModel$Knot_touches)], jl_StringIndexOutOfBoundsException, 0, jl_IndexOutOfBoundsException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_StringIndexOutOfBoundsException__init_)], ju_Comparator, 0, jl_Object, [], 1537, 0, 0, 0, ju_Collections$_clinit_$lambda$_59_0, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_Collections$_clinit_$lambda$_59_0__init_)], juf_ToDoubleFunction, 0, jl_Object, [], 1537, 0, 0, 0, jl_String$_clinit_$lambda$_118_0, 0, jl_Object, [ju_Comparator], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_String$_clinit_$lambda$_118_0__init_)], jlr_Reference, 0, jl_Object, [], 1025, 0, 0, 0, jlr_WeakReference, 0, jlr_Reference, [], 1, 0, 0, ["$_init_7", $rt_wrapFunction2(jlr_WeakReference__init_), "$get0", $rt_wrapFunction0(jlr_WeakReference_get)]]);
+                                        $rt_metadata([ju_Map$Entry, 0, jl_Object, [], 1537, 0, 0, 0, ju_WeakHashMap$Entry, 0, jlr_WeakReference, [ju_Map$Entry], 16, 0, 0, ["$_init_30", $rt_wrapFunction3(ju_WeakHashMap$Entry__init_)], jl_AbstractStringBuilder, 0, jl_Object, [ji_Serializable, jl_CharSequence], 0, 0, 0, ["$_init_", $rt_wrapFunction0(jl_AbstractStringBuilder__init_0), "$_init_2", $rt_wrapFunction1(jl_AbstractStringBuilder__init_), "$append2", $rt_wrapFunction1(jl_AbstractStringBuilder_append2), "$append3", $rt_wrapFunction1(jl_AbstractStringBuilder_append0), "$insert0", $rt_wrapFunction2(jl_AbstractStringBuilder_insert), "$append4", $rt_wrapFunction1(jl_AbstractStringBuilder_append1), "$append1", $rt_wrapFunction2(jl_AbstractStringBuilder_append4), "$insert1", $rt_wrapFunction3(jl_AbstractStringBuilder_insert3), "$append5", $rt_wrapFunction1(jl_AbstractStringBuilder_append), "$insert2", $rt_wrapFunction2(jl_AbstractStringBuilder_insert2), "$append6", $rt_wrapFunction1(jl_AbstractStringBuilder_append3), "$insert3", $rt_wrapFunction2(jl_AbstractStringBuilder_insert1), "$insert", $rt_wrapFunction2(jl_AbstractStringBuilder_insert0), "$ensureCapacity", $rt_wrapFunction1(jl_AbstractStringBuilder_ensureCapacity), "$toString", $rt_wrapFunction0(jl_AbstractStringBuilder_toString), "$length", $rt_wrapFunction0(jl_AbstractStringBuilder_length)], jl_Appendable, 0, jl_Object, [], 1537, 0, 0, 0, jl_StringBuilder, 0, jl_AbstractStringBuilder, [jl_Appendable], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_StringBuilder__init_0), "$append", $rt_wrapFunction1(jl_StringBuilder_append), "$append7", $rt_wrapFunction1(jl_StringBuilder_append1), "$append8", $rt_wrapFunction1(jl_StringBuilder_append2), "$append9", $rt_wrapFunction1(jl_StringBuilder_append3), "$append0", $rt_wrapFunction1(jl_StringBuilder_append0), "$insert6", $rt_wrapFunction2(jl_StringBuilder_insert3), "$insert4", $rt_wrapFunction2(jl_StringBuilder_insert4), "$insert5", $rt_wrapFunction2(jl_StringBuilder_insert2), "$insert7", $rt_wrapFunction2(jl_StringBuilder_insert5), "$length", $rt_wrapFunction0(jl_StringBuilder_length), "$toString", $rt_wrapFunction0(jl_StringBuilder_toString), "$ensureCapacity", $rt_wrapFunction1(jl_StringBuilder_ensureCapacity), "$insert", $rt_wrapFunction2(jl_StringBuilder_insert1), "$insert3", $rt_wrapFunction2(jl_StringBuilder_insert), "$insert2", $rt_wrapFunction2(jl_StringBuilder_insert0), "$insert0", $rt_wrapFunction2(jl_StringBuilder_insert6)], ju_AbstractMap$KeySet, 0, ju_AbstractSet, [], 0, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$iterator", $rt_wrapFunction0(ju_AbstractMap$KeySet_iterator)], ju_ConcurrentModificationException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_ConcurrentModificationException__init_0)], jlr_AnnotatedElement, 0, jl_Object, [], 1537, 0, 0, 0, jur_RandomGenerator, 0, jl_Object, [], 1537, 0, 0, ["$nextInt0", $rt_wrapFunction1(jur_RandomGenerator_nextInt)], cru_GameModel$ExternalSyntheticLambda2, 0, jl_Object, [juf_ToDoubleFunction], 32785, 0, 0, ["$_init_", $rt_wrapFunction0(cru_GameModel$ExternalSyntheticLambda2__init_), "$applyAsDouble", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda2_applyAsDouble)], cru_GameModel$ExternalSyntheticLambda3, 0, jl_Object, [juf_ToDoubleFunction], 32785, 0, 0, ["$_init_2", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda3__init_0), "$applyAsDouble", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda3_applyAsDouble)], juf_Predicate, 0, jl_Object, [], 1537, 0, 0, 0, cru_GameModel$ExternalSyntheticLambda0, 0, jl_Object, [juf_Predicate], 32785, 0, 0, ["$_init_13", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda0__init_), "$test", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda0_test)], cru_GameModel$ExternalSyntheticLambda1, 0, jl_Object, [juf_ToDoubleFunction], 32785, 0, 0, ["$_init_13", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda1__init_), "$applyAsDouble", $rt_wrapFunction1(cru_GameModel$ExternalSyntheticLambda1_applyAsDouble)], jl_Double, 0, jl_Number, [jl_Comparable], 1, 0, () => jl_Double_$callClinit(), ["$_init_10", $rt_wrapFunction1(jl_Double__init_), "$doubleValue", $rt_wrapFunction0(jl_Double_doubleValue), "$equals1", $rt_wrapFunction1(jl_Double_equals0), "$compareTo0", $rt_wrapFunction1(jl_Double_compareTo0), "$compareTo1", $rt_wrapFunction1(jl_Double_compareTo)], cru_GameModel$ExternalSyntheticLambda4, 0, jl_Object, [ju_Comparator], 32785, 0, 0, ["$_init_16", $rt_wrapFunction3(cru_GameModel$ExternalSyntheticLambda4__init_), "$compare", $rt_wrapFunction2(cru_GameModel$ExternalSyntheticLambda4_compare)], cru_GameModel$SelfScan, 0, jl_Object, [], 16, 0, 0, ["$_init_23", $rt_wrapFunction1(cru_GameModel$SelfScan__init_)], jl_ClassCastException, 0, jl_RuntimeException, [], 1, 0, 0, 0, jl_Cloneable, 0, jl_Object, [], 1537, 0, 0, 0, ju_SortedSet, 0, jl_Object, [ju_Set, ju_SequencedSet], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_NavigableSet, 0, jl_Object, [ju_SortedSet], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_TreeSet, 0, ju_AbstractSet, [jl_Cloneable, ju_NavigableSet], 1, 0, () => ju_TreeSet_$callClinit(), ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_TreeSet__init_0), "$contains", $rt_wrapFunction1(ju_TreeSet_contains), "$size", $rt_wrapFunction0(ju_TreeSet_size), "$iterator", $rt_wrapFunction0(ju_TreeSet_iterator), "$add", $rt_wrapFunction1(ju_TreeSet_add)], jlr_ReferenceQueue, 0, jl_Object, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jlr_ReferenceQueue__init_), "$poll0", $rt_wrapFunction0(jlr_ReferenceQueue_poll), "$reportNext", $rt_wrapFunction1(jlr_ReferenceQueue_reportNext)], ju_ArrayList, 0, ju_AbstractList, [jl_Cloneable, ji_Serializable, ju_RandomAccess], 1, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_ArrayList__init_2), "$_init_2", $rt_wrapFunction1(ju_ArrayList__init_1), "$_init_14", $rt_wrapFunction1(ju_ArrayList__init_3), "$ensureCapacity", $rt_wrapFunction1(ju_ArrayList_ensureCapacity), "$get", $rt_wrapFunction1(ju_ArrayList_get), "$size", $rt_wrapFunction0(ju_ArrayList_size), "$set", $rt_wrapFunction2(ju_ArrayList_set), "$add", $rt_wrapFunction1(ju_ArrayList_add), "$remove0", $rt_wrapFunction1(ju_ArrayList_remove), "$clear", $rt_wrapFunction0(ju_ArrayList_clear), "$sort1", $rt_wrapFunction1(ju_ArrayList_sort)], cru_GameModel, 0, jl_Object, [], 17, 0, () => cru_GameModel_$callClinit(), ["$_init_", $rt_wrapFunction0(cru_GameModel__init_0), "$awardCount", $rt_wrapFunction0(cru_GameModel_awardCount), "$awardWords", $rt_wrapFunction0(cru_GameModel_awardWords), "$buildTautShape", $rt_wrapFunction0(cru_GameModel_buildTautShape), "$cancelDrag", $rt_wrapFunction0(cru_GameModel_cancelDrag), "$drag", $rt_wrapFunction2(cru_GameModel_drag), "$dragResistance", $rt_wrapFunction0(cru_GameModel_dragResistance), "$grab", $rt_wrapFunction2(cru_GameModel_grab), "$guideCount", $rt_wrapFunction0(cru_GameModel_guideCount), "$guideHint", $rt_wrapFunction0(cru_GameModel_guideHint), "$guideHole", $rt_wrapFunction0(cru_GameModel_guideHole), "$guideRope", $rt_wrapFunction0(cru_GameModel_guideRope), "$isGuided", $rt_wrapFunction0(cru_GameModel_isGuided), "$lambda$collectFree$2$com_rope_unwind_GameModel", $rt_wrapFunction1(cru_GameModel_lambda$collectFree$2$com_rope_unwind_GameModel), "$lambda$previewTopology$1$com_rope_unwind_GameModel", $rt_wrapFunction4(cru_GameModel_lambda$previewTopology$1$com_rope_unwind_GameModel), "$maximumStretch", $rt_wrapFunction0(cru_GameModel_maximumStretch), "$pendingPickup", $rt_wrapFunction0(cru_GameModel_pendingPickup), "$pendingSlot", $rt_wrapFunction0(cru_GameModel_pendingSlot), "$physics", $rt_wrapFunction1(cru_GameModel_physics), "$pickupProgress", $rt_wrapFunction0(cru_GameModel_pickupProgress), "$pointerX", $rt_wrapFunction0(cru_GameModel_pointerX), "$pointerY", $rt_wrapFunction0(cru_GameModel_pointerY), "$prepare", $rt_wrapFunction1(cru_GameModel_prepare), "$release", $rt_wrapFunction0(cru_GameModel_release), "$socketProgress", $rt_wrapFunction0(cru_GameModel_socketProgress), "$start", $rt_wrapFunction0(cru_GameModel_start), "$tick", $rt_wrapFunction1(cru_GameModel_tick)], jl_String, 0, jl_Object, [ji_Serializable, jl_Comparable, jl_CharSequence], 1, 0, () => jl_String_$callClinit(), ["$_init_", $rt_wrapFunction0(jl_String__init_), "$_init_24", $rt_wrapFunction1(jl_String__init_0), "$_init_20", $rt_wrapFunction1(jl_String__init_1), "$_init_8", $rt_wrapFunction3(jl_String__init_2), "$charAt", $rt_wrapFunction1(jl_String_charAt), "$length", $rt_wrapFunction0(jl_String_length), "$isEmpty", $rt_wrapFunction0(jl_String_isEmpty), "$toString", $rt_wrapFunction0(jl_String_toString), "$equals1", $rt_wrapFunction1(jl_String_equals), "$hashCode", $rt_wrapFunction0(jl_String_hashCode)], jl_NegativeArraySizeException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_NegativeArraySizeException__init_)], jl_UnsupportedOperationException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_UnsupportedOperationException__init_)], otci_RandomUtils, 0, jl_Object, [], 1, 0, 0, 0, ju_AbstractMap$KeySet$1, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$_init_9", $rt_wrapFunction2(ju_AbstractMap$KeySet$1__init_), "$hasNext", $rt_wrapFunction0(ju_AbstractMap$KeySet$1_hasNext), "$next", $rt_wrapFunction0(ju_AbstractMap$KeySet$1_next)], jl_Enum, 0, jl_Object, [jl_Comparable, ji_Serializable], 1025, 0, 0, ["$_init_18", $rt_wrapFunction2(jl_Enum__init_)], cru_GameModel$State, 0, jl_Enum, [], 65553, 0, () => cru_GameModel$State_$callClinit(), 0, ju_SortedMap, 0, jl_Object, [ju_SequencedMap], 1537, 0, 0, 0, ju_NavigableMap, 0, jl_Object, [ju_SortedMap], 1537, 0, 0, 0, ju_TreeMap, 0, ju_AbstractMap, [jl_Cloneable, ji_Serializable, ju_NavigableMap], 1, 0, 0, ["$_init_", $rt_wrapFunction0(ju_TreeMap__init_0), "$_init_19", $rt_wrapFunction1(ju_TreeMap__init_), "$put", $rt_wrapFunction2(ju_TreeMap_put), "$containsKey", $rt_wrapFunction1(ju_TreeMap_containsKey), "$findExact", $rt_wrapFunction1(ju_TreeMap_findExact), "$pathToExactOrNext", $rt_wrapFunction2(ju_TreeMap_pathToExactOrNext), "$pathToNext", $rt_wrapFunction2(ju_TreeMap_pathToNext), "$pathToFirst", $rt_wrapFunction1(ju_TreeMap_pathToFirst), "$entrySet", $rt_wrapFunction0(ju_TreeMap_entrySet), "$sequencedEntrySet", $rt_wrapFunction0(ju_TreeMap_sequencedEntrySet), "$size", $rt_wrapFunction0(ju_TreeMap_size), "$height", $rt_wrapFunction0(ju_TreeMap_height)], cru_TautGeometry, 0, jl_Object, [], 16, 0, 0, ["$_init_13", $rt_wrapFunction1(cru_TautGeometry__init_0), "$_init_17", $rt_wrapFunction3(cru_TautGeometry__init_), "$deformLocally0", $rt_wrapFunction1(cru_TautGeometry_deformLocally), "$deformLocally", $rt_wrapFunction2(cru_TautGeometry_deformLocally0), "$relax", $rt_wrapFunction0(cru_TautGeometry_relax), "$relaxReference", $rt_wrapFunction0(cru_TautGeometry_relaxReference), "$tightenThroughCovers", $rt_wrapFunction1(cru_TautGeometry_tightenThroughCovers), "$valid", $rt_wrapFunction0(cru_TautGeometry_valid), "$valid0", $rt_wrapFunction1(cru_TautGeometry_valid0)], ju_AbstractList$1, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$_init_3", $rt_wrapFunction1(ju_AbstractList$1__init_), "$hasNext", $rt_wrapFunction0(ju_AbstractList$1_hasNext), "$next", $rt_wrapFunction0(ju_AbstractList$1_next), "$remove", $rt_wrapFunction0(ju_AbstractList$1_remove)], ju_AbstractMap$SimpleEntry, 0, jl_Object, [ju_Map$Entry, ji_Serializable], 1, 0, 0, ["$_init_25", $rt_wrapFunction2(ju_AbstractMap$SimpleEntry__init_), "$getValue", $rt_wrapFunction0(ju_AbstractMap$SimpleEntry_getValue), "$setValue", $rt_wrapFunction1(ju_AbstractMap$SimpleEntry_setValue), "$getKey", $rt_wrapFunction0(ju_AbstractMap$SimpleEntry_getKey), "$equals1", $rt_wrapFunction1(ju_AbstractMap$SimpleEntry_equals)], ju_Queue, 0, jl_Object, [ju_Collection], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_Deque, 0, jl_Object, [ju_Queue, ju_SequencedCollection], 1537, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf)], ju_ArrayDeque, 0, ju_AbstractCollection, [ju_Deque, jl_Cloneable, ji_Serializable], 1, 0, 0, ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_ArrayDeque__init_0), "$_init_2", $rt_wrapFunction1(ju_ArrayDeque__init_), "$addLast", $rt_wrapFunction1(ju_ArrayDeque_addLast), "$removeFirst", $rt_wrapFunction0(ju_ArrayDeque_removeFirst), "$pollFirst", $rt_wrapFunction0(ju_ArrayDeque_pollFirst), "$add", $rt_wrapFunction1(ju_ArrayDeque_add), "$remove1", $rt_wrapFunction0(ju_ArrayDeque_remove), "$size", $rt_wrapFunction0(ju_ArrayDeque_size), "$isEmpty", $rt_wrapFunction0(ju_ArrayDeque_isEmpty)], jl_IllegalStateException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(jl_IllegalStateException__init_0), "$_init_0", $rt_wrapFunction1(jl_IllegalStateException__init_1)], cru_GameModel$Rope, 0, jl_Object, [], 17, 0, 0, ["$_init_12", $rt_wrapFunction2(cru_GameModel$Rope__init_)], jlr_Array, 0, jl_Object, [], 17, 0, 0, 0, otcit_DoubleAnalyzer$Result, 0, jl_Object, [], 1, 0, 0, ["$_init_", $rt_wrapFunction0(otcit_DoubleAnalyzer$Result__init_0)], ju_Random, 0, jl_Object, [jur_RandomGenerator, ji_Serializable], 1, 0, 0, ["$nextInt0", $rt_wrapFunction1(jur_RandomGenerator_nextInt), "$_init_", $rt_wrapFunction0(ju_Random__init_0), "$_init_22", $rt_wrapFunction1(ju_Random__init_), "$setSeed", $rt_wrapFunction1(ju_Random_setSeed), "$nextInt", $rt_wrapFunction0(ju_Random_nextInt), "$next0", $rt_wrapFunction1(ju_Random_next)], jl_NullPointerException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_0", $rt_wrapFunction1(jl_NullPointerException__init_), "$_init_", $rt_wrapFunction0(jl_NullPointerException__init_0)], jl_ThreadLocal, 0, jl_Object, [], 1, 0, () => jl_ThreadLocal_$callClinit(), ["$_init_", $rt_wrapFunction0(jl_ThreadLocal__init_), "$get0", $rt_wrapFunction0(jl_ThreadLocal_get)], cru_GameModel$1, 0, jl_ThreadLocal, [], 0, 0, 0, ["$_init_", $rt_wrapFunction0(cru_GameModel$1__init_), "$initialValue0", $rt_wrapFunction0(cru_GameModel$1_initialValue), "$initialValue", $rt_wrapFunction0(cru_GameModel$1_initialValue0)], otr_EventQueue$Event, 0, jl_Object, [], 1537, 0, 0, 0]);
+                                        $rt_metadata([
+                                            otci_IntegerUtil,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            jl_ThreadInterruptHandler,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            1537,
+                                            0,
+                                            0,
+                                            0,
+                                            otp_PlatformRunnable,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            1537,
+                                            0,
+                                            0,
+                                            0,
+                                            oti_AsyncCallback,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            1537,
+                                            0,
+                                            0,
+                                            0,
+                                            jlr_ReferenceQueue$RemoveCallback,
+                                            0,
+                                            jl_Object,
+                                            [otr_EventQueue$Event, otp_PlatformRunnable, oti_AsyncCallback, jl_ThreadInterruptHandler],
+                                            0,
+                                            0,
+                                            0,
+                                            0,
+                                            jl_Thread$UncaughtExceptionHandler,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            1537,
+                                            0,
+                                            0,
+                                            0,
+                                            jl_DefaultUncaughtExceptionHandler,
+                                            0,
+                                            jl_Object,
+                                            [jl_Thread$UncaughtExceptionHandler],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_", $rt_wrapFunction0(jl_DefaultUncaughtExceptionHandler__init_)],
+                                            jl_Math,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            cru_GameModel$Crossing,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            [
+                                                "$_init_15",
+                                                function (var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8) {
+                                                    cru_GameModel$Crossing__init_(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8);
+                                                },
+                                                "$under",
+                                                $rt_wrapFunction0(cru_GameModel$Crossing_under),
+                                            ],
+                                            cru_EngineBridge,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            () => cru_EngineBridge_$callClinit(),
+                                            0,
+                                            cru_EngineSupport,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            otji_JS,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            ju_TreeMap$EntryIterator,
+                                            0,
+                                            jl_Object,
+                                            [ju_Iterator],
+                                            0,
+                                            0,
+                                            0,
+                                            [
+                                                "$_init_26",
+                                                function (var_1, var_2, var_3, var_4, var_5, var_6) {
+                                                    ju_TreeMap$EntryIterator__init_(this, var_1, var_2, var_3, var_4, var_5, var_6);
+                                                },
+                                                "$hasNext",
+                                                $rt_wrapFunction0(ju_TreeMap$EntryIterator_hasNext),
+                                                "$next1",
+                                                $rt_wrapFunction0(ju_TreeMap$EntryIterator_next),
+                                                "$next",
+                                                $rt_wrapFunction0(ju_TreeMap$EntryIterator_next0),
+                                            ],
+                                            ju_Objects,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            ju_TreeMap$TreeNode,
+                                            0,
+                                            ju_AbstractMap$SimpleEntry,
+                                            [],
+                                            0,
+                                            0,
+                                            0,
+                                            ["$_init_20", $rt_wrapFunction1(ju_TreeMap$TreeNode__init_), "$balance", $rt_wrapFunction0(ju_TreeMap$TreeNode_balance), "$factor", $rt_wrapFunction0(ju_TreeMap$TreeNode_factor), "$rotateRight", $rt_wrapFunction0(ju_TreeMap$TreeNode_rotateRight), "$rotateLeft", $rt_wrapFunction0(ju_TreeMap$TreeNode_rotateLeft), "$fix", $rt_wrapFunction0(ju_TreeMap$TreeNode_fix), "$forward", $rt_wrapFunction1(ju_TreeMap$TreeNode_forward), "$down", $rt_wrapFunction1(ju_TreeMap$TreeNode_down)],
+                                            ju_MapEntry,
+                                            0,
+                                            jl_Object,
+                                            [ju_Map$Entry, jl_Cloneable],
+                                            0,
+                                            0,
+                                            0,
+                                            ["$_init_25", $rt_wrapFunction2(ju_MapEntry__init_)],
+                                            ju_HashMap$HashEntry,
+                                            0,
+                                            ju_MapEntry,
+                                            [],
+                                            0,
+                                            0,
+                                            0,
+                                            ["$_init_28", $rt_wrapFunction2(ju_HashMap$HashEntry__init_)],
+                                            jlr_Type,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            1537,
+                                            0,
+                                            0,
+                                            0,
+                                            ju_Comparator$NaturalOrder,
+                                            0,
+                                            jl_Object,
+                                            [ju_Comparator],
+                                            1,
+                                            0,
+                                            () => ju_Comparator$NaturalOrder_$callClinit(),
+                                            ["$_init_", $rt_wrapFunction0(ju_Comparator$NaturalOrder__init_), "$compare", $rt_wrapFunction2(ju_Comparator$NaturalOrder_compare)],
+                                            jl_ArrayStoreException,
+                                            0,
+                                            jl_RuntimeException,
+                                            [],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_", $rt_wrapFunction0(jl_ArrayStoreException__init_0)],
+                                            ju_TreeMap$EntrySet,
+                                            0,
+                                            ju_AbstractSet,
+                                            [ju_SequencedSet],
+                                            0,
+                                            0,
+                                            0,
+                                            [
+                                                "$removeIf",
+                                                $rt_wrapFunction1(ju_Collection_removeIf),
+                                                "$_init_21",
+                                                function (var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8) {
+                                                    ju_TreeMap$EntrySet__init_(this, var_1, var_2, var_3, var_4, var_5, var_6, var_7, var_8);
+                                                },
+                                                "$iterator",
+                                                $rt_wrapFunction0(ju_TreeMap$EntrySet_iterator),
+                                            ],
+                                            ju_HashMap,
+                                            0,
+                                            ju_AbstractMap,
+                                            [jl_Cloneable, ji_Serializable],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$newElementArray", $rt_wrapFunction1(ju_HashMap_newElementArray), "$_init_", $rt_wrapFunction0(ju_HashMap__init_1), "$_init_2", $rt_wrapFunction1(ju_HashMap__init_), "$_init_27", $rt_wrapFunction2(ju_HashMap__init_0), "$containsKey", $rt_wrapFunction1(ju_HashMap_containsKey), "$entryByKey", $rt_wrapFunction1(ju_HashMap_entryByKey), "$findNonNullKeyEntry", $rt_wrapFunction3(ju_HashMap_findNonNullKeyEntry), "$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$put", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash0)],
+                                            otji_JSWrapper,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            ju_HashSet,
+                                            0,
+                                            ju_AbstractSet,
+                                            [jl_Cloneable, ji_Serializable],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_", $rt_wrapFunction0(ju_HashSet__init_0), "$_init_29", $rt_wrapFunction1(ju_HashSet__init_), "$add", $rt_wrapFunction1(ju_HashSet_add), "$contains", $rt_wrapFunction1(ju_HashSet_contains)],
+                                            cru_GuideRoutes,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            () => cru_GuideRoutes_$callClinit(),
+                                            0,
+                                            otcit_DoubleAnalyzer,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            () => otcit_DoubleAnalyzer_$callClinit(),
+                                            0,
+                                            otp_Platform,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            cru_GameModel$Mode,
+                                            0,
+                                            jl_Enum,
+                                            [],
+                                            65553,
+                                            0,
+                                            () => cru_GameModel$Mode_$callClinit(),
+                                            0,
+                                            otr_StringInfo,
+                                            0,
+                                            otrr_ReflectionInfo,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            0,
+                                            ju_NoSuchElementException,
+                                            0,
+                                            jl_RuntimeException,
+                                            [],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_", $rt_wrapFunction0(ju_NoSuchElementException__init_0)],
+                                            ju_Comparator$comparingDouble$lambda$_16_0,
+                                            0,
+                                            jl_Object,
+                                            [ju_Comparator],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_6", $rt_wrapFunction1(ju_Comparator$comparingDouble$lambda$_16_0__init_), "$compare", $rt_wrapFunction2(ju_Comparator$comparingDouble$lambda$_16_0_compare)],
+                                            ju_WeakHashMap,
+                                            0,
+                                            ju_AbstractMap,
+                                            [ju_Map],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_", $rt_wrapFunction0(ju_WeakHashMap__init_0), "$_init_2", $rt_wrapFunction1(ju_WeakHashMap__init_), "$get1", $rt_wrapFunction1(ju_WeakHashMap_get), "$isEmpty", $rt_wrapFunction0(ju_WeakHashMap_isEmpty), "$put", $rt_wrapFunction2(ju_WeakHashMap_put), "$size", $rt_wrapFunction0(ju_WeakHashMap_size)],
+                                            jlr_GenericDeclaration,
+                                            0,
+                                            jl_Object,
+                                            [jlr_AnnotatedElement],
+                                            1537,
+                                            0,
+                                            0,
+                                            0,
+                                            cru_ReferenceLayouts,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            16,
+                                            0,
+                                            () => cru_ReferenceLayouts_$callClinit(),
+                                            0,
+                                            jl_IllegalArgumentException,
+                                            0,
+                                            jl_RuntimeException,
+                                            [],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_", $rt_wrapFunction0(jl_IllegalArgumentException__init_0)],
+                                            otcit_FloatAnalyzer$Result,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            1,
+                                            0,
+                                            0,
+                                            ["$_init_", $rt_wrapFunction0(otcit_FloatAnalyzer$Result__init_)],
+                                            otrr_ClassInfo,
+                                            0,
+                                            otrr_ReflectionInfo,
+                                            [],
+                                            17,
+                                            0,
+                                            0,
+                                            ["$newArrayInstance", $rt_wrapFunction1(otrr_ClassInfo_newArrayInstance)],
+                                            jl_Class,
+                                            0,
+                                            jl_Object,
+                                            [jlr_GenericDeclaration, jlr_Type],
+                                            17,
+                                            0,
+                                            0,
+                                            ["$getClassInfo", $rt_wrapFunction0(jl_Class_getClassInfo), "$isInstance", $rt_wrapFunction1(jl_Class_isInstance), "$isAssignableFrom", $rt_wrapFunction1(jl_Class_isAssignableFrom), "$getName", $rt_wrapFunction0(jl_Class_getName), "$isPrimitive", $rt_wrapFunction0(jl_Class_isPrimitive), "$getComponentType", $rt_wrapFunction0(jl_Class_getComponentType)],
+                                            ju_Arrays$ArrayAsList,
+                                            0,
+                                            ju_AbstractList,
+                                            [ju_RandomAccess, ji_Serializable],
+                                            0,
+                                            0,
+                                            0,
+                                            ["$removeIf", $rt_wrapFunction1(ju_Collection_removeIf), "$_init_1", $rt_wrapFunction1(ju_Arrays$ArrayAsList__init_), "$get", $rt_wrapFunction1(ju_Arrays$ArrayAsList_get), "$size", $rt_wrapFunction0(ju_Arrays$ArrayAsList_size)],
+                                            ju_Collections,
+                                            0,
+                                            jl_Object,
+                                            [],
+                                            17,
+                                            0,
+                                            () => ju_Collections_$callClinit(),
+                                            0,
+                                        ]);
+                                        let $rt_booleanArrayCls = $rt_arraycls($rt_booleancls),
+                                            $rt_charArrayCls = $rt_arraycls($rt_charcls),
+                                            $rt_shortArrayCls = $rt_arraycls($rt_shortcls),
+                                            $rt_intArrayCls = $rt_arraycls($rt_intcls),
+                                            $rt_longArrayCls = $rt_arraycls($rt_longcls),
+                                            $rt_doubleArrayCls = $rt_arraycls($rt_doublecls);
+                                        $rt_stringPool(["Either src or dest is null", "main", "null", "贪", "嗔", "痴", "慢", "疑", "恶", "Reference embedding differs from its crossing word", "Braid/socket ordering mismatch", "Invalid braid adjacency", "路线已变 · 重练", "六字已齐 · 松手", "请拖动「", "」", " / ", "    ", "  →  ", " 号孔", "READY", "PLAYING", "WON", "TIMEOUT", "Invalid rest embedding", "warp invalid layout=", " held=", " x=", " y=", " points=", "Reference warp invalid", "0", "不限时", "最优解", "逐层", "30 秒", "", "TIMED", "STOPWATCH", "GUIDED", "LAYERED", "[L"]);
+                                        jl_String.prototype.toString = function () {
+                                            return $rt_ustr(this);
+                                        };
+                                        jl_String.prototype.valueOf = jl_String.prototype.toString;
+                                        jl_Object.prototype.toString = function () {
+                                            return $rt_ustr(jl_Object_toString(this));
+                                        };
+                                        jl_Object.prototype.__teavm_class__ = function () {
+                                            return $dbg_class(this);
+                                        };
+                                        let $rt_export_main = $rt_mainStarter(cru_EngineBridge_main);
+                                        $rt_export_main.javaException = $rt_javaException;
+                                        let $rt_jso_marker = Symbol("jsoClass");
+                                        (() => {
+                                            let c;
+                                        })();
+                                        $rt_exports.main = $rt_export_main;
+                                        $rt_exports.prepare = cru_EngineBridge_prepare$exported$0;
+                                        $rt_exports.setMode = cru_EngineBridge_setMode$exported$1;
+                                        $rt_exports.getMode = cru_EngineBridge_getMode$exported$2;
+                                        $rt_exports.start = cru_EngineBridge_start$exported$3;
+                                        $rt_exports.getState = cru_EngineBridge_getState$exported$4;
+                                        $rt_exports.grab = cru_EngineBridge_grab$exported$5;
+                                        $rt_exports.drag = cru_EngineBridge_drag$exported$6;
+                                        $rt_exports.release = cru_EngineBridge_release$exported$7;
+                                        $rt_exports.cancelDrag = cru_EngineBridge_cancelDrag$exported$8;
+                                        $rt_exports.tick = cru_EngineBridge_tick$exported$9;
+                                        $rt_exports.physics = cru_EngineBridge_physics$exported$10;
+                                        $rt_exports.guideHint = cru_EngineBridge_guideHint$exported$11;
+                                        $rt_exports.awardWords = cru_EngineBridge_awardWords$exported$12;
+                                        $rt_exports.word = cru_EngineBridge_word$exported$13;
+                                        $rt_exports.slotX = cru_EngineBridge_slotX$exported$14;
+                                        $rt_exports.topX = cru_EngineBridge_topX$exported$15;
+                                        $rt_exports.routeIds = cru_EngineBridge_routeIds$exported$16;
+                                        $rt_exports.routeHoles = cru_EngineBridge_routeHoles$exported$17;
+                                        $rt_exports.slots = cru_EngineBridge_slots$exported$18;
+                                        $rt_exports.modeName = cru_EngineBridge_modeName$exported$19;
+                                        $rt_exports.frame = cru_EngineBridge_frame$exported$20;
+                                    });
+
+                                })();
+                                (() => {
+                                    "use strict";
+                                    const E = {
+                                        prepare: window.prepare,
+                                        setMode: window.setMode,
+                                        getMode: window.getMode,
+                                        getState: window.getState,
+                                        start: window.start,
+                                        grab: window.grab,
+                                        drag: window.drag,
+                                        release: window.release,
+                                        cancelDrag: window.cancelDrag,
+                                        tick: window.tick,
+                                        physics: window.physics,
+                                        frame: window.frame,
+                                        guideHint: window.guideHint,
+                                        awardWords: window.awardWords,
+                                        word: window.word,
+                                        slotX: window.slotX,
+                                        topX: window.topX,
+                                        modeName: window.modeName,
+                                        routeIds: window.routeIds,
+                                        routeHoles: window.routeHoles,
+                                        slots: window.slots,
+                                    };
+                                    for (const k of ["prepare", "setMode", "getMode", "getState", "start", "grab", "drag", "release", "cancelDrag", "tick", "physics", "frame", "guideHint", "awardWords", "word", "slotX", "topX", "modeName", "routeIds", "routeHoles", "slots", "main"]) {
+                                        try {
+                                            delete window[k];
+                                        } catch (e) { }
+                                    }
+
+                                    const W = 1000,
+                                        H = 600,
+                                        TOP_Y = 126,
+                                        BOTTOM_Y = 494;
+                                    const COLORS = ["#68C8F5", "#BD89EF", "#F182C9", "#73DB90", "#F6CE5E", "#FA8068"];
+                                    const WORDS = ["贪", "嗔", "痴", "慢", "疑", "恶"];
+                                    const SERIF = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif';
+                                    const SANS = '"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif';
+                                    const C = {
+                                        page: "#211E29",
+                                        scene: "#29252E",
+                                        board: "#4B3D46",
+                                        railTop: "#614D58",
+                                        railBottom: "#5F4C59",
+                                        railGold: "#927A62",
+                                        gold: "#EED6A7",
+                                        goldDeep: "#C29A66",
+                                        cream: "#F3DDB2",
+                                        ink: "#241C22",
+                                        muted: "#8F7784",
+                                        muted2: "#6D5665",
+                                    };
+                                    const MODE_CODE = { timed: 0, stopwatch: 1, guided: 2, layered: 3 };
+                                    const MODE_FROM_CODE = ["timed", "stopwatch", "guided", "layered"];
+                                    const MODE_LABEL = { timed: "30 秒", stopwatch: "不限时", guided: "最优解", layered: "逐层" }; const HEADER = 64;
+                                    const ROPE_STRIDE = 264;
+                                    const ROPE_OFF = HEADER;
+                                    const KNOT_COUNT_OFF = ROPE_OFF + 6 * ROPE_STRIDE;
+                                    const KNOT_OFF = KNOT_COUNT_OFF + 1;
+                                    const KNOT_STRIDE = 8;
+                                    const CROSS_COUNT_OFF = KNOT_OFF + 64 * 8;
+                                    const CROSS_OFF = CROSS_COUNT_OFF + 1;
+                                    const CROSS_STRIDE = 10; const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+                                    const lerp = (a, b, t) => a + (b - a) * t;
+                                    const hexRgb = hex => {
+                                        let h = hex.replace("#", "");
+                                        if (h.length === 3)
+                                            h = h
+                                                .split("")
+                                                .map(c => c + c)
+                                                .join("");
+                                        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+                                    };
+                                    const rgba = (hex, a) => {
+                                        const c = hexRgb(hex);
+                                        return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+                                    };
+                                    const mix = (h1, h2, t) => {
+                                        const a = hexRgb(h1),
+                                            b = hexRgb(h2);
+                                        return (
+                                            "#" +
+                                            [0, 1, 2]
+                                                .map(i =>
+                                                    Math.round(lerp(a[i], b[i], t))
+                                                        .toString(16)
+                                                        .padStart(2, "0")
+                                                )
+                                                .join("")
+                                        );
+                                    };
+                                    const lighten = (h, t) => mix(h, "#ffffff", t);
+                                    const darken = (h, t) => mix(h, "#000000", t);
+                                    const sx = x => x * 0.84 + 80;
+                                    const sy = y => y * 1.0815217 - 24.271744;
+                                    const slotX = n => E.slotX(n);
+                                    const topX = i => E.topX(i);
+
+                                    function roundRectPath(ctx, x, y, w, h, r) {
+                                        r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+                                        ctx.beginPath();
+                                        ctx.moveTo(x + r, y);
+                                        ctx.arcTo(x + w, y, x + w, y + h, r);
+                                        ctx.arcTo(x + w, y + h, x, y + h, r);
+                                        ctx.arcTo(x, y + h, x, y, r);
+                                        ctx.arcTo(x, y, x + w, y, r);
+                                        ctx.closePath();
+                                    }
+                                    function text(str, x, y, size, color, font = SANS, align = "center", baseline = "middle", weight = "") {
+                                        ctx.font = `${weight ? weight + " " : ""}${size}px ${font}`;
+                                        ctx.fillStyle = color;
+                                        ctx.textAlign = align;
+                                        ctx.textBaseline = baseline;
+                                        ctx.fillText(str, x, y);
+                                    }
+                                    function line(x1, y1, x2, y2, width, color, cap = "round") {
+                                        ctx.beginPath();
+                                        ctx.strokeStyle = color;
+                                        ctx.lineWidth = width;
+                                        ctx.lineCap = cap;
+                                        ctx.moveTo(x1, y1);
+                                        ctx.lineTo(x2, y2);
+                                        ctx.stroke();
+                                    }
+                                    function circle(x, y, r, fill) {
+                                        ctx.beginPath();
+                                        ctx.fillStyle = fill;
+                                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                                        ctx.fill();
+                                    }
+                                    function formatTime(sec, timed) {
+                                        if (timed) return Math.max(0, 30 - sec).toFixed(1);
+                                        const s = Math.floor(sec);
+                                        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+                                    }
+                                    function isGuidedMode() {
+                                        return app.mode === "guided" || app.mode === "layered";
+                                    } let actx = null,
+                                        muted = false;
+                                    try {
+                                        muted = localStorage.getItem("lifan.muted") === "1";
+                                    } catch (e) { }
+                                    function ensureAudio() {
+                                        if (!actx) {
+                                            try {
+                                                actx = new (window.AudioContext || window.webkitAudioContext)();
+                                            } catch (e) {
+                                                actx = null;
+                                            }
+                                        }
+                                        if (actx && actx.state === "suspended") actx.resume().catch(() => { });
+                                    }
+                                    function tone(freq, dur = 0.18, type = "sine", vol = 0.12, delay = 0) {
+                                        if (!actx || muted) return;
+                                        const t0 = actx.currentTime + delay;
+                                        const o = actx.createOscillator(),
+                                            g = actx.createGain();
+                                        o.type = type;
+                                        o.frequency.setValueAtTime(freq, t0);
+                                        g.gain.setValueAtTime(0, t0);
+                                        g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+                                        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                                        o.connect(g);
+                                        g.connect(actx.destination);
+                                        o.start(t0);
+                                        o.stop(t0 + dur + 0.02);
+                                    }
+                                    const sndGrab = () => {
+                                        tone(300, 0.07, "triangle", 0.045);
+                                        tone(450, 0.05, "sine", 0.025, 0.02);
+                                    };
+                                    const sndGood = () => {
+                                        tone(660, 0.16, "sine", 0.09);
+                                        tone(990, 0.26, "sine", 0.065, 0.07);
+                                        tone(1320, 0.32, "sine", 0.035, 0.14);
+                                    };
+                                    const sndBad = () => {
+                                        tone(150, 0.16, "sine", 0.08);
+                                        tone(110, 0.2, "triangle", 0.04, 0.03);
+                                    };
+                                    const sndWin = () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.42, "sine", 0.075, i * 0.11));
+                                    const sndClick = () => tone(520, 0.04, "triangle", 0.03); const canvas = document.getElementById("stage");
+                                    let ctx = canvas.getContext("2d");
+                                    const layerCanvas = document.createElement("canvas");
+                                    layerCanvas.width = W;
+                                    layerCanvas.height = H;
+                                    const layerCtx = layerCanvas.getContext("2d");
+                                    const ropesCanvas = document.createElement("canvas");
+                                    ropesCanvas.width = W;
+                                    ropesCanvas.height = H;
+                                    const ropesCtx = ropesCanvas.getContext("2d");
+                                    let ropeCacheKey = null;
+                                    const introEl = document.getElementById("intro");
+                                    const resultEl = document.getElementById("result");
+                                    const modeGrid = document.getElementById("modeGrid");
+                                    const levelRow = document.getElementById("levelRow");
+                                    const startBtn = document.getElementById("startBtn");
+                                    const resultTitle = document.getElementById("resultTitle");
+                                    const resultSub = document.getElementById("resultSub");
+                                    const resultWords = document.getElementById("resultWords");
+                                    const againBtn = document.getElementById("againBtn");
+                                    const homeBtn = document.getElementById("homeBtn");
+
+                                    const view = { w: 0, h: 0, scale: 1, ox: 0, oy: 0, dpr: 1, pageGrad: null, pageW: 0, pageH: 0 };
+                                    const app = {
+                                        screen: "menu",
+                                        mode: "timed",
+                                        layout: 2,
+                                        levelChoice: -1,
+                                        f: null,
+                                        h: null,
+                                        ropes: [],
+                                        knots: [],
+                                        crossings: [],
+                                        dragging: false,
+                                        pointerId: -1,
+                                        pointerType: "mouse",
+                                        hoverButton: "",
+                                        hintVisible: true,
+                                        toastText: "",
+                                        toastTime: 0,
+                                        toastColor: C.gold,
+                                        particles: [],
+                                        motes: [],
+                                        time: 0,
+                                        lastTime: 0,
+                                        resultDelay: -1,
+                                        resultVisible: false,
+                                        winPlayed: false,
+                                        flowVisible: false,
+                                        flowPage: 0,
+                                        flowRows: [],
+                                        flowTotal: 0,
+                                    }; function readFrame() {
+                                        const f = E.frame();
+                                        app.f = f;
+                                        const h = {
+                                            state: f[0],
+                                            modeCode: f[1],
+                                            layout: f[2],
+                                            selected: f[3],
+                                            moves: f[4],
+                                            awards: f[5],
+                                            elapsed: f[6],
+                                            finishTime: f[7],
+                                            guideStep: f[8],
+                                            guideOffRoute: f[9] > 0.5,
+                                            guideCount: f[10],
+                                            guideRope: f[11],
+                                            guideHole: f[12],
+                                            pendingSlot: f[13],
+                                            socketProgress: f[14],
+                                            pendingPickup: f[15],
+                                            pickupProgress: f[16],
+                                            dragResistance: f[17],
+                                            maximumStretch: f[18],
+                                            pointerX: f[19],
+                                            pointerY: f[20],
+                                            winner: f[21],
+                                            contacts: f[22],
+                                            drags: f[23],
+                                            gestureActive: f[24] > 0.5,
+                                            awarded: [],
+                                            blocked: [],
+                                            mode: "timed",
+                                        };
+                                        for (let i = 0; i < 6; i++) {
+                                            h.awarded[i] = f[25 + i] > 0.5;
+                                            h.blocked[i] = f[31 + i] > 0.5;
+                                        }
+                                        h.mode = MODE_FROM_CODE[h.modeCode] || "timed";
+                                        app.h = h;
+                                        app.mode = h.mode;
+                                        app.layout = h.layout;
+
+                                        const ropes = [];
+                                        for (let i = 0; i < 6; i++) {
+                                            const base = ROPE_OFF + i * ROPE_STRIDE;
+                                            ropes.push({
+                                                id: i,
+                                                color: COLORS[i],
+                                                word: WORDS[i],
+                                                xs: f.subarray(base, base + 128),
+                                                ys: f.subarray(base + 128, base + 256),
+                                                endX: f[base + 256],
+                                                endY: f[base + 257],
+                                                slot: f[base + 258],
+                                                layer: f[base + 259],
+                                                ripple: f[base + 260],
+                                                rippleV: f[base + 261],
+                                                motionReady: f[base + 262] > 0.5,
+                                                monotonic: f[base + 263] > 0.5,
+                                                awarded: h.awarded[i],
+                                                blocked: h.blocked[i],
+                                                cum: null,
+                                                length: 0,
+                                                gaps: [],
+                                            });
+                                        }
+                                        app.ropes = ropes;
+
+                                        const kc = f[KNOT_COUNT_OFF] | 0;
+                                        const knots = [];
+                                        for (let i = 0; i < kc; i++) {
+                                            const b = KNOT_OFF + i * KNOT_STRIDE;
+                                            knots.push({ a: f[b] | 0, b: f[b + 1] | 0, over: f[b + 2] | 0, x: f[b + 3], y: f[b + 4], motionY: f[b + 5], level: f[b + 6] | 0, contact: f[b + 7] > 0.5 });
+                                        }
+                                        app.knots = knots;
+
+                                        const cc = f[CROSS_COUNT_OFF] | 0;
+                                        const crossings = [];
+                                        for (let i = 0; i < cc; i++) {
+                                            const b = CROSS_OFF + i * CROSS_STRIDE;
+                                            crossings.push({ a: f[b] | 0, b: f[b + 1] | 0, over: f[b + 2] | 0, ta: f[b + 3], tb: f[b + 4], x: f[b + 5], y: f[b + 6], ia: f[b + 7] | 0, ib: f[b + 8] | 0, under: f[b + 9] | 0 });
+                                        }
+                                        app.crossings = app.retractSet ? crossings.filter(c => !app.retractSet[c.a] && !app.retractSet[c.b]) : crossings;
+                                    }
+
+                                    function tangentAtNorm(rope, norm) {
+                                        const at = clamp(norm, 0, 1) * 127;
+                                        const i = Math.min(125, Math.max(1, Math.floor(at)));
+                                        const tx = rope.xs[i + 1] - rope.xs[i - 1];
+                                        const ty = rope.ys[i + 1] - rope.ys[i - 1];
+                                        const len = Math.hypot(tx, ty) || 1;
+                                        return { x: tx / len, y: ty / len };
+                                    }
+                                    function lengthAtNorm(rope, norm) {
+                                        const at = clamp(norm, 0, 1) * 127;
+                                        const i = Math.min(126, Math.floor(at));
+                                        return rope.cum[i] + (at - i) * (rope.cum[i + 1] - rope.cum[i]);
+                                    }
+                                    function angleGapHalf(c) {
+                                        const a = app.ropes[c.a],
+                                            b = app.ropes[c.b];
+                                        if (!a || !b) return 12;
+                                        const ta = tangentAtNorm(a, c.ta),
+                                            tb = tangentAtNorm(b, c.tb);
+                                        const sinA = Math.abs(ta.x * tb.y - ta.y * tb.x);
+                                        return Math.min(24, 11.2 / Math.max(0.22, sinA));
+                                    }
+                                    function nearestCrossingDistance(ropeId, self, norm) {
+                                        const rope = app.ropes[ropeId];
+                                        if (!rope) return Infinity;
+                                        const selfLen = lengthAtNorm(rope, norm);
+                                        let best = Infinity;
+                                        for (const d of app.crossings) {
+                                            if (d === self) continue;
+                                            if (d.a !== ropeId && d.b !== ropeId) continue;
+                                            const otherNorm = d.a === ropeId ? d.ta : d.tb;
+                                            const dist = Math.abs(lengthAtNorm(rope, otherNorm) - selfLen);
+                                            if (dist > 0.01 && dist < best) best = dist;
+                                        }
+                                        return best;
+                                    }
+                                    function prepareDrawingGeometry() {
+                                        for (const rope of app.ropes) {
+                                            const n = 128;
+                                            const cum = new Float64Array(n);
+                                            for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(rope.xs[i] - rope.xs[i - 1], rope.ys[i] - rope.ys[i - 1]);
+                                            rope.cum = cum;
+                                            rope.length = cum[n - 1];
+                                            rope.gaps = [];
+                                        }
+                                        for (const c of app.crossings) {
+                                            const under = app.ropes[c.under],
+                                                over = app.ropes[c.over];
+                                            if (!under || !over) continue;
+                                            const angleHalf = angleGapHalf(c);
+                                            const underNorm = c.a === c.under ? c.ta : c.tb;
+                                            const overNorm = c.a === c.over ? c.ta : c.tb;
+                                            c.underLen = lengthAtNorm(under, underNorm);
+                                            c.overLen = lengthAtNorm(over, overNorm);
+                                            const underNear = nearestCrossingDistance(c.under, c, underNorm);
+                                            const overNear = nearestCrossingDistance(c.over, c, overNorm);
+                                            c.gapHalf = Math.min(angleHalf, Number.isFinite(underNear) ? Math.max(5, underNear * 0.42) : angleHalf);
+                                            c.segHalf = Math.min(angleHalf, Number.isFinite(overNear) ? Math.max(6, overNear * 0.42) : angleHalf);
+                                            if (!under.awarded) {
+                                                under.gaps.push([Math.max(0, c.underLen - c.gapHalf), Math.min(under.length, c.underLen + c.gapHalf)]);
+                                            }
+                                        }
+                                        for (const rope of app.ropes) {
+                                            if (rope.gaps.length < 2) continue;
+                                            rope.gaps.sort((a, b) => a[0] - b[0]);
+                                            const out = [rope.gaps[0].slice()];
+                                            for (let i = 1; i < rope.gaps.length; i++) {
+                                                const g = rope.gaps[i],
+                                                    last = out[out.length - 1];
+                                                if (g[0] <= last[1] + 0.3) last[1] = Math.max(last[1], g[1]);
+                                                else out.push(g.slice());
+                                            }
+                                            rope.gaps = out;
+                                        }
+                                    } function setGame(layout, mode, startNow) {
+                                        app.mode = mode;
+                                        app.layout = layout;
+                                        E.setMode(MODE_CODE[mode]);
+                                        E.prepare(layout);
+                                        if (startNow) E.start();
+                                        app.dragging = false;
+                                        app.pointerId = -1;
+                                        app.resultDelay = -1;
+                                        app.resultVisible = false;
+                                        app.winPlayed = false;
+                                        app.flowVisible = false;
+                                        app.flowPage = 0;
+                                        app.flowRows = [];
+                                        app.flowTotal = 0;
+                                        ropeCacheKey = null;
+                                        resultEl.classList.add("hidden");
+                                        readFrame();
+                                    }
+                                    function startFromIntro() {
+                                        ensureAudio();
+                                        sndClick();
+                                        let L = app.levelChoice;
+                                        if (L < 0) L = Math.floor(Math.random() * 3);
+                                        app.layout = L;
+                                        setGame(L, app.mode, true);
+                                        app.screen = "playing";
+                                        hideOverlay(introEl);
+                                    }
+                                    function restartGame() {
+                                        ensureAudio();
+                                        sndClick();
+                                        setGame(app.layout, app.mode, true);
+                                        app.screen = "playing";
+                                        resultEl.classList.add("hidden");
+                                        toast("重新理过", C.gold, 1.1);
+                                    }
+                                    function goHome() {
+                                        ensureAudio();
+                                        sndClick();
+                                        const L = app.levelChoice >= 0 ? app.levelChoice : app.layout;
+                                        setGame(L, app.mode, false);
+                                        app.screen = "menu";
+                                        resultEl.classList.add("hidden");
+                                        introEl.classList.remove("hidden", "leaving");
+                                        syncUI();
+                                    }
+                                    function toast(text, color = C.gold, dur = 1.55) {
+                                        app.toastText = text;
+                                        app.toastColor = color;
+                                        app.toastTime = dur;
+                                    }
+                                    function showResult() {
+                                        if (app.resultVisible) return;
+                                        app.resultVisible = true;
+                                        const won = app.h.state === 2;
+                                        resultTitle.textContent = won ? "你获得了" : "时间到了";
+                                        if (won) {
+                                            resultSub.innerHTML = `用时 <strong>${app.h.finishTime.toFixed(1)} 秒</strong> · 一次获得 <strong>${app.h.awards} 个字</strong>`;
+                                        } else {
+                                            resultSub.innerHTML = `<div class="timeout-30">30</div><div>再试一次</div>`;
+                                        }
+                                        resultWords.innerHTML = "";
+                                        if (won) {
+                                            for (let i = 0; i < 6; i++) {
+                                                if (!app.h.awarded[i]) continue;
+                                                const chip = document.createElement("div");
+                                                chip.className = "word-chip on";
+                                                chip.style.setProperty("--chip", COLORS[i]);
+                                                chip.style.setProperty("--chip2", darken(COLORS[i], 0.48));
+                                                chip.textContent = WORDS[i];
+                                                chip.title = WORDS[i];
+                                                resultWords.appendChild(chip);
+                                            }
+                                        }
+                                        resultEl.classList.remove("hidden");
+                                    }
+                                    function hideOverlay(el) {
+                                        if (el.classList.contains("hidden")) return;
+                                        el.classList.add("leaving");
+                                        setTimeout(() => {
+                                            el.classList.add("hidden");
+                                            el.classList.remove("leaving");
+                                        }, 330);
+                                    }
+                                    function openFlow() {
+                                        if (!isGuidedMode()) return;
+                                        const ids = E.routeIds(),
+                                            holes = E.routeHoles(),
+                                            slots = E.slots();
+                                        const cur = Array.from(slots);
+                                        const rows = [];
+                                        for (let i = 0; i < ids.length; i++) {
+                                            const r = ids[i] | 0,
+                                                h = holes[i] | 0;
+                                            rows.push({ id: r, from: cur[r], to: h });
+                                            cur[r] = h;
+                                        }
+                                        app.flowRows = rows;
+                                        app.flowTotal = ids.length;
+                                        app.flowPage = Math.min(Math.max(0, Math.floor(app.h.guideStep / 16)), Math.max(0, Math.ceil(ids.length / 16) - 1));
+                                        app.flowVisible = true;
+                                        sndClick();
+                                    }
+                                    function closeFlow() {
+                                        app.flowVisible = false;
+                                    }
+                                    function drawFlow() {
+                                        ctx.save();
+                                        ctx.fillStyle = "rgba(23,20,28,.88)";
+                                        ctx.fillRect(0, 0, W, H);
+                                        roundRectPath(ctx, 175, 94, 650, 449, 21);
+                                        ctx.fillStyle = "#2C2530";
+                                        ctx.fill();
+                                        ctx.strokeStyle = "rgba(238,214,167,.18)";
+                                        ctx.lineWidth = 1;
+                                        ctx.stroke();
+                                        text(`${MODE_LABEL[app.mode]} · 第 ${app.layout + 1} 关`, 350, 141, 24, "#EED6A7", SERIF, "center", "middle");
+                                        text(`${app.flowTotal} 步`, 637, 141, 14, "#9A808B", SANS, "center", "middle");
+                                        text("返回", 760, 141, 15, "#E1CBC0", SANS, "center", "middle");
+                                        line(211, 161, 789, 161, 1, "rgba(238,214,167,.16)");
+                                        const page = app.flowPage;
+                                        for (let i = page * 16; i < Math.min(app.flowTotal, (page + 1) * 16); i++) {
+                                            const row = app.flowRows[i];
+                                            const col = Math.floor((i % 16) / 8);
+                                            const r = (i % 16) % 8;
+                                            const x = 211 + col * 300,
+                                                y = 199 + r * 32;
+                                            if (app.screen === "playing" && i === app.h.guideStep) {
+                                                roundRectPath(ctx, x - 6, y - 22, 278, 29, 7);
+                                                ctx.fillStyle = "#3A2D38";
+                                                ctx.fill();
+                                            }
+                                            text(String(i + 1).padStart(2, "0"), x + 17, y, 12, "#8F7784", SANS, "center", "middle");
+                                            circle(x + 54, y - 6, 7, COLORS[row.id]);
+                                            text(WORDS[row.id], x + 83, y + 1, 20, COLORS[row.id], SERIF, "center", "middle");
+                                            text(`${row.from + 1}  →  ${row.to + 1}`, x + 182, y, 16, "#D8C3AD", SANS, "center", "middle");
+                                        }
+                                        const pages = Math.max(1, Math.ceil(app.flowTotal / 16));
+                                        if (page > 0) text("上一页", 320, 484, 14, "#E1CBC0", SANS, "center", "middle");
+                                        text(`${page + 1} / ${pages}`, 500, 484, 13, "#9A808B", SANS, "center", "middle");
+                                        if (page + 1 < pages) text("下一页", 680, 484, 14, "#E1CBC0", SANS, "center", "middle");
+                                        text("孔位", 330, 523, 10, "#9A808B", SANS, "center", "middle");
+                                        for (let i = 0; i < 8; i++) {
+                                            const x = 370 + i * 38;
+                                            circle(x, 519, 11, "#54434F");
+                                            text(String(i + 1), x, 519.5, 11, "#E3CDBC", SANS, "center", "middle");
+                                        }
+                                        ctx.restore();
+                                    } function toLogical(e) {
+                                        const rect = canvas.getBoundingClientRect();
+                                        const px = rect.width ? (e.clientX - rect.left) / rect.width * view.w : e.clientX - rect.left;
+                                        const py = rect.height ? (e.clientY - rect.top) / rect.height * view.h : e.clientY - rect.top;
+                                        return { x: (px - view.ox) / view.scale, y: (py - view.oy) / view.scale };
+                                    }
+                                    function toWorld(x, y) {
+                                        return { x: (x - 80) / 0.84, y: (y + 24.271744) / 1.0815217 };
+                                    }
+                                    function buttonAt(x, y) {
+                                        if (y >= 30 && y <= 80) {
+                                            if (x >= 72 && x <= 178) return "restart";
+                                            if (x >= 182 && x <= 286 && isGuidedMode()) return "hint";
+                                        }
+                                        return "";
+                                    }
+                                    function handleButton(name) {
+                                        if (name === "restart") {
+                                            restartGame();
+                                        } else if (name === "hint") {
+                                            openFlow();
+                                        } else if (name === "sound") {
+                                            muted = !muted;
+                                            try {
+                                                localStorage.setItem("lifan.muted", muted ? "1" : "0");
+                                            } catch (e) { }
+                                            if (!muted) {
+                                                ensureAudio();
+                                                sndClick();
+                                            }
+                                        }
+                                    }
+                                    canvas.addEventListener("pointerdown", e => {
+                                        ensureAudio();
+                                        app.pointerType = e.pointerType;
+                                        if (app.flowVisible) {
+                                            const p = toLogical(e);
+                                            if (p.x >= 710 && p.x <= 810 && p.y >= 108 && p.y <= 158) {
+                                                closeFlow();
+                                                sndClick();
+                                                return;
+                                            }
+                                            if (p.y >= 460 && p.y <= 500) {
+                                                const pages = Math.max(1, Math.ceil(app.flowTotal / 16));
+                                                if (p.x >= 250 && p.x <= 390 && app.flowPage > 0) {
+                                                    app.flowPage--;
+                                                    sndClick();
+                                                } else if (p.x >= 610 && p.x <= 750 && app.flowPage + 1 < pages) {
+                                                    app.flowPage++;
+                                                    sndClick();
+                                                }
+                                            }
+                                            return;
+                                        }
+                                        if (app.screen !== "playing") return;
+                                        const p = toLogical(e);
+                                        const b = buttonAt(p.x, p.y);
+                                        if (b) {
+                                            handleButton(b);
+                                            e.preventDefault();
+                                            return;
+                                        }
+                                        const w = toWorld(p.x, p.y);
+                                        if (E.grab(w.x, w.y)) {
+                                            app.dragging = true;
+                                            app.pointerId = e.pointerId;
+                                            try {
+                                                canvas.setPointerCapture(e.pointerId);
+                                            } catch (err) { }
+                                            readFrame();
+                                            sndGrab();
+                                            e.preventDefault();
+                                        }
+                                    });
+                                    function setCursor(k) {
+                                        canvas.classList.remove('grabbing', 'pointer', 'grab');
+                                        if (k) canvas.classList.add(k);
+                                    }
+                                    canvas.addEventListener("pointermove", e => {
+                                        const p = toLogical(e);
+                                        const b = buttonAt(p.x, p.y);
+                                        app.hoverButton = b;
+                                        if (app.dragging) {
+                                            const w = toWorld(p.x, p.y);
+                                            E.drag(w.x, w.y);
+                                            setCursor("grabbing");
+                                            return;
+                                        }
+                                        if (app.screen !== "playing") {
+                                            setCursor("");
+                                            return;
+                                        }
+                                        if (b) setCursor("pointer");
+                                        else {
+                                            const w = toWorld(p.x, p.y);
+                                            let near = false;
+                                            for (const r of app.ropes) {
+                                                if (r.awarded) continue;
+                                                if (Math.hypot((w.x - r.endX) / 44, (w.y - r.endY) / 36) < 1) {
+                                                    near = true;
+                                                    break;
+                                                }
+                                            }
+                                            setCursor(near ? "grab" : "");
+                                        }
+                                    });
+                                    function endPointer(e) {
+                                        if (app.dragging || (app.h && app.h.gestureActive)) {
+                                            const ok = E.release();
+                                            app.dragging = false;
+                                            app.pointerId = -1;
+                                            readFrame();
+                                            if (!ok) {
+                                                toast("请落入空洞", "#D9BA88", 1.2);
+                                                sndBad();
+                                            } else sndClick();
+                                            try {
+                                                canvas.releasePointerCapture(e.pointerId);
+                                            } catch (err) { }
+                                        }
+                                        setCursor("");
+                                    }
+                                    canvas.addEventListener("pointerup", endPointer);
+                                    canvas.addEventListener("pointercancel", () => {
+                                        if (app.dragging || (app.h && app.h.gestureActive)) {
+                                            E.cancelDrag();
+                                            app.dragging = false;
+                                            app.pointerId = -1;
+                                            readFrame();
+                                        }
+                                        setCursor("");
+                                    });
+                                    canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+                                    function resize() {
+                                        const el = canvas.parentElement || canvas;
+                                        const w = el.clientWidth || window.innerWidth,
+                                            h = el.clientHeight || window.innerHeight;
+                                        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                                        view.w = w;
+                                        view.h = h;
+                                        view.dpr = dpr;
+                                        view.scale = Math.min(w / W, h / H);
+                                        view.ox = (w - W * view.scale) / 2;
+                                        view.oy = (h - H * view.scale) / 2;
+                                        canvas.width = Math.round(w * dpr);
+                                        canvas.height = Math.round(h * dpr);
+                                    }
+                                    window.addEventListener("resize", resize);
+                                    document.addEventListener("visibilitychange", () => {
+                                        app.lastTime = 0;
+                                    }); function syncUI() {
+                                        for (const b of modeGrid.querySelectorAll("button")) b.classList.toggle("active", b.dataset.mode === app.mode);
+                                        for (const b of levelRow.querySelectorAll("button")) b.classList.toggle("active", Number(b.dataset.level) === app.levelChoice);
+                                    }
+                                    modeGrid.addEventListener("click", e => {
+                                        const b = e.target.closest("button[data-mode]");
+                                        if (!b) return;
+                                        ensureAudio();
+                                        app.mode = b.dataset.mode;
+                                        try {
+                                            localStorage.setItem("lifan.mode", app.mode);
+                                        } catch (err) { }
+                                        syncUI();
+                                        sndClick();
+                                    });
+                                    levelRow.addEventListener("click", e => {
+                                        const b = e.target.closest("button[data-level]");
+                                        if (!b) return;
+                                        ensureAudio();
+                                        app.levelChoice = Number(b.dataset.level);
+                                        try {
+                                            localStorage.setItem("lifan.level", String(app.levelChoice));
+                                        } catch (err) { }
+                                        syncUI();
+                                        sndClick();
+                                    });
+                                    startBtn.addEventListener("click", startFromIntro);
+                                    againBtn.addEventListener("click", () => {
+                                        ensureAudio();
+                                        sndClick();
+                                        hideOverlay(resultEl);
+                                        restartGame();
+                                    });
+                                    homeBtn.addEventListener("click", () => {
+                                        hideOverlay(resultEl);
+                                        goHome();
+                                    });
+                                    window.addEventListener("keydown", e => {
+                                        if (app.flowVisible) {
+                                            if (e.key === "Escape") closeFlow();
+                                            return;
+                                        }
+                                        if (app.screen !== "playing") return;
+                                        const k = e.key.toLowerCase();
+                                        if (k === "r") handleButton("restart");
+                                        else if (k === "h" && isGuidedMode()) openFlow();
+                                        else if (k === "m") handleButton("sound");
+                                    }); function update(dt) {
+                                        app.time += dt;
+                                        if (app.toastTime > 0) app.toastTime = Math.max(0, app.toastTime - dt);
+                                        if (app.resultDelay > 0) {
+                                            app.resultDelay -= dt;
+                                            if (app.resultDelay <= 0) {
+                                                app.resultDelay = -1;
+                                                showResult();
+                                            }
+                                        }
+
+                                        if (app.screen === "playing" && !app.flowVisible) {
+                                            E.tick(dt);
+                                            const st = E.getState ? E.getState() : E.frame()[0];
+                                            if (st === 1) E.physics(Math.min(dt, 0.05));
+                                        }
+
+                                        for (let i = app.particles.length - 1; i >= 0; i--) {
+                                            const p = app.particles[i];
+                                            p.life += dt;
+                                            p.x += p.vx * dt;
+                                            p.y += p.vy * dt;
+                                            p.vx *= 1 - dt * 1.6;
+                                            p.vy += 190 * dt;
+                                            if (p.life >= p.max) app.particles.splice(i, 1);
+                                        }
+                                        for (const m of app.motes) {
+                                            m.y -= m.v * dt;
+                                            m.x += Math.sin(app.time * 0.5 + m.ph) * m.drift * dt;
+                                            if (m.y < -4) {
+                                                m.y = H + 4;
+                                                m.x = Math.random() * W;
+                                            }
+                                        }
+                                    }
+                                    function burstWin() {
+                                        const cols = [...COLORS, C.gold, C.gold, C.cream];
+                                        for (let i = 0; i < 95; i++) {
+                                            app.particles.push({
+                                                x: W * 0.5 + (Math.random() - 0.5) * 260,
+                                                y: H * 0.28 + Math.random() * 100,
+                                                vx: (Math.random() - 0.5) * 280,
+                                                vy: 80 + Math.random() * 260,
+                                                life: 0,
+                                                max: 1.4 + Math.random() * 1.5,
+                                                size: 1.5 + Math.random() * 3.2,
+                                                color: cols[i % cols.length],
+                                                gold: Math.random() < 0.4,
+                                            });
+                                        }
+                                    }
+                                    function seedMotes() {
+                                        app.motes = Array.from({ length: 30 }, () => ({
+                                            x: Math.random() * W,
+                                            y: Math.random() * H,
+                                            r: 0.5 + Math.random() * 1.4,
+                                            v: 4 + Math.random() * 9,
+                                            drift: (Math.random() - 0.5) * 4,
+                                            a: 0.025 + Math.random() * 0.05,
+                                            ph: Math.random() * Math.PI * 2,
+                                        }));
+                                    } function drawPage() {
+                                        ctx.clearRect(0, 0, view.w, view.h);
+                                    }
+                                    function drawScene() {
+                                        ctx.save();
+                                        drawRails();
+                                        drawSocketsBase();
+                                        drawRopes();
+                                        drawBeads();
+                                        drawSocketHighlights();
+                                        drawMedallions();
+                                        ctx.restore();
+                                    }
+                                    function drawRails() {
+                                        ctx.save();
+                                        ctx.translate(80, -24.271744);
+                                        ctx.scale(0.84, 1.0815217);
+                                        line(123, 126, 876, 126, 10, C.railTop);
+                                        line(123, 122, 876, 122, 1, "rgba(255,244,225,.25)");
+                                        roundRectPath(ctx, 117, 117, 12, 19, 2);
+                                        ctx.fillStyle = "#6B5661";
+                                        ctx.fill();
+                                        roundRectPath(ctx, 870, 117, 12, 19, 2);
+                                        ctx.fillStyle = "#6B5661";
+                                        ctx.fill();
+                                        line(155, 494, 836, 494, 10, C.railBottom);
+                                        ctx.restore();
+                                    }
+                                    function socketOccupied(h) {
+                                        for (const r of app.ropes) {
+                                            if (r.awarded) continue;
+                                            if (r.slot === h && r.id !== app.h.selected) return r;
+                                        }
+                                        return null;
+                                    }
+                                    function drawSocketsBase() {
+                                        for (let h = 0; h < 8; h++) {
+                                            const x = sx(slotX(h));
+                                            const y = sy(494);
+                                            circle(x, y + 3, 24, "#2C232E");
+                                            circle(x, y, 23, "#6D5665");
+                                            circle(x, y, 18, "#2C232F");
+                                            const occ = socketOccupied(h);
+                                            if (!occ) {
+                                                circle(x, y, 16, "#322733");
+                                                text("·", x, y + 6, 22, app.h.selected >= 0 ? "#DBC397" : "#76606C", SANS, "center", "middle");
+                                            }
+                                        }
+                                        if (app.h && app.h.pendingSlot >= 0) {
+                                            const x = sx(slotX(app.h.pendingSlot));
+                                            const y = sy(494);
+                                            ctx.beginPath();
+                                            ctx.strokeStyle = "#F2D5A6";
+                                            ctx.lineWidth = 3;
+                                            ctx.arc(x, y, 25, -Math.PI / 2, -Math.PI / 2 + Math.min(1, app.h.socketProgress) * Math.PI * 2);
+                                            ctx.stroke();
+                                        }
+                                    }
+                                    function pointAtLength(rope, d) {
+                                        const cum = rope.cum,
+                                            xs = rope.xs,
+                                            ys = rope.ys;
+                                        d = clamp(d, 0, rope.length);
+                                        let lo = 0,
+                                            hi = cum.length - 1;
+                                        while (lo < hi - 1) {
+                                            const m = (lo + hi) >> 1;
+                                            if (cum[m] <= d) lo = m;
+                                            else hi = m;
+                                        }
+                                        const seg = Math.max(1e-9, cum[hi] - cum[lo]);
+                                        const t = (d - cum[lo]) / seg;
+                                        return {
+                                            x: lerp(xs[lo], xs[hi], t),
+                                            y: lerp(ys[lo], ys[hi], t),
+                                            tx: (xs[hi] - xs[lo]) / seg,
+                                            ty: (ys[hi] - ys[lo]) / seg,
+                                        };
+                                    }
+                                    function complementRanges(gaps, total) {
+                                        if (!gaps.length) return [[0, total]];
+                                        const out = [];
+                                        let pos = 0;
+                                        for (const g of gaps) {
+                                            if (g[0] > pos) out.push([pos, g[0]]);
+                                            if (g[1] > pos) pos = g[1];
+                                        }
+                                        if (pos < total) out.push([pos, total]);
+                                        return out;
+                                    }
+                                    function traceRun(rope, a, b) {
+                                        ctx.beginPath();
+                                        const p0 = pointAtLength(rope, a);
+                                        ctx.moveTo(p0.x, p0.y);
+                                        for (let i = 0; i < 128; i++) {
+                                            const d = rope.cum[i];
+                                            if (d > a + 0.01 && d < b - 0.01) ctx.lineTo(rope.xs[i], rope.ys[i]);
+                                        }
+                                        const p1 = pointAtLength(rope, b);
+                                        ctx.lineTo(p1.x, p1.y);
+                                    }
+                                    function inGap(rope, d, margin = 0) {
+                                        for (const g of rope.gaps) if (d >= g[0] - margin && d <= g[1] + margin) return true;
+                                        return false;
+                                    }
+                                    function drawRope(rope) {
+                                        if (rope.awarded) return;
+                                        const runs = complementRanges(rope.gaps, rope.length);
+                                        ctx.save();
+                                        for (const [a, b] of runs) {
+                                            traceRun(rope, a, b);
+                                            ctx.lineCap = "round";
+                                            ctx.lineJoin = "round";
+                                            ctx.strokeStyle = "rgba(14,17,27,.53)";
+                                            ctx.lineWidth = 19;
+                                            ctx.stroke();
+                                            ctx.strokeStyle = mix(rope.color, "#000000", 0.19);
+                                            ctx.lineWidth = 15;
+                                            ctx.stroke();
+                                            ctx.strokeStyle = rope.color;
+                                            ctx.lineWidth = 12.5;
+                                            ctx.stroke();
+                                        }
+                                        let lp = null,
+                                            dp = null;
+                                        for (let d = 8; d < rope.length - 4; d += 10) {
+                                            if (inGap(rope, d, 4)) continue;
+                                            const p = pointAtLength(rope, d);
+                                            const len = Math.hypot(p.tx, p.ty) || 1;
+                                            const tx = p.tx / len,
+                                                ty = p.ty / len;
+                                            const nx = -ty,
+                                                ny = tx;
+                                            const off = 4.8,
+                                                back = 3.0,
+                                                fwd = 2.0;
+                                            const cx = p.x + tx * fwd,
+                                                cy = p.y + ty * fwd;
+                                            const x1 = p.x + nx * off - tx * back,
+                                                y1 = p.y + ny * off - ty * back;
+                                            const x2 = p.x - nx * off - tx * back,
+                                                y2 = p.y - ny * off - ty * back;
+                                            if (!lp) lp = new Path2D();
+                                            if (!dp) dp = new Path2D();
+                                            lp.moveTo(x1, y1);
+                                            lp.lineTo(cx, cy);
+                                            dp.moveTo(x2, y2);
+                                            dp.lineTo(cx, cy);
+                                        }
+                                        if (lp) {
+                                            ctx.strokeStyle = "rgba(255,255,255,.235)";
+                                            ctx.lineWidth = 1.2;
+                                            ctx.stroke(lp);
+                                        }
+                                        if (dp) {
+                                            ctx.strokeStyle = "rgba(11,32,48,.188)";
+                                            ctx.lineWidth = 1.1;
+                                            ctx.stroke(dp);
+                                        }
+                                        ctx.restore();
+                                    }
+                                    function ropeScreenBBox(rope) {
+                                        let minX = Infinity,
+                                            minY = Infinity,
+                                            maxX = -Infinity,
+                                            maxY = -Infinity;
+                                        for (let i = 0; i < 128; i++) {
+                                            const x = sx(rope.xs[i]),
+                                                y = sy(rope.ys[i]);
+                                            if (x < minX) minX = x;
+                                            if (x > maxX) maxX = x;
+                                            if (y < minY) minY = y;
+                                            if (y > maxY) maxY = y;
+                                        }
+                                        const p = 30;
+                                        const x = Math.max(0, minX - p),
+                                            y = Math.max(0, minY - p);
+                                        const x2 = Math.min(W, maxX + p),
+                                            y2 = Math.min(H, maxY + p);
+                                        return { x, y, w: Math.max(1, x2 - x), h: Math.max(1, y2 - y) };
+                                    }
+                                    function ropeCacheKeyFor() {
+                                        let h = 0;
+                                        const q = v => Math.round(v * 3);
+                                        for (const r of app.ropes) {
+                                            if (r.awarded) {
+                                                h = h * 1.7 + 91;
+                                                continue;
+                                            }
+                                            h = h * 1.7 + q(r.endX) + q(r.endY) * 3;
+                                            for (let i = 0; i < 128; i += 2) h += q(r.xs[i]) * 0.37 + q(r.ys[i]) * 0.53;
+                                        }
+                                        for (const c of app.crossings) h += c.a * 13 + c.b * 17 + c.over * 19 + q(c.ta * 1000) + q(c.tb * 1000);
+                                        return h;
+                                    }
+                                    function drawRopes() {
+                                        const rk = app.retractSet ? Object.keys(app.retractSet).sort().join(',') : '';
+                                        if (app._rk !== rk) { app._rk = rk; ropeCacheKey = null; }
+
+                                        const mainCtx = ctx;
+                                        const key = ropeCacheKeyFor();
+                                        if (key !== ropeCacheKey) {
+                                            ropesCtx.clearRect(0, 0, W, H);
+                                            for (const r of app.ropes) {
+                                                if (r.awarded) continue; if (app.retractSet && app.retractSet[r.id]) continue;
+                                                const box = ropeScreenBBox(r);
+                                                const savedGaps = r.gaps;
+                                                r.gaps = [];
+                                                ctx = layerCtx;
+                                                layerCtx.setTransform(1, 0, 0, 1, 0, 0);
+                                                layerCtx.clearRect(box.x, box.y, box.w, box.h);
+                                                layerCtx.save();
+                                                layerCtx.translate(80, -24.271744);
+                                                layerCtx.scale(0.84, 1.0815217);
+                                                drawRope(r);
+                                                layerCtx.restore();
+
+                                                layerCtx.save();
+                                                layerCtx.translate(80, -24.271744);
+                                                layerCtx.scale(0.84, 1.0815217);
+                                                layerCtx.globalCompositeOperation = "destination-out";
+                                                layerCtx.lineJoin = "round";
+                                                layerCtx.lineCap = "round";
+                                                for (const c of app.crossings) {
+                                                    if (c.under !== r.id) continue;
+                                                    const over = app.ropes[c.over];
+                                                    if (!over || over.awarded || !Number.isFinite(c.overLen)) continue;
+                                                    const half = Math.max(8, c.segHalf || c.gapHalf || 10) * 1.15;
+                                                    traceRun(over, c.overLen - half, c.overLen + half);
+                                                    layerCtx.globalAlpha = 0.45;
+                                                    layerCtx.lineWidth = 24;
+                                                    layerCtx.strokeStyle = "#000";
+                                                    layerCtx.stroke();
+                                                    layerCtx.globalAlpha = 1;
+                                                    layerCtx.lineWidth = 19;
+                                                    layerCtx.stroke();
+                                                }
+                                                layerCtx.globalCompositeOperation = "source-over";
+                                                layerCtx.globalAlpha = 1;
+                                                layerCtx.restore();
+
+                                                r.gaps = savedGaps;
+                                                ropesCtx.drawImage(layerCanvas, box.x, box.y, box.w, box.h, box.x, box.y, box.w, box.h);
+                                            }
+                                            ropeCacheKey = key;
+                                        }
+                                        ctx = mainCtx;
+                                        mainCtx.drawImage(ropesCanvas, 0, 0, W, H);
+                                    }
+                                    function drawBeads() {
+                                        for (const r of app.ropes) {
+                                            if (r.awarded) continue; if (app.retractSet && app.retractSet[r.id]) continue;
+                                            const x = sx(r.endX),
+                                                y = sy(r.endY);
+                                            const sel = app.h.selected === r.id;
+                                            if (sel) {
+                                                circle(x, y, 30, "rgba(92,222,196,.157)");
+                                                circle(x, y, 25, "rgba(110,232,210,.20)");
+                                            }
+                                            const g = ctx.createLinearGradient(x, y - 18.6, x, y + 18.6);
+                                            g.addColorStop(0, lighten(r.color, 0.52));
+                                            g.addColorStop(0.5, r.color);
+                                            g.addColorStop(1, darken(r.color, 0.28));
+                                            circle(x, y + 2.5, 22, "rgba(0,0,0,.45)");
+                                            circle(x, y, 20.8, "#312632");
+                                            circle(x, y, 18.6, g);
+                                            ctx.beginPath();
+                                            ctx.strokeStyle = "rgba(255,255,255,.18)";
+                                            ctx.lineWidth = 1.1;
+                                            ctx.arc(x, y, 18.6, 0, Math.PI * 2);
+                                            ctx.stroke();
+                                            circle(x - 1, y - 2, 10.6, lighten(r.color, 0.42));
+                                            ctx.beginPath();
+                                            ctx.strokeStyle = "rgba(255,255,255,.3)";
+                                            ctx.lineWidth = 1;
+                                            ctx.arc(x - 1, y - 2, 10.6, 0, Math.PI * 2);
+                                            ctx.stroke();
+                                            if (app.h.pendingPickup === r.id && app.h.selected < 0) {
+                                                ctx.beginPath();
+                                                ctx.strokeStyle = "#F2D5A6";
+                                                ctx.lineWidth = 2;
+                                                ctx.arc(x, y, 25, -Math.PI / 2, -Math.PI / 2 + Math.min(1, app.h.pickupProgress) * Math.PI * 2);
+                                                ctx.stroke();
+                                            }
+                                        }
+                                    }
+                                    function drawGuideHints() {
+                                        if (!app.h || app.h.guideRope < 0 || app.h.guideHole < 0 || app.h.guideOffRoute) return;
+                                        const rope = app.ropes[app.h.guideRope];
+                                        if (!rope || rope.awarded) return;
+                                        const x1 = sx(rope.endX),
+                                            y1 = sy(rope.endY);
+                                        const x2 = sx(slotX(app.h.guideHole)),
+                                            y2 = sy(BOTTOM_Y);
+                                        ctx.save();
+
+                                        for (let i = 0; i < 8; i++) text(String(i + 1), sx(slotX(i)), sy(532), 9, "#8F7784", SANS, "center", "middle");
+
+                                        ctx.beginPath();
+                                        ctx.strokeStyle = "#F4D7A1";
+                                        ctx.lineWidth = 2.2;
+                                        ctx.arc(x1, y1, 30 + Math.sin(app.time * 4) * 2, 0, Math.PI * 2);
+                                        ctx.stroke();
+                                        if (Math.hypot(x2 - x1, y2 - y1) > 65) {
+                                            const cy = Math.min(y1, y2) - 70;
+                                            const cx = (x1 + x2) / 2;
+                                            ctx.beginPath();
+                                            ctx.moveTo(x1, y1 - 28);
+                                            ctx.quadraticCurveTo(cx, cy, x2, y2 - 30);
+                                            ctx.strokeStyle = "rgba(244,215,161,.66)";
+                                            ctx.lineWidth = 1.8;
+                                            ctx.setLineDash([6, 5]);
+                                            ctx.lineDashOffset = -app.time * 20;
+                                            ctx.stroke();
+                                            ctx.setLineDash([]);
+                                            const ang = Math.atan2(y2 - 30 - cy, x2 - cx);
+                                            ctx.beginPath();
+                                            ctx.moveTo(x2, y2 - 30);
+                                            ctx.lineTo(x2 - Math.cos(ang - 0.5) * 10, y2 - 30 - Math.sin(ang - 0.5) * 10);
+                                            ctx.moveTo(x2, y2 - 30);
+                                            ctx.lineTo(x2 - Math.cos(ang + 0.5) * 10, y2 - 30 - Math.sin(ang + 0.5) * 10);
+                                            ctx.strokeStyle = "rgba(244,215,161,.8)";
+                                            ctx.lineWidth = 1.8;
+                                            ctx.stroke();
+                                        }
+                                        ctx.beginPath();
+                                        ctx.strokeStyle = "#F4D7A1";
+                                        ctx.lineWidth = 2.5;
+                                        ctx.arc(x2, y2, 28, 0, Math.PI * 2);
+                                        ctx.stroke();
+                                        const lx = clamp(x2, 150, 850);
+                                        roundRectPath(ctx, lx - 53, 433, lx + 53, 455, 7);
+                                        ctx.fillStyle = "rgba(30,24,32,.82)";
+                                        ctx.fill();
+                                        text(`落 ${app.h.guideHole + 1} 号孔`, lx, 449, 12, "#F4D7A1", SANS, "center", "middle");
+                                        text(String(app.h.guideHole + 1), x2, 501, 19, "#F4D7A1", SANS, "center", "middle");
+                                        ctx.restore();
+                                    }
+                                    function drawSocketHighlights() {
+                                        if (app.screen !== "playing" || !app.h) return;
+                                        if (app.h.pendingSlot >= 0) {
+                                            const x = sx(slotX(app.h.pendingSlot)),
+                                                y = sy(BOTTOM_Y);
+                                            ctx.beginPath();
+                                            ctx.strokeStyle = "rgba(242,213,166,.9)";
+                                            ctx.lineWidth = 2;
+                                            ctx.arc(x, y, 26, 0, Math.PI * 2);
+                                            ctx.stroke();
+                                        }
+                                    }
+                                    function drawMedallions() {
+                                        for (const r of app.ropes) {
+                                            const x = sx(topX(r.id)),
+                                                y = sy(TOP_Y);
+                                            const g = ctx.createLinearGradient(x, y - 25.9, x, y + 25.9);
+                                            g.addColorStop(0, lighten(r.color, 0.5));
+                                            g.addColorStop(1, mix(r.color, "#312632", 0.43));
+                                            circle(x, y + 3, 29.9, "rgba(18,13,20,.72)");
+                                            circle(x, y, 28.9, "#2C232F");
+                                            circle(x, y, 25.9, g);
+                                            ctx.beginPath();
+                                            ctx.strokeStyle = "rgba(255,255,255,.35)";
+                                            ctx.lineWidth = 1.3;
+                                            ctx.arc(x, y, 23.6, 0, Math.PI * 2);
+                                            ctx.stroke();
+                                            ctx.save();
+                                            ctx.shadowColor = "rgba(0,0,0,.38)";
+                                            ctx.shadowBlur = 2;
+                                            text(r.word, x, y + 1, 21.5, "#F7F3E8", SERIF, "center", "middle", "600");
+                                            ctx.restore();
+                                            if (r.awarded) {
+                                                circle(x + 20, y - 20, 10, "#DFC497");
+                                                ctx.beginPath();
+                                                ctx.strokeStyle = "#3A323A";
+                                                ctx.lineWidth = 2;
+                                                ctx.lineCap = "round";
+                                                ctx.moveTo(x + 15.5, y - 20);
+                                                ctx.lineTo(x + 18.5, y - 17);
+                                                ctx.lineTo(x + 24, y - 24);
+                                                ctx.stroke();
+                                            }
+                                        }
+                                    }
+                                    function drawSoundIcon(x, y, isMuted) {
+                                        ctx.save();
+                                        ctx.fillStyle = isMuted ? "#7b6672" : "#cdb49f";
+                                        ctx.beginPath();
+                                        ctx.moveTo(x - 8, y - 3);
+                                        ctx.lineTo(x - 4, y - 3);
+                                        ctx.lineTo(x + 0.5, y - 7.5);
+                                        ctx.lineTo(x + 0.5, y + 7.5);
+                                        ctx.lineTo(x - 4, y + 3);
+                                        ctx.lineTo(x - 8, y + 3);
+                                        ctx.closePath();
+                                        ctx.fill();
+                                        if (!isMuted) {
+                                            ctx.strokeStyle = "#cdb49f";
+                                            ctx.lineWidth = 1.3;
+                                            ctx.lineCap = "round";
+                                            ctx.beginPath();
+                                            ctx.arc(x + 1, y, 6, -0.85, 0.85);
+                                            ctx.stroke();
+                                            ctx.beginPath();
+                                            ctx.arc(x + 1, y, 9.5, -0.78, 0.78);
+                                            ctx.stroke();
+                                        } else {
+                                            ctx.strokeStyle = "#c96f6f";
+                                            ctx.lineWidth = 1.4;
+                                            ctx.lineCap = "round";
+                                            ctx.beginPath();
+                                            ctx.moveTo(x - 7, y + 7);
+                                            ctx.lineTo(x + 8, y - 7);
+                                            ctx.stroke();
+                                        }
+                                        ctx.restore();
+                                    }
+                                    function drawHeaderButton(name, label, cx) {
+                                        const w = name === "restart" ? 92 : 86;
+                                        const h = name === "restart" ? 41 : 33;
+                                        const cy = name === "restart" ? 53.5 : 53.5;
+                                        const x = cx - w / 2,
+                                            y = cy - h / 2;
+                                        const hover = app.hoverButton === name;
+                                        roundRectPath(ctx, x, y, w, h, name === "restart" ? 12 : 10);
+                                        const g = ctx.createLinearGradient(0, y, 0, y + h);
+                                        g.addColorStop(0, hover ? "#4a3b46" : "#433640");
+                                        g.addColorStop(1, hover ? "#352b35" : "#2d2430");
+                                        ctx.fillStyle = g;
+                                        ctx.fill();
+                                        ctx.strokeStyle = "rgba(238,214,167,.12)";
+                                        ctx.lineWidth = 1;
+                                        ctx.stroke();
+                                        text(label, cx, cy + 1, name === "restart" ? 16 : 13, "#DBC3AD", SANS, "center", "middle");
+                                    }
+                                    function drawHeader() {
+                                        const guided = isGuidedMode();
+                                        drawHeaderButton("restart", guided ? "↻  重练" : "↻  重开", 124);
+                                        if (guided) drawHeaderButton("hint", "完整流程", 227);
+
+                                        roundRectPath(ctx, 365, 25, 270, 45, 18);
+                                        const tg = ctx.createLinearGradient(0, 25, 0, 70);
+                                        tg.addColorStop(0, "#332830");
+                                        tg.addColorStop(1, "#1b151e");
+                                        ctx.fillStyle = tg;
+                                        ctx.fill();
+                                        ctx.strokeStyle = "rgba(238,214,167,.14)";
+                                        ctx.lineWidth = 1;
+                                        ctx.stroke();
+                                        text("理烦", 500, 57, 30, "#ECD4A4", SERIF, "center", "middle", "600");
+
+                                        const timed = app.mode === "timed";
+                                        const timeText = timed ? formatTime(app.h.elapsed, true) : formatTime(app.h.elapsed, false);
+                                        const danger = timed && 30 - app.h.elapsed <= 5;
+                                        roundRectPath(ctx, 791, 26, 133, 59, 15);
+                                        const cg = ctx.createLinearGradient(0, 26, 0, 85);
+                                        cg.addColorStop(0, "#2c232b");
+                                        cg.addColorStop(1, "#19141c");
+                                        ctx.fillStyle = cg;
+                                        ctx.fill();
+                                        ctx.strokeStyle = "rgba(238,214,167,.12)";
+                                        ctx.lineWidth = 1;
+                                        ctx.stroke();
+                                        const pulse = danger ? 0.72 + 0.28 * Math.sin(app.time * 9) : 1;
+                                        ctx.save();
+                                        ctx.globalAlpha = pulse;
+                                        text(timeText, 845, 66, timed ? 33 : 30, danger ? "#F08070" : "#EBD3A6", SANS, "center", "middle", "600");
+                                        if (timed) text("秒", 894, 64, 13, "#B79B88", SANS, "center", "middle");
+                                        ctx.restore();
+                                        if (timed) {
+                                            const w = Math.max(0, (30 - app.h.elapsed) / 30) * 105;
+                                            roundRectPath(ctx, 805, 76, 105, 2, 1);
+                                            ctx.fillStyle = "rgba(238,214,167,.1)";
+                                            ctx.fill();
+                                            if (w > 0) {
+                                                roundRectPath(ctx, 805, 76, w, 2, 1);
+                                                ctx.fillStyle = danger ? "#F08070" : "rgba(238,214,167,.7)";
+                                                ctx.fill();
+                                            }
+                                        } else {
+                                            text(MODE_LABEL[app.mode], 856, 80, 9, "#9a808b", SANS, "center", "middle");
+                                        }
+                                    }
+                                    function drawFooter() {
+                                        if (app.screen === "menu") return;
+                                        if (isGuidedMode() && app.screen === "playing") {
+                                            let hint = E.guideHint();
+                                            if (!hint) hint = "";
+                                            text(hint, 500, 593, 13, "#E1CBC0", SANS, "center", "middle");
+                                            return;
+                                        }
+                                        if (app.screen === "playing") {
+                                            const msg = app.mode === "timed" ? `剩 ${Math.max(0, 30 - app.h.elapsed).toFixed(1)} 秒 · 拖动绳端，落入空孔` : "拖动绳端 · 落入空孔 · 六字归位";
+                                            text(msg, 500, 593, 11.5, "#9A808B", SANS, "center", "middle");
+                                        }
+                                    }
+                                    function drawToast() {
+                                        if (app.toastTime <= 0 || !app.toastText) return;
+                                        const a = Math.min(1, app.toastTime * 2.2);
+                                        ctx.save();
+                                        ctx.globalAlpha = a;
+                                        ctx.font = `13px ${SANS}`;
+                                        const tw = ctx.measureText(app.toastText).width;
+                                        const w = tw + 46,
+                                            h = 34,
+                                            x = 500 - w / 2,
+                                            y = 546 - h / 2;
+                                        roundRectPath(ctx, x, y, w, h, 17);
+                                        ctx.fillStyle = "rgba(28,22,30,.93)";
+                                        ctx.fill();
+                                        ctx.strokeStyle = rgba(app.toastColor, 0.32);
+                                        ctx.lineWidth = 1;
+                                        ctx.stroke();
+                                        circle(x + 17, y + h / 2, 3, app.toastColor);
+                                        text(app.toastText, x + 26, y + h / 2 + 0.5, 13, app.toastColor, SANS, "left", "middle");
+                                        ctx.restore();
+                                    }
+                                    function drawParticles() {
+                                        for (const p of app.particles) {
+                                            const a = 1 - p.life / p.max;
+                                            if (a <= 0) continue;
+                                            ctx.save();
+                                            ctx.globalAlpha = a * 0.9;
+                                            if (p.gold) {
+                                                ctx.translate(p.x, p.y);
+                                                ctx.rotate(p.life * 4 + p.size);
+                                                ctx.fillStyle = C.gold;
+                                                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                                            } else {
+                                                circle(p.x, p.y, p.size, p.color);
+                                            }
+                                            ctx.restore();
+                                        }
+                                    }
+                                    function drawMotes() {
+                                        for (const m of app.motes) {
+                                            const a = m.a * (0.55 + 0.45 * Math.sin(app.time * 0.8 + m.ph));
+                                            circle(m.x, m.y, m.r, rgba(C.gold, a));
+                                        }
+                                    }
+
+                                    function frameLoop(now) {
+                                        const dt = app.lastTime ? Math.min(0.05, (now - app.lastTime) / 1000) : 0.016;
+                                        app.lastTime = now;
+                                        update(dt);
+                                        readFrame();
+                                        prepareDrawingGeometry();
+
+                                        if (app.screen === "playing" && app.h.state !== 1) {
+                                            const won = app.h.state === 2;
+                                            app.screen = won ? "won" : "timeout";
+                                            app.dragging = false;
+                                            app.pointerId = -1;
+                                            app.resultDelay = won ? 0.95 : 0.6;
+                                            app.resultVisible = false;
+                                            if (won) {
+                                                if (!app.winPlayed) {
+                                                    app.winPlayed = true;
+                                                    sndWin();
+                                                    burstWin();
+                                                }
+                                            } else {
+                                                sndBad();
+                                            }
+                                        }
+
+                                        const dpr = view.dpr;
+                                        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                                        drawPage();
+                                        ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.ox, dpr * view.oy);
+                                        drawScene();
+                                        requestAnimationFrame(frameLoop);
+                                    } function init() {
+                                        let mode = "timed",
+                                            lvl = -1;
+                                        try {
+                                            const m = localStorage.getItem("lifan.mode");
+                                            if (m && MODE_CODE[m] !== undefined) mode = m;
+                                            const l = localStorage.getItem("lifan.level");
+                                            if (l !== null) {
+                                                const n = Number(l);
+                                                if (n === -1 || n === 0 || n === 1 || n === 2) lvl = n;
+                                            }
+                                        } catch (e) { }
+                                        app.mode = mode;
+                                        app.levelChoice = lvl;
+                                        seedMotes();
+                                        resize();
+                                        const preview = lvl >= 0 ? lvl : Math.floor(Math.random() * 3);
+                                        setGame(preview, mode, false);
+                                        app.screen = "menu";
+                                        syncUI();
+
+                                        const qs = new URLSearchParams(location.search);
+                                        if (qs.has("autostart")) {
+                                            let m = qs.get("mode");
+                                            if (MODE_CODE[m] === undefined) m = "stopwatch";
+                                            let L = parseInt(qs.get("level"), 10);
+                                            if (!(L >= 0 && L <= 2)) L = 2;
+                                            app.mode = m;
+                                            app.levelChoice = L;
+                                            app.layout = L;
+                                            setGame(L, m, true);
+                                            app.screen = "playing";
+                                            if (qs.get("hint") === "1") app.hintVisible = true;
+                                            syncUI();
+                                            introEl.classList.add("hidden");
+                                        }
+                                        requestAnimationFrame(frameLoop);
+                                    }
+                                    window.__lifan = { app, E, view, setGame, readFrame, startFromIntro, restartGame, goHome, showResult, openFlow, closeFlow, sx, sy };
+                                    init();
+                                })();
+
+                            }
+                            window.__LIFAN_READY = true;
+                            return window.__lifan;
                         }
-                        const crossing = i => { for (let j = 0; j < N; j++) if (j !== i && (i - j) * (slot[i] - slot[j]) < 0) return true; return false; };
-                        let dragIndex = -1, dragX = 0, finished = false, rafId = 0;
-                        let retracting = false, retractT = 0, retractStart = 0, pendingResult = null;
-                        const RETRACT_MS = 650, AFTER_MS = 320;
-                        const startTime = performance.now();
-                        const countUnlocked = () => { let c = 0; for (let i = 0; i < N; i++) if (!crossing(i)) c++; return c; };
-                        const resolvedList = () => { const list = []; for (let i = 0; i < N; i++) if (!crossing(i)) list.push(CHARS[i]); return list; };
-                        const startRetract = () => {
-                            if (retracting || finished) return;
-                            retracting = true;
-                            retractStart = performance.now();
-                            const list = resolvedList();
-                            pendingResult = { bool: list.length > 0, list };
-                        };
-                        const finalize = () => {
-                            if (finished) return;
-                            finished = true;
-                            if (rafId) cancelAnimationFrame(rafId);
-                            mask.remove();
+
+                        const { promise, resolve } = Promise.withResolvers();
+                        let L = null;
+                        try { L = lifanBoot(); } catch (e) { L = window.__lifan; }
+                        if (!L) { resolve({ bool: false, list: [] }); return promise; }
+                        const root = document.getElementById('lifan-ui');
+                        if (root) root.classList.add('active');
+                        const ov0 = document.querySelector('#lifan-ui .lifan-retract');
+                        if (L.app) L.app.retractSet = null;
+                        if (ov0) ov0.remove();
+                        try { window.dispatchEvent(new Event('resize')); } catch (e) { }
+                        const level = Math.floor(Math.random() * 3);
+                        L.app.mode = 'timed';
+                        L.app.levelChoice = level;
+                        L.app.layout = level;
+                        L.setGame(level, 'timed', true);
+                        L.app.screen = 'playing';
+                        L.app.dragging = false;
+                        L.app.pointerId = -1;
+                        L.app.resultVisible = false;
+                        L.app.winPlayed = false;
+                        if (L.app.h) L.app.h.state = 1;
+                        const intro = document.getElementById('intro');
+                        const result = document.getElementById('result');
+                        if (intro) intro.classList.add('hidden');
+                        if (result) result.classList.add('hidden');
+                        let done = false;
+                        let timer = 0;
+                        let pollId = 0;
+                        const key = e => { e.stopImmediatePropagation(); e.preventDefault(); };
+                        const finish = res => {
+                            if (done) return;
+                            done = true;
+                            window.removeEventListener('keydown', key, true);
+                            if (timer) clearTimeout(timer);
+                            if (pollId) clearInterval(pollId);
+                            if (L.app) L.app.retractSet = null;
+                            const ov1 = document.querySelector('#lifan-ui .lifan-retract');
+                            if (ov1) ov1.remove();
+                            if (root) root.classList.remove('active');
                             game.resume();
                             _status.imchoosing = false;
-                            resolve(pendingResult || { bool: false, list: [] });
+                            resolve(res || { bool: false, list: [] });
                         };
-                        const bottomOf = i => {
-                            let bx = dragIndex === i ? dragX : slotX(slot[i]);
-                            let by = BOTTOM_Y;
-                            if (retracting && !crossing(i)) {
-                                bx += (topX(i) - bx) * retractT;
-                                by += (TOP_Y - by) * retractT;
-                            }
-                            return { x: bx, y: by };
-                        };
-                        const ropePts = i => {
-                            const tx = topX(i);
-                            const inb = bottomOf(i);
-                            const bx = inb.x, by = inb.y;
-                            const dx = bx - tx, hh = by - TOP_Y;
-                            const len = Math.hypot(dx, hh) || 1;
-                            const nx = -hh / len, ny = dx / len;
-                            const bumps = [];
-                            if (!(retracting && !crossing(i))) {
-                                for (let j = 0; j < N; j++) {
-                                    if (j === i) continue;
-                                    const bxj = dragIndex === j ? dragX : slotX(slot[j]);
-                                    if ((i - j) * (bx - bxj) >= 0) continue;
-                                    const denom = dx * hh - hh * (bxj - topX(j));
-                                    let t = Math.abs(denom) > 1e-6 ? ((topX(j) - tx) * hh) / denom : 0.5;
-                                    if (!isFinite(t)) t = 0.5;
-                                    t = Math.max(0.12, Math.min(0.88, t));
-                                    bumps.push({ t, sign: layerOf[i] > layerOf[j] ? 1 : -1 });
+                        window.addEventListener('keydown', key, true);
+                        timer = setTimeout(() => finish({ bool: false, list: [] }), 45000);
+                        const t0 = performance.now();
+                        const stageEl = document.getElementById('stage');
+                        let retracting = false;
+                        const startRetract = (ids, done) => {
+                            if (retracting) return;
+                            retracting = true;
+                            if (timer) { clearTimeout(timer); timer = 0; }
+                            L.app.screen = 'won';
+                            const stage = stageEl;
+                            const holder = stage ? stage.parentElement : null;
+                            if (!holder) { done(); return; }
+                            const cv = document.createElement('canvas');
+                            cv.className = 'lifan-retract';
+                            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                            const w = holder.clientWidth || 720;
+                            const hgt = holder.clientHeight || 448;
+                            cv.width = Math.round(w * dpr);
+                            cv.height = Math.round(hgt * dpr);
+                            holder.appendChild(cv);
+                            const c = cv.getContext('2d');
+                            const sc = Math.min(w / 1000, hgt / 600);
+                            const ox = (w - 1000 * sc) / 2;
+                            const oy = (hgt - 600 * sc) / 2;
+                            const free = {};
+                            for (const id of ids) free[id] = true;
+                            L.app.retractSet = free;
+                            const t1 = performance.now();
+                            const draw = tt => {
+                                c.setTransform(dpr, 0, 0, dpr, 0, 0);
+                                c.clearRect(0, 0, w, hgt);
+                                c.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+                                const k = 1 / (sc || 1);
+                                for (const rr of L.app.ropes) {
+                                    if (!free[rr.id]) continue;
+                                    const pts = [];
+                                    for (let i = 0; i < rr.xs.length; i++) {
+                                        const bx = rr.xs[i] + (L.E.topX(rr.id) - rr.xs[i]) * tt;
+                                        const by = rr.ys[i] + (126 - rr.ys[i]) * tt;
+                                        pts.push([L.sx(bx), L.sy(by)]);
+                                    }
+                                    const path = () => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); };
+                                    c.lineCap = 'round'; c.lineJoin = 'round';
+                                    path(); c.strokeStyle = '#120b06'; c.lineWidth = 15 * k; c.stroke();
+                                    path(); c.strokeStyle = rr.color; c.lineWidth = 10 * k; c.stroke();
+                                    path(); c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 3 * k; c.stroke();
+                                    const bx = rr.endX + (L.E.topX(rr.id) - rr.endX) * tt;
+                                    const by = rr.endY + (126 - rr.endY) * tt;
+                                    const X = L.sx(bx), Y = L.sy(by);
+                                    c.beginPath(); c.arc(X, Y, 18, 0, Math.PI * 2); c.fillStyle = rr.color; c.fill();
+                                    c.lineWidth = 3; c.strokeStyle = '#ffe680'; c.stroke();
                                 }
-                            }
-                            const amp = bumps.length ? 16 : 0;
-                            const M = 25, pts = [];
-                            for (let k = 0; k <= M; k++) {
-                                const u = k / M, win = Math.sin(Math.PI * u);
-                                let off = Math.sin(u * Math.PI * 2.2 + phases[i]) * amp * win;
-                                off += Math.sin(u * Math.PI * 4.7 + phases[i] * 1.7) * amp * 0.4 * win;
-                                for (let q = 0; q < bumps.length; q++) {
-                                    off += bumps[q].sign * 15 * Math.exp(-Math.pow((u - bumps[q].t) / 0.085, 2)) * win;
-                                }
-                                pts.push([tx + dx * u + nx * off, TOP_Y + hh * u + ny * off]);
-                            }
-                            return pts;
+                            };
+                            const step = now => {
+                                const t = Math.min(1, (now - t1) / 650);
+                                const e = 1 - (1 - t) * (1 - t);
+                                draw(e);
+                                if (t < 1) requestAnimationFrame(step);
+                                else setTimeout(done, 320);
+                            };
+                            requestAnimationFrame(step);
                         };
-                        const drawPath = (pts, color, width) => {
-                            ctx.beginPath();
-                            ctx.moveTo(pts[0][0], pts[0][1]);
-                            for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
-                            ctx.strokeStyle = color;
-                            ctx.lineWidth = width;
-                            ctx.lineCap = 'round';
-                            ctx.lineJoin = 'round';
-                            ctx.stroke();
-                        };
-                        const render = () => {
-                            ctx.clearRect(0, 0, W, H);
-                            for (let s = 0; s < SLOTS; s++) {
-                                let used = false;
-                                for (let i = 0; i < N; i++) if (slot[i] === s) { used = true; break; }
-                                const X = slotX(s);
-                                ctx.beginPath();
-                                ctx.arc(X, BOTTOM_Y, 11, 0, Math.PI * 2);
-                                ctx.fillStyle = used ? '#2a2118' : '#161009';
-                                ctx.fill();
-                                ctx.lineWidth = 2;
-                                ctx.strokeStyle = used ? '#6b5a44' : '#8a7450';
-                                ctx.setLineDash(used ? [] : [4, 4]);
-                                ctx.stroke();
-                                ctx.setLineDash([]);
+                        pollId = setInterval(() => {
+                            const h = L.app && L.app.h;
+                            if (h) {
+                                const freeCount = h.blocked ? h.blocked.filter(b => !b).length : 0;
+                                const tEl = document.querySelector('#lifan-ui .lifan-time');
+                                if (tEl) tEl.textContent = '剩余 ' + Math.max(0, Math.ceil(30 - (h.elapsed || 0))) + 's ｜ 已解开 ' + freeCount + '/6';
                             }
-                            const order = [...Array(N).keys()].sort((a, b) => layerOf[a] - layerOf[b]);
-                            for (let oi = 0; oi < order.length; oi++) {
-                                const i = order[oi];
-                                const pts = ropePts(i);
-                                drawPath(pts, '#120b06', 15);
-                                drawPath(pts, COLORS[i], 10);
-                                drawPath(pts, 'rgba(255,255,255,0.22)', 3);
-                            }
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            for (let i = 0; i < N; i++) {
-                                const X = topX(i), Y = TOP_Y;
-                                ctx.beginPath();
-                                ctx.arc(X, Y, 20, 0, Math.PI * 2);
-                                ctx.fillStyle = 'rgba(0,0,0,0.55)';
-                                ctx.fill();
-                                ctx.lineWidth = 3;
-                                ctx.strokeStyle = COLORS[i];
-                                ctx.stroke();
-                                ctx.fillStyle = '#fff';
-                                ctx.font = 'bold 18px "shousha",sans-serif';
-                                ctx.fillText(CHARS[i], X, Y + 1);
-                            }
-                            for (let i = 0; i < N; i++) {
-                                const b = bottomOf(i);
-                                ctx.beginPath();
-                                ctx.arc(b.x, b.y, 13, 0, Math.PI * 2);
-                                ctx.fillStyle = COLORS[i];
-                                ctx.fill();
-                                ctx.lineWidth = 3;
-                                ctx.strokeStyle = crossing(i) ? 'rgba(0,0,0,0.4)' : '#ffe680';
-                                ctx.stroke();
-                            }
-                        };
-                        const canvasPos = ev => {
-                            const r = canvas.getBoundingClientRect();
-                            return { x: (ev.clientX - r.left) * (W / (r.width || W)), y: (ev.clientY - r.top) * (H / (r.height || H)) };
-                        };
-                        const nearestBall = (x, y) => {
-                            let bi = -1, bd = 22;
-                            for (let i = 0; i < N; i++) {
-                                const bx = dragIndex === i ? dragX : slotX(slot[i]);
-                                const d = Math.hypot(x - bx, y - BOTTOM_Y);
-                                if (d < bd) { bd = d; bi = i; }
-                            }
-                            return bi;
-                        };
-                        const onDown = ev => {
-                            if (finished) return;
-                            const p = canvasPos(ev);
-                            const i = nearestBall(p.x, p.y);
-                            if (i >= 0) {
-                                dragIndex = i;
-                                dragX = Math.max(slotX(0), Math.min(slotX(SLOTS - 1), p.x));
-                                try { canvas.setPointerCapture(ev.pointerId); } catch (e) { }
-                                ev.preventDefault();
-                            }
-                        };
-                        const onMove = ev => {
-                            if (finished || dragIndex < 0) return;
-                            const p = canvasPos(ev);
-                            dragX = Math.max(slotX(0), Math.min(slotX(SLOTS - 1), p.x));
-                            ev.preventDefault();
-                        };
-                        const onUp = ev => {
-                            if (finished || dragIndex < 0) return;
-                            const p = canvasPos(ev);
-                            const used = {};
-                            for (let i = 0; i < N; i++) used[slot[i]] = 1;
-                            let best = -1, bd = Infinity;
-                            for (let s = 0; s < SLOTS; s++) {
-                                if (used[s]) continue;
-                                const d = Math.abs(slotX(s) - p.x);
-                                if (d < bd) { bd = d; best = s; }
-                            }
-                            if (best >= 0 && best !== slot[dragIndex] && bd < slotGap * 0.95) slot[dragIndex] = best;
-                            dragIndex = -1;
-                            ev.preventDefault();
-                        };
-                        canvas.addEventListener('pointerdown', onDown);
-                        canvas.addEventListener('pointermove', onMove);
-                        canvas.addEventListener('pointerup', onUp);
-                        canvas.addEventListener('pointercancel', onUp);
-                        const frame = now => {
-                            if (finished) return;
-                            if (retracting) {
-                                const p = Math.min(1, (now - retractStart) / RETRACT_MS);
-                                retractT = p;
-                                render();
-                                if (p >= 1) {
-                                    setTimeout(finalize, AFTER_MS);
-                                    return;
-                                }
-                                rafId = requestAnimationFrame(frame);
-                                return;
-                            }
-                            render();
-                            const left = Math.max(0, TIME_LIMIT * 1000 - (now - startTime));
-                            timeText.textContent = '剩余 ' + Math.ceil(left / 1000) + 's ｜ 已解开 ' + countUnlocked() + '/' + N;
-                            if (now - startTime > 300 && countUnlocked() >= N) {
-                                startRetract();
-                                rafId = requestAnimationFrame(frame);
-                                return;
-                            }
-                            if (left <= 0) {
-                                startRetract();
-                                rafId = requestAnimationFrame(frame);
-                                return;
-                            }
-                            rafId = requestAnimationFrame(frame);
-                        };
+                            if (performance.now() - t0 < 800) return;
+                            if (!h) return;
+                            const freeIds = [];
+                            for (let i = 0; i < 6; i++) if (!h.blocked || !h.blocked[i]) freeIds.push(i);
+                            const allFree = freeIds.length === 6;
+                            const over = h.state === 2 || h.state === 3;
+                            if (!allFree && !over) return;
+                            clearInterval(pollId);
+                            pollId = 0;
+                            const list = freeIds.map(i => CHARS[i]);
+                            if (!freeIds.length) { finish({ bool: false, list: [] }); return; }
+                            startRetract(freeIds, () => finish({ bool: list.length > 0, list }));
+                        }, 200);
                         game.pause();
-                        rafId = requestAnimationFrame(frame);
                         return promise;
-                    };
+                    };//mininianlifan: {这里放一个免得不好搜
                     let next;
                     if (event.isMine()) next = playerPlay(player, event.videoId, CHARS, COLORS, TIME_LIMIT);
                     else if (event.isOnline()) {
