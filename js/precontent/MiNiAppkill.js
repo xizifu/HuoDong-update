@@ -7,7 +7,7 @@ const packs = function () {
         characterSort: {
             MiNiAppkill: {
                 MiNiApp_standard: ['mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
-                MiNiApp_shenhua: ['mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
+                MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
                 MiNiApp_xinghuo: ['mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
@@ -45,6 +45,7 @@ const packs = function () {
             mp_yanyan: ['male', 'shu', 4, ['mpjuzhan']],
             mp_wangping: ['male', 'shu', 4, ['mpfeijun', 'mpbinglve']],
             mp_chendao: ['male', 'shu', 4, ['mpwanglie']],
+            mp_menghuo: ['male', 'shu', 4, ['huoshou', 'mpzaiqi']],
             //吴
             mp_ganning: ['male', 'wu', 4, ['mpqixi', 'mpfenwei']],
             mp_lvmeng: ['male', 'wu', 4, ['mpkeji', 'mpqinxue']],
@@ -79,6 +80,7 @@ const packs = function () {
             mp_zhaozhong: ['male', 'qun', 6, ['yangzhong', 'mphuangkong']],
             mp_sp_zhaoyun: ['male', 'qun', 3, ['longdan', 'mpchongzhen']],
             mp_duanwei: ['male', 'qun', 4, ['mplangmie']],
+            mp_caiwenji: ['female', 'qun', 3, ['mpbeige', 'duanchang']],
             //神
             mp_shen_zhaoyun: ['male', 'shen', 2, ['mpjuejing', 'relonghun'], ['shu']],
             mp_shen_liubei: ['male', 'shen', 6, ['nzry_longnu', 'mpjieying'], ['shu']],
@@ -3621,6 +3623,88 @@ const packs = function () {
                     },
                 },
             },
+            //孟获
+            mpzaiqi: {
+                audio: 'zaiqi',
+                inherit: 'zaiqi',
+                filter: () => true,
+                forced: true,
+                locked: false,
+                async content(event, trigger, player) {
+                    let cards = get.cards(player.getDamagedHp() + 1);
+                    const next = player.showCards(cards, `${get.translation(player)}发动了〖${get.translation(event.name)}〗`, true);
+                    next.set('delay_time', Math.min(4, cards.length));
+                    cards = (await next.forResult()).cards.slice();
+                    let hearts = cards.filter(card => get.suit(card) === 'heart');
+                    if (hearts.length > 0) {
+                        cards.removeArray(hearts);
+                        await game.cardsDiscard(hearts);
+                        await player.recover(hearts.length);
+                    }
+                    if (cards.length > 0) await player.gain(cards, 'gain2');
+                },
+            },
+            //蔡文姬
+            mpbeige: {
+                audio: 'beige',
+                inherit: 'beige',
+                filter(event, player) {
+                    if (!event.card || event.card.name !== 'sha') return false;
+                    return event.player.isIn() && player.hasCard(card => {
+                        if (get.position(card) === 'h' && _status.connectMode) return true;
+                        return lib.filter.cardDiscardable(card, player);
+                    }, 'he');
+                },
+                checkx(event, player) {
+                    return get.attitude(player, event.player) > 0 && (!event.source || get.attitude(player, event.source) <= 0);
+                },
+                preHidden: true,
+                async cost(event, trigger, player) {
+                    const next = player.chooseToDiscard('he', get.prompt2(event.skill, trigger.player));
+                    const check = lib.skill[event.skill].checkx(trigger, player);
+                    next.set('ai', card => _status.event.goon ? (8 - get.value(card)) : 0);
+                    next.set('goon', check);
+                    next.setHiddenSkill(event.skill);
+                    event.result = await next.forResult();
+                },
+                async content(event, trigger, player) {
+                    const target = trigger.player, source = trigger.source;
+                    const result = await target.judge().forResult();
+                    if (!result?.suit) return;
+                    switch (result.suit) {
+                        case 'heart':
+                            await target.recover(trigger.num);
+                            break;
+                        case 'diamond':
+                            await target.draw(2);
+                            await player.draw();
+                            break;
+                        case 'club':
+                            if (source?.isIn()) {
+                                player.line(source);
+                                const cards = source.getDiscardableCards(source, 'he');
+                                if (cards.length > 0) {
+                                    const next = source.discard(cards.randomGets(2));
+                                    next.discarder = player;
+                                    await next;
+                                }
+                            }
+                            break;
+                        case 'spade':
+                            if (source?.isIn()) {
+                                const next = player.chooseBool(`是否令${get.translation(source)}将武将牌翻面？`);
+                                next.set('choice', (get.attitude(player, source) > 0) === source.isTurnedOver());
+                                const result = await next.forResult();
+                                if (result?.bool) {
+                                    player.line(source);
+                                    await source.turnOver();
+                                }
+                            }
+                            break;
+                    }
+                },
+                ai: { expose: 0.3 },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -3894,6 +3978,12 @@ const packs = function () {
             mp_shen_liubei: '新一将神刘备',
             mpjieying: '结营',
             mpjieying_info: '锁定技。①你始终处于横置状态；②已横置的角色手牌上限+2；③结束阶段，你横置一名其他角色，然后令任意名已横置的角色各摸一张牌（若你仅选择自己，则改为摸两张牌）。',
+            mp_menghuo: '新一将孟获',
+            mpzaiqi: '再起',
+            mpzaiqi_info: '摸牌阶段开始时，你亮出牌堆顶的X张牌（X为你已损失的体力值+1），将亮出的♥牌置入弃牌堆并回复等量点体力，然后获得其余的牌。',
+            mp_caiwenji: '新一将蔡琰',
+            mpbeige: '悲歌',
+            mpbeige_info: '一名角色受到【杀】造成的伤害后，你可以弃置一张牌，令其进行判定，若判定结果为：♥，该角色回复伤害值点体力；♦︎，其摸两张牌，你摸一张牌；♣，伤害来源随机弃置两张牌；♠，你可以令伤害来源将武将牌翻面。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
