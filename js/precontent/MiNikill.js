@@ -44610,21 +44610,33 @@ const packs = function () {
                     global: 'roundStart',
                     source: 'damageSource',
                 },
+                filter(event, player) {
+                    return ['贪', '嗔', '痴', '慢', '疑', '恶'].some(item => !game.hasPlayer(current => current.marks?.[`mininianlifan_${item}_${player.playerid}`]));
+                },
                 frequent: true,
                 async content(event, trigger, player) {
                     const CHARS = ['贪', '嗔', '痴', '慢', '疑', '恶'];
                     const COLORS = ['#5fa8ff', '#b388ff', '#ff9ec9', '#93e07a', '#ffd84d', '#ff6f61'];
                     const TIME_LIMIT = 30;
+                    const available = CHARS.filter(item => !game.hasPlayer(current => current.marks?.[`mininianlifan_${item}_${player.playerid}`]));
+                    if (!available.length) return;
+                    const disabled = CHARS.map(item => !available.includes(item));
+                    _status.mininianlifan ??= {};
+                    let save = _status.mininianlifan[player.playerid];
+                    if (!save) save = _status.mininianlifan[player.playerid] = { layout: (Number(player.playerid) || 0) % 3 };
+                    const layout = Number.isInteger(save.layout) && save.layout >= 0 && save.layout < 3 ? save.layout : 0;
                     event.videoId = lib.status.videoId++;
                     if (player.isUnderControl()) game.swapPlayerAuto(player);
-                    game.broadcastAll((player, videoId) => {
+                    game.broadcastAll((player, layout, videoId) => {
+                        _status.mininianlifan ??= {};
+                        (_status.mininianlifan[player.playerid] ??= {}).layout = layout;
                         if (game.me !== player) {
                             const dialog = ui.create.dialog(`${get.translation(player)}正在进行“理烦”...`);
                             dialog.videoId = videoId;
                             dialog.open();
                         }
-                    }, player, event.videoId);
-                    const playerPlay = function (player, gid, CHARS, COLORS, TIME_LIMIT) {
+                    }, player, layout, event.videoId);
+                    const playerPlay = function (player, gid, CHARS, COLORS, TIME_LIMIT, disabled, layoutArg) {
                         function lifanBoot() {
                             if (window.__LIFAN_READY && window.__lifan) return window.__lifan;
                             let root = document.getElementById('lifan-ui');
@@ -44648,7 +44660,7 @@ const packs = function () {
                                 wrap.appendChild(canvas);
                                 const hint = document.createElement('div');
                                 hint.className = 'lifan-hint';
-                                hint.textContent = '拖动绳头放入空槽，解开所有互相缠绕的绳子';
+                                hint.textContent = '拖动绳头放入空槽，解出绳子即可结算';
                                 panel.appendChild(hint);
                                 const time = document.createElement('div');
                                 time.className = 'lifan-time';
@@ -47356,8 +47368,37 @@ const packs = function () {
                                                 return jl_Math_max(var$2, jl_Math_min(var$3, var$1));
                                             },
                                             cru_GameModel_collectFree = var$0 => {
-                                                cru_GameModel_findCrossings(var$0);
-                                                cru_GameModel_updateBlocked(var$0);
+                                                let var$1, var$2, var$3, var$4;
+                                                var$1 = 0;
+                                                a: {
+                                                    while (true) {
+                                                        if (var$1 >= 6) break a;
+                                                        var$2 = 0;
+                                                        var$3 = 0;
+                                                        while (var$2 < 6) {
+                                                            var$4 = var$0.$awarded.data;
+                                                            if (!var$4[var$2] && !var$0.$blocked.data[var$2]) {
+                                                                var$4[var$2] = 1;
+                                                                var$3 = 1;
+                                                            }
+                                                            var$2 = (var$2 + 1) | 0;
+                                                        }
+                                                        if (!var$3) break;
+                                                        var$2 = var$0.$selected;
+                                                        if (var$2 >= 0 && var$0.$awarded.data[var$2]) {
+                                                            var$0.$selected = -1;
+                                                            var$0.$savedShape = null;
+                                                            var$0.$savedKnots = null;
+                                                            var$0.$lastCommittedSlot = -1;
+                                                            var$0.$hoverSlot = -1;
+                                                            var$0.$hoverTime = 0.0;
+                                                        }
+                                                        if (var$0.$selected >= 0) cru_GameModel_previewTopology(var$0);
+                                                        var$0.$knots.$removeIf(cru_GameModel$ExternalSyntheticLambda0__init_0(var$0));
+                                                        cru_GameModel_buildTautShape(var$0);
+                                                        var$1 = (var$1 + 1) | 0;
+                                                    }
+                                                }
                                             },
                                             cru_GameModel_commitSocket = (var$0, var$1) => {
                                                 let var$2, var$3, var$4;
@@ -48093,7 +48134,7 @@ const packs = function () {
                                                 }
                                             },
                                             cru_GameModel_readyToSettle = var$0 => {
-                                                return cru_GameModel_awardCount(var$0) < 6 ? 0 : 1;
+                                                return cru_GameModel_awardCount(var$0) <= 0 ? 0 : 1;
                                             },
                                             cru_GameModel_reduceKnots = var$0 => {
                                                 cru_GameModel_reduceWord(var$0.$knots);
@@ -48504,7 +48545,7 @@ const packs = function () {
                                                 var$3 = 0;
                                                 var$4 = 0;
                                                 while (var$3 < var$2) {
-                                                    if (var$1[var$3]) var$4 = (var$4 + 1) | 0;
+                                                    if (var$1[var$3] && !(typeof window !== 'undefined' && window.__lifanDisabled && window.__lifanDisabled[var$3])) var$4 = (var$4 + 1) | 0;
                                                     var$3 = (var$3 + 1) | 0;
                                                 }
                                                 return var$4;
@@ -49422,6 +49463,14 @@ const packs = function () {
                                                 while (var$4.$hasNext()) {
                                                     var$5 = var$4.$next().data;
                                                     var$0.$knots.$add(cru_GameModel$Knot__init_(var$5[0] | 0, var$5[1] | 0, var$5[4] | 0));
+                                                }
+                                                if (typeof window !== 'undefined' && window.__lifanDisabled) {
+                                                    var$2 = 0;
+                                                    while (var$2 < 6) {
+                                                        if (window.__lifanDisabled[var$2]) var$0.$awarded.data[var$2] = 1;
+                                                        var$2 = (var$2 + 1) | 0;
+                                                    }
+                                                    var$0.$knots.$removeIf(cru_GameModel$ExternalSyntheticLambda0__init_0(var$0));
                                                 }
                                                 cru_GameModel_buildTautShape(var$0);
                                                 var$5 = var$0.$ropes.data;
@@ -53849,7 +53898,7 @@ const packs = function () {
                                             mode: "timed",
                                         };
                                         for (let i = 0; i < 6; i++) {
-                                            h.awarded[i] = f[25 + i] > 0.5;
+                                            h.awarded[i] = f[25 + i] > 0.5 && !(window.__lifanDisabled && window.__lifanDisabled[i]);
                                             h.blocked[i] = f[31 + i] > 0.5;
                                         }
                                         h.mode = MODE_FROM_CODE[h.modeCode] || "timed";
@@ -54220,6 +54269,7 @@ const packs = function () {
                                             const w = toWorld(p.x, p.y);
                                             let near = false;
                                             for (const r of app.ropes) {
+                                                if (app.hiddenSet && app.hiddenSet[r.id]) continue;
                                                 if (r.awarded) continue;
                                                 if (Math.hypot((w.x - r.endX) / 44, (w.y - r.endY) / 36) < 1) {
                                                     near = true;
@@ -54412,6 +54462,7 @@ const packs = function () {
                                     }
                                     function socketOccupied(h) {
                                         for (const r of app.ropes) {
+                                            if (app.hiddenSet && app.hiddenSet[r.id]) continue;
                                             if (r.awarded) continue;
                                             if (r.slot === h && r.id !== app.h.selected) return r;
                                         }
@@ -54488,7 +54539,6 @@ const packs = function () {
                                         return false;
                                     }
                                     function drawRope(rope) {
-                                        if (rope.awarded) return;
                                         const runs = complementRanges(rope.gaps, rope.length);
                                         ctx.save();
                                         for (const [a, b] of runs) {
@@ -54567,6 +54617,7 @@ const packs = function () {
                                         let h = 0;
                                         const q = v => Math.round(v * 3);
                                         for (const r of app.ropes) {
+                                            if (app.hiddenSet && app.hiddenSet[r.id]) continue;
                                             if (r.awarded) {
                                                 h = h * 1.7 + 91;
                                                 continue;
@@ -54586,7 +54637,8 @@ const packs = function () {
                                         if (key !== ropeCacheKey) {
                                             ropesCtx.clearRect(0, 0, W, H);
                                             for (const r of app.ropes) {
-                                                if (r.awarded) continue; if (app.retractSet && app.retractSet[r.id]) continue;
+                                                if (app.hiddenSet && app.hiddenSet[r.id]) continue;
+                                                if (app.retractSet && app.retractSet[r.id]) continue;
                                                 const box = ropeScreenBBox(r);
                                                 const savedGaps = r.gaps;
                                                 r.gaps = [];
@@ -54633,7 +54685,8 @@ const packs = function () {
                                     }
                                     function drawBeads() {
                                         for (const r of app.ropes) {
-                                            if (r.awarded) continue; if (app.retractSet && app.retractSet[r.id]) continue;
+                                            if (app.hiddenSet && app.hiddenSet[r.id]) continue;
+                                            if (app.retractSet && app.retractSet[r.id]) continue;
                                             const x = sx(r.endX),
                                                 y = sy(r.endY);
                                             const sel = app.h.selected === r.id;
@@ -54734,6 +54787,7 @@ const packs = function () {
                                     }
                                     function drawMedallions() {
                                         for (const r of app.ropes) {
+                                            if (app.hiddenSet && app.hiddenSet[r.id]) continue;
                                             const x = sx(topX(r.id)),
                                                 y = sy(TOP_Y);
                                             const g = ctx.createLinearGradient(x, y - 25.9, x, y + 25.9);
@@ -55010,7 +55064,11 @@ const packs = function () {
                         if (L.app) L.app.retractSet = null;
                         if (ov0) ov0.remove();
                         try { window.dispatchEvent(new Event('resize')); } catch (e) { }
-                        const level = Math.floor(Math.random() * 3);
+                        const disabledMask = Array.isArray(disabled) && disabled.length === 6 ? disabled.map(Boolean) : [false, false, false, false, false, false];
+                        if (disabledMask.every(Boolean)) { if (root) root.classList.remove('active'); resolve({ bool: false, list: [] }); return promise; }
+                        window.__lifanDisabled = disabledMask;
+                        L.app.hiddenSet = disabledMask;
+                        const level = Number.isInteger(layoutArg) && layoutArg >= 0 && layoutArg < 3 ? layoutArg : 0;
                         L.app.mode = 'timed';
                         L.app.levelChoice = level;
                         L.app.layout = level;
@@ -55036,6 +55094,10 @@ const packs = function () {
                             if (timer) clearTimeout(timer);
                             if (pollId) clearInterval(pollId);
                             if (L.app) L.app.retractSet = null;
+                            try {
+                                _status.mininianlifan ??= {};
+                                (_status.mininianlifan[player.playerid] ??= {}).layout = level;
+                            } catch (e) { }
                             const ov1 = document.querySelector('#lifan-ui .lifan-retract');
                             if (ov1) ov1.remove();
                             if (root) root.classList.remove('active');
@@ -55109,36 +55171,35 @@ const packs = function () {
                         pollId = setInterval(() => {
                             const h = L.app && L.app.h;
                             if (h) {
-                                const freeCount = h.blocked ? h.blocked.filter(b => !b).length : 0;
+                                const solved = h.awarded ? h.awarded.filter(Boolean).length : 0;
                                 const tEl = document.querySelector('#lifan-ui .lifan-time');
-                                if (tEl) tEl.textContent = '剩余 ' + Math.max(0, Math.ceil(30 - (h.elapsed || 0))) + 's ｜ 已解开 ' + freeCount + '/6';
+                                if (tEl) tEl.textContent = '剩余 ' + Math.max(0, Math.ceil(30 - (h.elapsed || 0))) + 's ｜ 已解开 ' + solved + '/6';
                             }
                             if (performance.now() - t0 < 800) return;
                             if (!h) return;
-                            const freeIds = [];
-                            for (let i = 0; i < 6; i++) if (!h.blocked || !h.blocked[i]) freeIds.push(i);
-                            const allFree = freeIds.length === 6;
+                            const awardedIds = [];
+                            for (let i = 0; i < 6; i++) if (h.awarded && h.awarded[i]) awardedIds.push(i);
                             const over = h.state === 2 || h.state === 3;
-                            if (!allFree && !over) return;
+                            if (!awardedIds.length && !over) return;
                             clearInterval(pollId);
                             pollId = 0;
-                            const list = freeIds.map(i => CHARS[i]);
-                            if (!freeIds.length) { finish({ bool: false, list: [] }); return; }
-                            startRetract(freeIds, () => finish({ bool: list.length > 0, list }));
+                            const list = awardedIds.map(i => CHARS[i]);
+                            if (!awardedIds.length) { finish({ bool: false, list: [] }); return; }
+                            startRetract(awardedIds, () => finish({ bool: list.length > 0, list }));
                         }, 200);
                         game.pause();
                         return promise;
                     };//mininianlifan: {这里放一个免得不好搜
                     let next;
-                    if (event.isMine()) next = playerPlay(player, event.videoId, CHARS, COLORS, TIME_LIMIT);
+                    if (event.isMine()) next = playerPlay(player, event.videoId, CHARS, COLORS, TIME_LIMIT, disabled, layout);
                     else if (event.isOnline()) {
                         const { promise, resolve } = Promise.withResolvers();
-                        event.player.send(playerPlay, player, event.videoId, CHARS, COLORS, TIME_LIMIT);
+                        event.player.send(playerPlay, player, event.videoId, CHARS, COLORS, TIME_LIMIT, disabled, layout);
                         event.player.wait(async (result) => resolve(result));
                         game.pause();
                         next = promise;
                     }
-                    else next = Promise.resolve({ bool: true, list: CHARS.slice() });
+                    else next = Promise.resolve({ bool: true, list: available.slice() });
                     const result = await next;
                     game.resume();
                     game.broadcastAll((videoId) => {
@@ -55150,6 +55211,7 @@ const packs = function () {
                         player.popup(list.join(''), 'fire');
                         game.log(player, '本次', '#g理烦', '解开绳索', `#y${list.join('')}`);
                         for (const item of list) {
+                            if (game.hasPlayer(current => current.marks?.[`mininianlifan_${item}_${player.playerid}`])) continue;
                             const skill = `mininianlifan_${item}`;
                             const prompt2 = lib.skill[skill].introx.replace(/\$/g, '其');
                             const result = await player.chooseTarget(`理烦：令一名角色获得“${item}”`, prompt2, true).set('skillx', skill).set('ai', target => {
@@ -55174,7 +55236,7 @@ const packs = function () {
                 },
                 onremove(player, skill) {
                     game.countPlayer(current => {
-                        ['贪', '嗔', '痴', '慢', '疑', '恶'].forEach(current => current.removeSkill(`mininianlifan_${item}_${player.playerid}`))
+                        ['贪', '嗔', '痴', '慢', '疑', '恶'].forEach(item => current.removeSkill(`mininianlifan_${item}_${player.playerid}`))
                     });
                 },
                 group: 'mininianlifan_move',
