@@ -49659,6 +49659,75 @@ const packs = function () {
             // 虎孙鲁班
             minihuyingning: {
                 audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                usable: 3,
+                filterCard(card, player) {
+                    if (!ui.selected.cards.length) return true;
+                    return get.type2(card) == get.type2(ui.selected.cards[0]) || get.suit(card) == get.suit(ui.selected.cards[0]);
+                },
+                position: 'he',
+                complexCard: true,
+                selectCard: 2,
+                viewAs: { name: 'wuzhong', storage: { minihuyingning: true } },
+                prompt: '将两张花色或类别相同的牌当【无中生有】使用',
+                check(card) {
+                    return 6 - get.value(card);
+                },
+                async precontent(event, trigger, player) {
+                    player.addTempSkill('minihuyingning_effect');
+                },
+                group: 'minihuyingning_fengying',
+                subSkill: {
+                    fengying: {
+                        audio: 'minihuyingning',
+                        trigger: { player: ['drawBegin', 'gainAfter'] },
+                        filter(event, player) {
+                            if (event.name == 'draw') return event.getParent().card?.storage?.minihuyingning;
+                            if (!event.getParent(2).card?.storage?.minihuyingning) return false;
+                            return player.getHistory('gain', evt => evt.getParent(2).card?.storage?.minihuyingning).reduce((num, evt) => num + evt.cards.map(card => get.suit(card)).toUniqued().length, 0) > 3;
+                        },
+                        forced: true,
+                        locked: false,
+                        async content(event, trigger, player) {
+                            if (trigger.name == 'draw') trigger.num++;
+                            else {
+                                if (game.hasPlayer(current => current != player)) {
+                                    const result = await player.chooseTarget('嘤咛：令你和一名其他角色的非锁定技本回合失效', lib.filter.notMe, true).set('ai', target => {
+                                        const player = get.player();
+                                        return -get.attitude(player, target);
+                                    }).forResult();
+                                    if (result?.targets?.length) {
+                                        const target = result.targets[0];
+                                        player.line(target, 'green');
+                                        player.addTempSkill('fengyin');
+                                        target.addTempSkill('fengyin');
+                                    }
+                                } else player.addTempSkill('fengyin');
+                            }
+                        },
+                    },
+                    effect: {
+                        charlotte: true,
+                        onremove(player, skill) {
+                            delete player.storage[skill];
+                            player.removeTip(skill);
+                        },
+                        intro: { content: '已获得$花色' },
+                        trigger: { player: 'gainEnd' },
+                        filter(event, player) {
+                            return event.getParent(2).card?.storage?.minihuyingning;
+                        },
+                        forced: true,
+                        popup: false,
+                        firstDo: true,
+                        async content(event, trigger, player) {
+                            const skill = event.name;
+                            const suits = trigger.cards.map(card => get.suit(card)).toUniqued()
+                            player.markAuto(skill, suits);
+                            player.addTip(skill, get.translation(skill) + player.getStorage(skill).reduce((str, suit) => str + get.translation(suit), ''));
+                        }
+                    }
+                }
             },
             minihuzhanghu: {
                 audio: 'ext:活动武将/audio/skill:2',
