@@ -7,10 +7,10 @@ const packs = function () {
         characterSort: {
             MiNiAppkill: {
                 MiNiApp_standard: ['mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
-                MiNiApp_shenhua: ['mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
+                MiNiApp_shenhua: ['mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
                 MiNiApp_xinghuo: ['mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu'],
-                MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun'],
+                MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
         character: {
@@ -78,8 +78,10 @@ const packs = function () {
             mp_zhanglu: ['male', 'qun', 3, ['mpyishe', 'minibushi', 'midao']],
             mp_zhaozhong: ['male', 'qun', 6, ['yangzhong', 'mphuangkong']],
             mp_sp_zhaoyun: ['male', 'qun', 3, ['longdan', 'mpchongzhen']],
+            mp_duanwei: ['male', 'qun', 4, ['mplangmie']],
             //神
             mp_shen_zhaoyun: ['male', 'shen', 2, ['mpjuejing', 'relonghun'], ['shu']],
+            mp_shen_liubei: ['male', 'shen', 6, ['nzry_longnu', 'mpjieying'], ['shu']],
         },
         skill: {
             //曹操
@@ -3500,6 +3502,125 @@ const packs = function () {
                     return target?.isIn() && target.countGainableCards(player, 'h') > 0;
                 },
             },
+            //烙饼
+            mplangmie: {
+                audio: 'langmie',
+                trigger: { global: 'phaseJieshuBegin' },
+                direct: true,
+                filter(event, player) {
+                    if (player === event.player || !player.hasCard(card => {
+                        if (get.position(card) === 'h' && _status.connectMode) return true;
+                        return lib.filter.cardDiscardable(card, player);
+                    }, 'he')) return false;
+                    if (event.player.getHistory('sourceDamage').reduce((num, evt) => num += evt.num, 0) >= 2) return true;
+                    const map = {};
+                    return event.player.hasHistory('useCard', evt => {
+                        const type = get.type2(evt.card, false);
+                        if (!map[type]) {
+                            map[type] = true;
+                            return false;
+                        }
+                        return true;
+                    });
+                },
+                async content(event, trigger, player) {
+                    const target = trigger.player, map = {};
+                    const draw = target.hasHistory('useCard', evt => {
+                        const type = get.type2(evt.card, false);
+                        if (!map[type]) {
+                            map[type] = true;
+                            return false;
+                        }
+                        return true;
+                    }), damage = target.getHistory('sourceDamage').reduce((num, evt) => num += evt.num, 0) >= 2;
+                    if (draw) {
+                        const result = await player.chooseToDiscard({
+                            prompt: get.prompt(event.name),
+                            prompt2: '弃置一张牌并摸两张牌',
+                            position: 'he',
+                            ai: card => 7 - get.value(card),
+                            logSkill: event.name,
+                        }).forResult();
+                        if (result?.bool) await player.draw(2);
+                    }
+                    if (damage) {
+                        const result = await player.chooseToDiscard({
+                            prompt: get.prompt(event.name, target),
+                            prompt2: `弃置一张牌，对${get.translation(target)}造成1点伤害`,
+                            position: 'he',
+                            ai(card) {
+                                const { player, logSkill: [_, target] } = get.event();
+                                if (get.damageEffect(target, player, player) > 0) return 7 - get.value(card);
+                                return 0;
+                            },
+                            logSkill: [event.name, target],
+                        }).forResult();
+                        if (result?.bool) await target.damage();
+                    }
+                },
+            },
+            //神刘备
+            mpjieying: {
+                audio: 'nzry_jieying',
+                inherit: 'nzry_jieying',
+                group: 'mpjieying_draw',
+                global: 'mpjieying_global',
+                subSkill: {
+                    draw: {
+                        audio: 'nzry_jieying',
+                        trigger: { player: 'phaseJieshuBegin' },
+                        filter(event, player) {
+                            return game.hasPlayer(current => current !== player && !current.isLinked());
+                        },
+                        forced: true,
+                        async content(event, trigger, player) {
+                            let result = await player.chooseTarget({
+                                prompt: '结营：请选择横置的目标',
+                                forced: true,
+                                filterTarget(card, player, target) {
+                                    return target !== player && !target.isLinked();
+                                },
+                                ai(target) {
+                                    const player = get.player();
+                                    return get.effect(target, { name: 'tiesuo' }, player, player);
+                                },
+                            }).forResult();
+                            if (result?.bool && result.targets?.length) {
+                                player.line(result.targets, 'fire');
+                                await result.targets[0].link(true);
+                                await game.delayx();
+                                if (!game.hasPlayer(current => current.isLinked())) return;
+                                result = await player.chooseTarget({
+                                    prompt: '结营：请选择摸牌的目标',
+                                    prompt2: '若你仅选择自己，则改为摸两张牌',
+                                    forced: true,
+                                    selectTarget: [1, Infinity],
+                                    filterTarget(card, player, target) {
+                                        return target.isLinked();
+                                    },
+                                    ai(target) {
+                                        const player = get.player();
+                                        return get.effect(target, { name: 'draw' }, player, player);
+                                    },
+                                }).forResult();
+                                if (result?.bool && result.targets?.length) {
+                                    result.targets.sortBySeat(player);
+                                    player.line(result.targets, 'green');
+                                    await game.asyncDraw(result.targets, 1 + (result.targets.length === 1 && result.targets[0] === player));
+                                    await game.delayx();
+                                }
+                            }
+                        },
+                    },
+                    global: {
+                        mod: {
+                            maxHandcard(player, num) {
+                                if (player.isLinked()) return num + game.countPlayer(current => current.hasSkill('mpjieying'));
+                            },
+                        },
+                    },
+                },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -3767,6 +3888,12 @@ const packs = function () {
             mp_sp_zhaoyun: 'SP新一将赵云',
             mpchongzhen: '冲阵',
             mpchongzhen_info: '当你使用或打出【杀】或【闪】时，你可以获得对方的一张手牌。',
+            mp_duanwei: '新一将段煨',
+            mplangmie: '狼灭',
+            mplangmie_info: '其他角色的结束阶段，你可以执行以下任意项：⒈若其本回合内使用过至少两张相同类别的牌，你可以弃置一张牌并摸两张牌。⒉若其本回合累计造成过的伤害大于1，你可以弃置一张牌，对其造成1点伤害。',
+            mp_shen_liubei: '新一将神刘备',
+            mpjieying: '结营',
+            mpjieying_info: '锁定技。①你始终处于横置状态；②已横置的角色手牌上限+2；③结束阶段，你横置一名其他角色，然后令任意名已横置的角色各摸一张牌（若你仅选择自己，则改为摸两张牌）。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
