@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu'],
+                MiNiApp_xinghuo: ['mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -47,6 +47,8 @@ const packs = function () {
             mp_chendao: ['male', 'shu', 4, ['mpwanglie']],
             mp_menghuo: ['male', 'shu', 4, ['huoshou', 'mpzaiqi']],
             mp_guanyu: ['male', 'shu', 4, ['new_rewusheng', 'mpyijue']],
+            mp_zhangxingcai: ['female', 'shu', 3, ['shenxian', 'mpqiangwu']],
+            mp_wuxian: ['female', 'shu', 3, ['mpfumian', 'mpdaiyan']],
             //吴
             mp_ganning: ['male', 'wu', 4, ['mpqixi', 'mpfenwei']],
             mp_lvmeng: ['male', 'wu', 4, ['mpkeji', 'mpqinxue']],
@@ -3720,6 +3722,175 @@ const packs = function () {
                 inherit: 'new_yijue',
                 filterCard: () => false,
             },
+            //张星彩
+            mpqiangwu: {
+                audio: 'qiangwu',
+                inherit: 'qiangwu',
+                async content(event, trigger, player) {
+                    const result = await player.judge().set('callback', async function (event, trigger, player) {
+                        const card = event.card;
+                        if (get.position(card, true) === 'o') await player.gain(card, 'gain2');
+                    }).forResult();
+                    if (typeof result?.number !== 'number') return;
+                    player.addTempSkill(`${event.name}_effect`);
+                    player.setStorage(`${event.name}_effect`, result.number, true);
+                    player.addTip(`${event.name}_effect`, `${get.translation(event.name)} ${result.number}`);
+                },
+                subSkill: {
+                    effect: {
+                        mod: {
+                            targetInRange(card, player) {
+                                if (typeof player.storage.mpqiangwu_effect !== 'number') return;
+                                if (card.name == 'sha') {
+                                    const num = get.number(card);
+                                    if (num === 'unsure' || num <= player.storage.mpqiangwu_effect) return true;
+                                }
+                            },
+                            cardUsable(card, player) {
+                                if (typeof player.storage.mpqiangwu_effect !== 'number') return;
+                                if (card.name == 'sha') {
+                                    const num = get.number(card);
+                                    if (num === 'unsure' || num >= player.storage.mpqiangwu_effect) return true;
+                                }
+                            },
+                        },
+                        charlotte: true,
+                        onremove(player, skill) {
+                            player.removeTip(skill);
+                            delete player.storage[skill];
+                        },
+                        trigger: { player: 'useCard1' },
+                        filter(event, player) {
+                            if (typeof player.storage.mpqiangwu_effect !== 'number') return false;
+                            return event.card.name == 'sha' && get.number(event.card) > player.storage.mpqiangwu_effect && event.addCount !== false;
+                        },
+                        forced: true,
+                        popup: false,
+                        firstDo: true,
+                        content() {
+                            trigger.addCount = false;
+                            const stat = player.getStat().card, name = trigger.card.name;
+                            if (typeof stat[name] === 'number') stat[name]--;
+                        },
+                        marktext: '舞',
+                        intro: { content: `使用点数小于等于的【杀】无距离限制，使用点数大于等于#的【杀】无次数限制` },
+                    },
+                },
+            },
+            //吴苋
+            mpfumian: {
+                audio: 'fumian',
+                inherit: 'fumian',
+                onremove: true,
+                async cost(event, trigger, player) {
+                    let choices = ['摸牌阶段多摸一张牌', '使用红色牌可以多选择一个目标（限一次）'];
+                    let ai = () => {
+                        const player = get.player(), num = player.getHp();
+                        if (num <= 1 || player.countCards('h') < num) return 0;
+                        return 1;
+                    };
+                    switch (player.storage[event.skill]) {
+                        case 'red':
+                            choices[0] = '摸牌阶段多摸三张牌';
+                            ai = () => 0;
+                            break;
+                        case 'draw':
+                            choices[1] = '使用红色牌可以多选择三个目标（限一次）';
+                            ai = () => {
+                                const player = get.player(), num = player.getHp();
+                                if (num <= 0 || player.countCards('h') <= 1) return 0;
+                                return 1;
+                            };
+                            break;
+                    }
+                    const result = await player.chooseControlList({
+                        prompt: get.prompt(event.skill),
+                        list: choices,
+                        ai,
+                    }).forResult();
+                    event.result = {
+                        bool: result.control !== 'cancel2',
+                        cost_data: {
+                            index: result.index,
+                            choice: result.index === 0 ? 'draw' : 'red',
+                        },
+                    };
+                },
+                async content(event, trigger, player) {
+                    const { index, choice } = event.cost_data;
+                    const map = { draw: 1, red: 1 };
+                    if (player.storage[event.name] && player.storage[event.name] !== choice) {
+                        map[choice] += 2;
+                        delete player.storage[event.name];
+                    }
+                    else player.setStorage(event.name, choice);
+                    if (index === 0) {
+                        player.storage.fumian_draw = map.draw;
+                        player.addTempSkill('fumian_draw');
+                    }
+                    else {
+                        player.storage.mpfumian_red = map.red;
+                        player.addTempSkill('mpfumian_red');
+                    }
+                },
+                subSkill: {
+                    red: {
+                        charlotte: true,
+                        onremove: true,
+                        trigger: { player: 'useCard2' },
+                        filter(event, player) {
+                            if (!player.hasMark('mpfumian_red') || get.color(event.card) !== 'red') return false;
+                            const info = get.info(event.card);
+                            if (!event.targets || !info || info.multitarget || info.allowMultiple === false) return false;
+                            return game.hasPlayer(target => !event.targets.includes(target) && lib.filter.targetEnabled2(event.card, player, target));
+                        },
+                        async cost(event, trigger, player) {
+                            const count = player.countMark(event.skill);
+                            const result = event.result = await player.chooseTarget({
+                                prompt: get.prompt(event.skill),
+                                prompt2: `为${get.translation(trigger.card)}额外指定${count > 1 ? '至多' : ''}${get.cnNumber(count)}名目标`,
+                                filterTarget(card, player, target) {
+                                    const event = get.event().getTrigger();
+                                    return !event.targets.includes(target) && lib.filter.targetEnabled2(event.card, player, target);
+                                },
+                                selectTarget: [1, count],
+                                ai(target) {
+                                    const player = get.player(), event = get.event().getTrigger();
+                                    return get.effect(target, event.card, event.player, player);
+                                },
+                            }).forResult();
+                            if (result?.bool && result.targets?.length && !event.isMine()) await game.delayx();
+                        },
+                        async content(event, trigger, player) {
+                            player.removeSkill(event.name);
+                            const targets = event.targets.sortBySeat();
+                            trigger.targets.addArray(targets);
+                            game.log(targets, '成为了', trigger.card, '的额外目标');
+                        },
+                        mark: true,
+                        intro: { content: '使用红色牌可以多选择#个目标（限一次）' },
+                    },
+                },
+            },
+            mpdaiyan: {
+                audio: 'daiyan',
+                trigger: { player: 'phaseJieshuBegin' },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget({
+                        prompt: get.prompt2('mpdaiyan'),
+                        filterTarget: lib.filter.notMe,
+                        ai(target) {
+                            const player = get.player();
+                            return get.attitude(player, target);
+                        },
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const tao = get.cardPile2(card => get.suit(card) === 'heart' && get.type(card) === 'basic');
+                    if (tao) await event.targets[0].gain({ cards: [tao], animate: 'gain2' });
+                },
+                ai: { expose: 0.2 },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -4004,6 +4175,14 @@ const packs = function () {
             mp_guanyu: '新一将关羽',
             mpyijue: '义绝',
             mpyijue_info: '出牌阶段限一次，你可以令一名有手牌的其他角色展示一张手牌。若此牌为红色，则你获得此牌，并可以令其回复1点体力；若此牌为黑色，则该角色不能使用或打出手牌，非锁定技失效且受到来自你的红桃【杀】的伤害+1直到回合结束。',
+            mp_zhangxingcai: '新一将张星彩',
+            mpqiangwu: '枪舞',
+            mpqiangwu_info: '出牌阶段限一次，你可以进行判定并获得判定牌，本回合你使用点数小于等于此牌点数的【杀】无距离限制，使用点数大于等于此牌点数的【杀】无次数限制。',
+            mp_wuxian: '新一将吴苋',
+            mpfumian: '福绵',
+            mpfumian_info: '准备阶段，你可以选择一项：1.摸牌阶段多摸[1]张牌；2.使用红色牌可以多选择[1]个目标（限一次）。若与你上次选择的选项不同，则该选项[ ]中数值+2并复原此技能。',
+            mpdaiyan: '怠宴',
+            mpdaiyan_info: '结束阶段，你可以令一名其他角色从牌堆中获得一张红桃基本牌。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
