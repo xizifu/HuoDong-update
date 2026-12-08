@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
+                MiNiApp_xinghuo: ['mp_re_zhangliang', 'mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -92,6 +92,7 @@ const packs = function () {
             mp_sp_zhaoyun: ['male', 'qun', 3, ['longdan', 'mpchongzhen']],
             mp_duanwei: ['male', 'qun', 4, ['mplangmie']],
             mp_caiwenji: ['female', 'qun', 3, ['mpbeige', 'duanchang']],
+            mp_re_zhangliang: ['male', 'qun', 4, ['mpjijun', 'mpfangtong']],
             //神
             mp_shen_zhaoyun: ['male', 'shen', 2, ['mpjuejing', 'relonghun'], ['shu']],
             mp_shen_liubei: ['male', 'shen', 6, ['nzry_longnu', 'mpjieying'], ['shu']],
@@ -4498,6 +4499,163 @@ const packs = function () {
                     },
                 },
             },
+            //张梁
+            mpjijun: {
+                audio: 'xinfu_jijun',
+                trigger: { player: 'useCardAfter' },
+                filter(event, player) {
+                    return !event.targets?.some(target => target !== player);
+                },
+                frequent: true,
+                async content(event, trigger, player) {
+                    await player.judge().set('callback', async function (event, trigger, player) {
+                        const card = event.card;
+                        if (get.position(card, true) === 'o') await player.addToExpansion({ cards: [card], animate: 'gain2', gaintag: ['mpjijun'] });
+                    });
+                },
+                marktext: '方',
+                intro: {
+                    content: 'expansion',
+                    markcount: 'expansion',
+                },
+                onremove(player, skill) {
+                    const cards = player.getExpansions(skill);
+                    if (cards.length) player.loseToDiscardpile(cards);
+                },
+                ai: {
+                    combo: 'mpfangtong',
+                    reverseEquip: true,
+                    effect: {
+                        target_use(card, player, target, current) {
+                            if (get.type(card) === 'equip' && player === target) return [1, 3];
+                        },
+                    },
+                },
+            },
+            mpfangtong: {
+                audio: 'xinfu_fangtong',
+                trigger: {
+                    player: 'phaseJieshuBegin',
+                },
+                filter(event, player) {
+                    return player.hasCard(card => {
+                        if (get.position(card) === 'h' && _status.connectMode) return true;
+                        return lib.filter.cardDiscardable(card, player);
+                    }, 'he') && player.hasExpansions('mpjijun');
+                },
+                async cost(event, trigger, player) {
+                    const createDialog = [get.prompt(event.skill)];
+                    createDialog.push('<div class="text center">当前已选点数和：0</div>');
+                    createDialog.push('<div class="text center">' + get.translation(player) + '的“方”</div>');
+                    createDialog.push(player.getExpansions('mpjijun'));
+                    if (player.countCards('h')) {
+                        createDialog.push('<div class="text center">' + get.translation(player) + '的手牌区</div>');
+                        createDialog.push(player.getCards('h'));
+                    }
+                    if (player.countCards('e')) {
+                        createDialog.push('<div class="text center">' + get.translation(player) + '的装备区</div>');
+                        createDialog.push(player.getCards('e'));
+                    }
+                    const result = await player.chooseButton({
+                        createDialog,
+                        filterButton(button) {
+                            const player = get.player();
+                            const position = get.position(button.link);
+                            if (position !== 'x' && ui.selected.buttons.some(but => get.position(but.link) !== 'x')) return false;
+                            return true;
+                        },
+                        selectButton() {
+                            const dialog = get.idDialog(event.videoId);
+                            if (dialog?.content.childNodes?.[1]) {
+                                const num = ui.selected.buttons.reduce((sum, but) => sum + get.number(but.link), 0);
+                                dialog.content.childNodes[1].innerHTML = `<div class="text center">当前已选点数和：${num}</div>`;
+                            }
+                            return [2, Infinity];
+                        },
+                        filterOk() {
+                            const selected = ui.selected.buttons.map(i => i.link);
+                            return selected.filter(card => get.position(card) !== 'x').length === 1;
+                        },
+                        processAI() {
+                            const player = get.player();
+                            if (!game.hasPlayer(target => {
+                                if (target === player) return false;
+                                return get.attitude(player, target) < 0 && get.damageEffect(target, player, player, 'thunder') > 0;
+                            })) return { bool: false };
+                            const hs = player.getDiscardableCards(player, 'he');
+                            const cards = player.getExpansions('mpjijun');
+                            if (!hs.length || !cards.length) return { bool: false };
+                            const number = card => Math.max(0, get.number(card) || 0);
+                            const value = card => get.value(card);
+                            const maxNumber = Math.max(...cards.map(number));
+                            const limit = 36 + maxNumber;
+                            const sortedCards = cards.slice().sort((a, b) => number(b) - number(a));
+                            let best = null;
+                            for (const handCard of hs) {
+                                const base = number(handCard);
+                                if (base >= 36) {
+                                    const candidate = { links: [handCard], sum: base, count: 1, handValue: value(handCard), expansionValue: 0 };
+                                    if (!best || candidate.count < best.count || (candidate.count === best.count && candidate.handValue < best.handValue) || (candidate.count === best.count && candidate.handValue === best.handValue && candidate.sum < best.sum)) best = candidate;
+                                    continue;
+                                }
+                                const dp = new Array(limit + 1).fill(null);
+                                dp[0] = { count: 0, links: [], expansionValue: 0 };
+                                for (const card of sortedCards) {
+                                    const n = number(card);
+                                    if (n <= 0) continue;
+                                    for (let s = limit; s >= n; s--) {
+                                        const prev = dp[s - n];
+                                        if (!prev) continue;
+                                        const next = { count: prev.count + 1, links: [...prev.links, card], expansionValue: prev.expansionValue + value(card) };
+                                        if (!dp[s] || next.count < dp[s].count || (next.count === dp[s].count && next.expansionValue < dp[s].expansionValue)) dp[s] = next;
+                                    }
+                                }
+                                for (let s = 36 - base; s <= limit; s++) {
+                                    const result = dp[s];
+                                    if (!result) continue;
+                                    const candidate = { links: [handCard, ...result.links], sum: base + s, count: result.count + 1, handValue: value(handCard), expansionValue: result.expansionValue };
+                                    const isBetter = !best || candidate.count < best.count || (candidate.count === best.count && candidate.handValue < best.handValue) || (candidate.count === best.count && candidate.handValue === best.handValue && candidate.sum < best.sum) || (candidate.count === best.count && candidate.handValue === best.handValue && candidate.sum === best.sum && candidate.expansionValue < best.expansionValue);
+                                    if (isBetter) best = candidate;
+                                }
+                            }
+                            if (!best) return { bool: false };
+                            return { bool: true, links: best.links };
+                        },
+                    }).forResult();
+                    if (result?.bool && result.links?.length) event.result = { bool: true, cards: result.links };
+                },
+                async content(event, trigger, player) {
+                    const number = event.cards.reduce((sum, card) => sum + get.number(card), 0);
+                    await player.discard(event.cards.filter(card => get.position(card) !== 'x'));
+                    await player.loseToDiscardpile(event.cards.filter(card => get.position(card) === 'x'));
+                    if (number < 36) {
+                        player.popup('杯具', 'fire');
+                        game.log('但是', player, '本次弃置和移去的卡牌点数之和小于36，无法触发雷击！');
+                        return;
+                    }
+                    if (!game.hasPlayer(target => target !== player)) {
+                        player.popup('杯具', 'fire');
+                        game.log('但是', player, '无人可雷！');
+                        return;
+                    }
+                    const result = await player.chooseTarget({
+                        prompt: `${get.translation(event.name)}：对一名其他角色造成3点雷属性伤害`,
+                        filterTarget: lib.filter.notMe,
+                        ai(target) {
+                            const player = get.player();
+                            return get.damageEffect(target, player, player, 'thunder');
+                        },
+                        forced: true,
+                    }).forResult();
+                    if (result?.bool && result.targets?.length) {
+                        player.popup('洗具', 'thunder');
+                        const target = result.targets[0];
+                        player.line(target, 'thunder');
+                        await target.damage(3, 'thunder');
+                    }
+                },
+                ai: { combo: 'mpjijun' },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -4826,6 +4984,11 @@ const packs = function () {
             mpweilu_info: '锁定技，当你受到伤害后，伤害来源于你的下个出牌阶段开始时将体力失去至1点，你本回合使用牌首次指定其为目标后可以弃置其一张牌，且此回合结束时其回复以此法失去的体力。',
             mpzengdao: '赠刀',
             mpzengdao_info: '限定技，出牌阶段，你可以将装备区内的任意张牌称为“刀”置于一名其他角色的武将牌旁。该角色造成伤害时，其获得一张“刀”，令此伤害+1。',
+            mp_re_zhangliang: '新一将张梁',
+            mpjijun: '集军',
+            mpjijun_info: '当你使用牌后，若此牌没有指定其他角色为目标，你可以进行一次判定，然后将判定牌称为「方」置于自己的武将牌上。',
+            mpfangtong: '方统',
+            mpfangtong_info: '结束阶段，你可以弃置一张牌并移去任意张「方」。若你因此弃置和移去的卡牌点数和大于等于36，你对一名其他角色造成3点雷电伤害。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',

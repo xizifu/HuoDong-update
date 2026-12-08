@@ -898,7 +898,7 @@ export async function precontent(bilibilicharacter) {
                     _status.HDWJ_ChangeLog_character = {
                         MiNikill: ['Mbaby_shen_lvbu', 'Mbaby_shen_daxiaoqiao', 'Mbaby_zhugeruoxue', 'Mbabysp_xuhuang', 'Mbaby_dc_sb_pangtong', 'Mfight_zhaoyun', 'Mbaby_yue_zhouyu', 'Mfight_huangzhong', 'Mfight_zhangliao', 'Mfight_luxun', 'Mfight_dianwei', 'Mfight_lvmeng', 'Mfight_yuanshao', 'Mbaby_re_duji', 'Mbaby_dc_wangling', 'Mbaby_shen_guanyu', 'Mbaby_shen_liubei', 'Mbaby_dc_zhangyi', 'Mbaby_sb_yuanshao', 'Mbaby_dc_sb_caoang', 'Mbaby_ol_sb_zhugeliang', 'Mbaby_star_zhangrang', 'Mnian_dongzhuo', 'Mmiao_dongbai', 'Mhu_sunluban', 'Mhu_sunluyu'],
                         WeChatkill: ['wechat_huojun', 'wechat_zhiyin_simazhao', 'wechat_zhiyin_wangyuanji', 'wechat_hua_zhenji'],
-                        MiNiAppkill: ['mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_duanwei', 'mp_shen_liubei', 'mp_menghuo', 'mp_caiwenji', 'mp_simayi', 'mp_guanyu', 'mp_zhangxingcai', 'mp_wuxian'],
+                        MiNiAppkill: ['mp_re_zhangliang', 'mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_duanwei', 'mp_shen_liubei', 'mp_menghuo', 'mp_caiwenji', 'mp_simayi', 'mp_guanyu', 'mp_zhangxingcai', 'mp_wuxian'],
                     };
                     return Object.values(_status.HDWJ_ChangeLog_character).flat();
                 })(),
