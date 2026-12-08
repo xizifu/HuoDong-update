@@ -3945,6 +3945,14 @@
             "size": 119298
         },
         {
+            "path": "audio/skill/mpyijue1.mp3",
+            "size": 166181
+        },
+        {
+            "path": "audio/skill/mpyijue2.mp3",
+            "size": 176630
+        },
+        {
             "path": "audio/skill/new_wuhun1.mp3",
             "size": 121252
         },
@@ -9574,7 +9582,7 @@
         },
         {
             "path": "js/content.js",
-            "size": 64508
+            "size": 64441
         },
         {
             "path": "js/help.js",
@@ -9594,7 +9602,7 @@
         },
         {
             "path": "js/precontent/MiNiAppkill.js",
-            "size": 236125
+            "size": 237494
         },
         {
             "path": "js/precontent/MiNikill.js",
@@ -9634,7 +9642,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47733
+            "size": 47759
         },
         {
             "path": "js/precontent/模板.js",

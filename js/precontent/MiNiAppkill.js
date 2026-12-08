@@ -6,7 +6,7 @@ const packs = function () {
         connect: true,
         characterSort: {
             MiNiAppkill: {
-                MiNiApp_standard: ['mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
+                MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
                 MiNiApp_xinghuo: ['mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu'],
@@ -18,7 +18,7 @@ const packs = function () {
             mp_caocao: ['male', 'wei', 4, ['mpjianxiong']],
             mp_xiahoudun: ['male', 'wei', 4, ['mpganglie', 'mpqingjian'], ['name:夏侯|惇']],
             mp_xuzhu: ['male', 'wei', 4, ['mpluoyi']],
-            mp_simayi: ['male', 'wei', 3, ['mpguicai', 'refankui'], ['name:司马|懿']],
+            mp_simayi: ['male', 'wei', 3, ['mpguicai', 'mpfankui'], ['name:司马|懿']],
             mp_zhenji: ['female', 'wei', 3, ['mpluoshen', 'reqingguo']],
             mp_xiahouyuan: ['male', 'wei', 4, ['mpshensu', 'shebian'], ['name:夏侯|渊']],
             mp_dianwei: ['male', 'wei', 5, ['mpqiangxi']],
@@ -46,6 +46,7 @@ const packs = function () {
             mp_wangping: ['male', 'shu', 4, ['mpfeijun', 'mpbinglve']],
             mp_chendao: ['male', 'shu', 4, ['mpwanglie']],
             mp_menghuo: ['male', 'shu', 4, ['huoshou', 'mpzaiqi']],
+            mp_guanyu: ['male', 'shu', 4, ['new_rewusheng', 'mpyijue']],
             //吴
             mp_ganning: ['male', 'wu', 4, ['mpqixi', 'mpfenwei']],
             mp_lvmeng: ['male', 'wu', 4, ['mpkeji', 'mpqinxue']],
@@ -302,6 +303,14 @@ const packs = function () {
                 ai: {
                     rejudge: true,
                     tag: { rejudge: 1 },
+                },
+            },
+            mpfankui: {
+                audio: 'fankui',
+                inherit: 'refankui',
+                async content(event, trigger, player) {
+                    await player.gain(event.cards, trigger.source, 'giveAuto', 'bySelf');
+                    await player.draw();
                 },
             },
             //甄姬
@@ -3705,6 +3714,12 @@ const packs = function () {
                 },
                 ai: { expose: 0.3 },
             },
+            //关羽
+            mpyijue: {
+                audio: 'ext:活动武将/audio/skill:2',
+                inherit: 'new_yijue',
+                filterCard: () => false,
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -3784,6 +3799,8 @@ const packs = function () {
             mp_simayi: '新一将司马懿',
             mpguicai: '鬼才',
             mpguicai_info: '当一名角色的判定牌生效前，你可以打出一张牌代替之，然后若此牌颜色和原判定牌不同，则你获得原判定牌。',
+            mpfankui: '反馈',
+            mpfankui_info: '当你受到1点伤害后，你可以获得伤害来源的一张牌并摸一张牌。',
             mp_huatuo: '新一将华佗',
             mpjijiu: '急救',
             mpjijiu_info: '你的回合外，你可以将一张红色牌当作【桃】使用。若此牌为红桃基本牌，则回复值+1。',
@@ -3984,6 +4001,9 @@ const packs = function () {
             mp_caiwenji: '新一将蔡琰',
             mpbeige: '悲歌',
             mpbeige_info: '一名角色受到【杀】造成的伤害后，你可以弃置一张牌，令其进行判定，若判定结果为：♥，该角色回复伤害值点体力；♦︎，其摸两张牌，你摸一张牌；♣，伤害来源随机弃置两张牌；♠，你可以令伤害来源将武将牌翻面。',
+            mp_guanyu: '新一将关羽',
+            mpyijue: '义绝',
+            mpyijue_info: '出牌阶段限一次，你可以令一名有手牌的其他角色展示一张手牌。若此牌为红色，则你获得此牌，并可以令其回复1点体力；若此牌为黑色，则该角色不能使用或打出手牌，非锁定技失效且受到来自你的红桃【杀】的伤害+1直到回合结束。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
@@ -4000,6 +4020,8 @@ const packs = function () {
             '#ext:活动武将/audio/skill/gongxin_mp_lvmeng2': '夺敌心事，摆布于股掌之间。',
             '#ext:活动武将/audio/skill/mpjiezi1': '断粮道，毁辎行。',
             '#ext:活动武将/audio/skill/mpjiezi2': '辎行千里，必有一失。',
+            '#ext:活动武将/audio/skill/mpyijue1': '此地一诀别，恩过自相抵。',
+            '#ext:活动武将/audio/skill/mpyijue2': '日后恩情消，今日情义绝。',
         },
     };
     for (const i in MiNiAppkill.character) {
