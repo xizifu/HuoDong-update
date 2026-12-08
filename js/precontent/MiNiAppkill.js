@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
+                MiNiApp_xinghuo: ['mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -30,6 +30,7 @@ const packs = function () {
             mp_kuailiangkuaiyue: ['male', 'wei', 3, ['nzry_jianxiang', 'mpshenshi'], ['name:蒯|良-蒯|越']],
             mp_guanqiujian: ['male', 'wei', 4, ['mpzhengrong', 'mphongju'], ['name:毌丘|俭']],
             mp_zhugedan: ['male', 'wei', 4, ['mpgongao', 'mpjuyi'], ['name:诸葛|诞', 'clan:琅琊诸葛氏']],
+            mp_lvqian: ['male', 'wei', 4, ['mpweilu', 'mpzengdao']],
             //蜀
             mp_liubei: ['male', 'shu', 4, ['mprende']],
             mp_zhaoyun: ['male', 'shu', 4, ['longdan', 'mpyajiao']],
@@ -71,6 +72,7 @@ const packs = function () {
             mp_zhugejin: ['male', 'wu', 3, ['huanshi', 'mphongyuan', 'mingzhe']],
             mp_yanjun: ['male', 'wu', 3, ['mpguanchao', 'mpxunxian']],
             mp_zumao: ['male', 'wu', 4, ['yinbing', 'mpjuedi']],
+            mp_xushi: ['female', 'wu', 3, ['mpwengua', 'mpfuzhu']],
             //群
             mp_huatuo: ['male', 'qun', 3, ['mpjijiu', 'mpqingnang']],
             mp_diaochan: ['female', 'qun', 3, ['mplijian', 'mpbiyue'], ['name:null|null']],
@@ -4192,6 +4194,310 @@ const packs = function () {
                 },
                 ai: { combo: 'yinbing' },
             },
+            //徐氏
+            mpwengua: {
+                audio: 'wengua',
+                enable: 'phaseUse',
+                filter(event, player) {
+                    return player.countCards('he') && !player.hasSkill('mpwengua_used');
+                },
+                filterCard: true,
+                selectCard: [0, 1],
+                position: 'he',
+                check(card) {
+                    const player = get.player();
+                    if (card.name === 'sha' && player.hasSkill('mpfuzhu')) return 10;
+                    return 8 - get.value(card);
+                },
+                filterOk() {
+                    return ui.selected.cards.length > 0;
+                },
+                delay: false,
+                discard: false,
+                lose: false,
+                prompt: '将一张牌置于牌堆顶或牌堆底，然后从另一端摸两张牌×2',
+                async content(event, trigger, player) {
+                    player.addTempSkill('mpwengua_used', 'phaseUseAfter');
+                    const cards = event.cards;
+                    const result = await player.chooseControl({
+                        prompt: `${get.translation(event.name)}：请选择一项`,
+                        controls: ['置顶', '置底'],
+                        choiceList: [
+                            `将${get.translation(cards)}置于牌堆顶`,
+                            `将${get.translation(cards)}置于牌堆底`,
+                        ],
+                        card: cards[0],
+                        ai() {
+                            const card = event.card;
+                            return card.name === 'sha' ? 1 : get.rand(0, 1);
+                        },
+                    }).forResult();
+                    const index = result?.index;
+                    if (typeof index === 'number' && index !== 2) {
+                        player.$throw(cards.length, 1000);
+                        const next = player.lose(cards, ui.cardPile);
+                        if (index === 0) next.insert_card = true;
+                        await next;
+                        await game.delayx();
+                        if (index === 1) {
+                            game.log(player, '将', cards, '置于', '#y牌堆底');
+                            await player.draw(2, 'nodelay');
+                            await player.draw(2);
+                        }
+                        else {
+                            game.log(player, '将', cards, '置于', '#g牌堆顶');
+                            await player.draw(2, 'nodelay', 'bottom');
+                            await player.draw(2, 'bottom');
+                        }
+                    }
+                },
+                global: 'mpwengua_gobal',
+                subSkill: {
+                    global: {
+                        forceaudio: true,
+                        audio: 'wengua',
+                        enable: 'phaseUse',
+                        filter(event, player) {
+                            return player.countCards('he') && game.hasPlayer(target => {
+                                return target !== player && target.hasSkill('mpwengua') && !target.hasSkill('mpwengua_used');
+                            });
+                        },
+                        filterTarget(card, player, target) {
+                            return target !== player && target.hasSkill('mpwengua') && !target.hasSkill('mpwengua_used');
+                        },
+                        selectTarget() {
+                            const player = get.player();
+                            return game.countPlayer(target => {
+                                return target !== player && target.hasSkill('mpwengua') && !target.hasSkill('mpwengua_used');
+                            }) == 1 ? -1 : 1;
+                        },
+                        filterCard: true,
+                        selectCard: [0, 1],
+                        position: 'he',
+                        check(card) {
+                            const player = get.player();
+                            const target = game.filterPlayer(target => {
+                                return target !== player && target.hasSkill('mpwengua') && !target.hasSkill('mpwengua_used');
+                            }).sort((a, b) => get.effect(b, 'mpwengua_global', player, player) - get.effect(a, 'mpwengua_global', player, player))[0];
+                            if (card.name === 'sha' && target.hasSkill('mpfuzhu')) return 10;
+                            return 8 - get.value(card);
+                        },
+                        filterOk() {
+                            return ui.selected.targets.length > 0 && ui.selected.cards.length > 0;
+                        },
+                        delay: false,
+                        discard: false,
+                        lose: false,
+                        prompt: () => lib.translate.mpwengua_info,
+                        async content(event, trigger, player) {
+                            target.addTempSkill('mpwengua_used', 'phaseUseAfter');
+                            const { target, cards } = event;
+                            await player.give(cards, target);
+                            const result = await target.chooseControl({
+                                prompt: `${get.translation(event.name)}：请选择一项`,
+                                controls: ['置顶', '置底', 'cancel2'],
+                                choiceList: [
+                                    `将${get.translation(cards)}置于牌堆顶`,
+                                    `将${get.translation(cards)}置于牌堆底`,
+                                    `取消，将${get.translation(cards)}留给自己`,
+                                ],
+                                card: cards[0],
+                                target: player,
+                                ai() {
+                                    const { player, target, card } = get.event();
+                                    if (get.attitude(player, target) < 0) return 2;
+                                    return card.name === 'sha' ? 1 : get.rand(0, 1);
+                                },
+                            }).forResult();
+                            const index = result?.index;
+                            if (typeof index === 'number' && index !== 2) {
+                                target.$throw(cards.length, 1000);
+                                const next = target.lose(cards, ui.cardPile);
+                                if (index === 0) next.insert_card = true;
+                                await next;
+                                await game.delayx();
+                                if (index === 1) {
+                                    game.log(target, '将', cards, '置于', '#y牌堆底');
+                                    await game.asyncDraw([player, target], null, null);
+                                }
+                                else {
+                                    game.log(target, '将', cards, '置于', '#g牌堆顶');
+                                    await game.asyncDraw([player, target], null, null, true);
+                                }
+                                await game.delayx();
+                            }
+                        },
+                        ai: {
+                            order: 9,
+                            result: { target: 1 },
+                        },
+                    },
+                    used: { charlotte: true },
+                },
+            },
+            mpfuzhu: {
+                audio: 'fuzhu',
+                inherit: 'fuzhu',
+                onWash() {
+                    get.event().getParent('mpfuzhu').washed = true;
+                    return 'remove';
+                },
+                async content(event, trigger, player) {
+                    event.washed = false;
+                    lib.onwash.push(lib.skill[event.name].onWash);
+                    let total = 8, target = trigger.player;
+                    while (true) {
+                        total--;
+                        const card = get.cardPile2(card => card.name === 'sha' && player.canUse(card, target, false));
+                        if (card) await player.useCard({ card, targets: [target], addCount: false });
+                        if (!(total > 0 && !event.washed && ui.cardPile.childElementCount <= player.hp * 10 && target.isIn())) break;
+                    }
+                    lib.onwash.remove(lib.skill[event.name].onWash);
+                    await game.washCard();
+                },
+            },
+            //吕虔
+            mpweilu: {
+                audio: 'xinfu_weilu',
+                inherit: 'xinfu_weilu',
+                async content(event, trigger, player) {
+                    player.addTempSkill(`${event.name}_effect`, { player: 'die' });
+                    player.markAuto(`${event.name}_effect`, [trigger.source]);
+                    await game.delayx();
+                },
+                subSkill: {
+                    effect: {
+                        charlotte: true,
+                        onremove: true,
+                        audio: 'xinfu_weilu',
+                        trigger: { player: 'phaseUseBegin' },
+                        filter(event, player) {
+                            return player.getStorage('mpweilu_effect').some(current => current.isIn() && current.hp > 1);
+                        },
+                        forced: true,
+                        logTarget(event, player) {
+                            return player.getStorage('mpweilu_effect').filter(current => current.isIn() && current.hp > 1).sortBySeat();
+                        },
+                        async content(event, trigger, player) {
+                            let targets = [...event.targets].sortBySeat();
+                            while (targets.length > 0) {
+                                const target = targets.shift();
+                                if (target.isIn() && target.hp > 1) {
+                                    player.unmarkSkill(event.name, [target]);
+                                    event._delay = true;
+                                    const num = target.hp - 1;
+                                    player.addTempSkill('mpweilu_recover', { player: 'phaseAfter' });
+                                    player.markAuto('mpweilu_recover', [[target, num]]);
+                                    await target.loseHp(num);
+                                }
+                            }
+                            if (!event._delay) return;
+                            await game.delayx();
+                        },
+                        intro: { content: '已将$列入“威虏”战略打击目标' },
+                    },
+                    recover: {
+                        charlotte: true,
+                        onremove: true,
+                        audio: 'mpweilu',
+                        trigger: { player: 'phaseEnd' },
+                        filter(event, player) {
+                            let targets = player.getStorage('mpweilu_recover');
+                            for (const i of targets) {
+                                if (i[0].isIn() && i[0].isDamaged()) return true;
+                            }
+                            return false;
+                        },
+                        forced: true,
+                        logTarget(event, player) {
+                            let logs = [], targets = player.getStorage('mpweilu_recover');
+                            for (const i of targets) {
+                                if (i[0].isIn() && i[0].isDamaged()) logs.add(i[0]);
+                            }
+                            return logs;
+                        },
+                        async content(event, trigger, player) {
+                            let list = player.getStorage('mpweilu_recover').slice();
+                            list.sort((a, b) => lib.sort.seat(a[0], b[0]));
+                            while (list.length > 0) {
+                                const group = list.shift();
+                                if (group[0].isIn() && group[0].isDamaged()) {
+                                    await group[0].recover(group[1]);
+                                    event._delay = true;
+                                }
+                            }
+                            if (!event._delay) return;
+                            await game.delayx();
+                        },
+                        group: 'mpweilu_discard',
+                    },
+                    discard: {
+                        charlotte: true,
+                        onremove: true,
+                        audio: 'xinfu_weilu',
+                        trigger: { player: 'useCardToPlayered' },
+                        filter(event, player) {
+                            const target = event.target, list = player.getStorage('mpweilu_recover').map(i => i[0]);
+                            if (!list.includes(target) || !target.countDiscardableCards(player, 'he')) return false;
+                            return player.getHistory('useCard', evt => evt.targets?.includes(target)).indexOf(event.getParent()) === 0;
+                        },
+                        direct: true,
+                        async content(event, trigger, player) {
+                            const target = trigger.target;
+                            await player.discardPlayerCard({
+                                prompt: get.prompt(event.name, target),
+                                target,
+                                position: 'he',
+                                logSkill: [event.name, target],
+                            });
+                        },
+                    },
+                },
+            },
+            mpzengdao: {
+                audio: 'xinfu_zengdao',
+                inherit: 'xinfu_zengdao',
+                async content(event, trigger, player) {
+                    const { target, cards } = event;
+                    player.awakenSkill(event.name);
+                    target.addSkill(`${event.name}_effect`);
+                    await target.addToExpansion({ cards, source: player, animate: 'give', gaintag: [`${event.name}_effect`] });
+                },
+                subSkill: {
+                    effect: {
+                        charlotte: true,
+                        trigger: { source: 'damageBegin1' },
+                        filter(event, player) {
+                            return player.hasExpansions('mpzengdao_effect');
+                        },
+                        forced: true,
+                        async content(event, trigger, player) {
+                            const result = await player.chooseButton({
+                                createDialog: [
+                                    `${get.translation(event.name)}：获得一张“刀”，令对${get.translation(trigger.player)}造成的伤害+1`,
+                                    player.getExpansions('mpzengdao_effect'),
+                                ],
+                                ai(button) {
+                                    return get.value(button.link);
+                                },
+                                forced: true,
+                            }).forResult();
+                            if (result?.bool && result.links?.length) {
+                                await player.gain(result.links, 'gain2');
+                                trigger.num++;
+                            }
+                        },
+                        marktext: '刀',
+                        intro: {
+                            content: 'expansion',
+                            markcount: 'expansion',
+                            onunmark(_, player, skill) {
+                                player.removeSkill(skill);
+                            },
+                        },
+                    },
+                },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -4510,6 +4816,16 @@ const packs = function () {
             mp_zumao: '新一将祖茂',
             mpjuedi: '绝地',
             mpjuedi_info: '准备阶段，若你的武将牌上有「引兵」牌，则你可以选择一项：1.移去「引兵」牌，将手牌补至体力上限数；2.将「引兵」牌交给一名体力值不大于你的其他角色，其回复1点体力并摸等量的牌。',
+            mp_xushi: '新一将徐氏',
+            mpwengua: '问卦',
+            mpwengua_info: '所有角色的出牌阶段限一次，其可以交给你一张牌，你可以将此牌置于牌堆顶或牌堆底，然后你与其从另一端摸一张牌（若当前回合角色为你则改为摸两张牌）。',
+            mpfuzhu: '伏诛',
+            mpfuzhu_info: '男性角色的结束阶段，若牌堆剩余牌数小于等于你体力值的十倍，则你可以依次对其使用牌堆中所有的【杀】（不能超过8张），然后洗牌。',
+            mp_lvqian: '新一将吕虔',
+            mpweilu: '威虏',
+            mpweilu_info: '锁定技，当你受到伤害后，伤害来源于你的下个出牌阶段开始时将体力失去至1点，你本回合使用牌首次指定其为目标后可以弃置其一张牌，且此回合结束时其回复以此法失去的体力。',
+            mpzengdao: '赠刀',
+            mpzengdao_info: '限定技，出牌阶段，你可以将装备区内的任意张牌称为“刀”置于一名其他角色的武将牌旁。该角色造成伤害时，其获得一张“刀”，令此伤害+1。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
