@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
+                MiNiApp_xinghuo: ['mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -49,6 +49,7 @@ const packs = function () {
             mp_guanyu: ['male', 'shu', 4, ['new_rewusheng', 'mpyijue']],
             mp_zhangxingcai: ['female', 'shu', 3, ['shenxian', 'mpqiangwu']],
             mp_wuxian: ['female', 'shu', 3, ['mpfumian', 'mpdaiyan']],
+            //董允同欢乐杀董允
             //吴
             mp_ganning: ['male', 'wu', 4, ['mpqixi', 'mpfenwei']],
             mp_lvmeng: ['male', 'wu', 4, ['mpkeji', 'mpqinxue']],
@@ -67,6 +68,7 @@ const packs = function () {
             mp_sundeng: ['male', 'wu', 4, ['mpkuangbi']],
             mp_buzhi: ['male', 'wu', 3, ['mphongde', 'mpdingpan']],
             mp_zhugejin: ['male', 'wu', 3, ['huanshi', 'mphongyuan', 'mingzhe']],
+            mp_yanjun: ['male', 'wu', 3, ['mpguanchao', 'mpxunxian']],
             //群
             mp_huatuo: ['male', 'qun', 3, ['mpjijiu', 'mpqingnang']],
             mp_diaochan: ['female', 'qun', 3, ['mplijian', 'mpbiyue'], ['name:null|null']],
@@ -3942,6 +3944,168 @@ const packs = function () {
                     await game.delayx();
                 },
             },
+            //严畯
+            mpguanchao: {
+                audio: 'xinfu_guanchao',
+                trigger: { player: 'phaseUseBegin' },
+                async cost(event, trigger, player) {
+                    const result = await player.chooseControl({
+                        prompt: get.prompt2(event.skill),
+                        controls: ['最大摸牌', '最小摸牌', 'cancel2'],
+                        ai: () => get.rand(0, 1),
+                    }).forResult();
+                    if (result?.control) {
+                        event.result = {
+                            bool: result.control !== 'cancel2',
+                            cost_data: result.index,
+                        };
+                    }
+                },
+                async content(event, trigger, player) {
+                    player.addTempSkill(`${event.name}_effect${event.cost_data}`);
+                },
+                subSkill: {
+                    effect0: {
+                        charlotte: true,
+                        onremove(player, skill) {
+                            player.removeTip(skill);
+                            delete player.storage[skill];
+                        },
+                        audio: 'xinfu_guanchao',
+                        trigger: { player: ['useCard0', 'useCard'] },
+                        filter(event, player, name) {
+                            const number = get.number(event.card);
+                            if (typeof number !== 'number') return false;
+                            if (name === 'useCard0') {
+                                const count = player.storage.mpguanchao_effect0;
+                                return typeof count !== 'number' || count <= number;
+                            }
+                            return event._mpguanchao_effect0;
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            if (event.triggername === 'useCard0') {
+                                const number = get.number(trigger.card);
+                                player.setStorage(event.name, number, true);
+                                player.addTip(event.name, `${get.translation(event.name)} ${number}`);
+                                trigger.set('_mpguanchao_effect0', true);
+                            }
+                            else {
+                                player.logSkill(event.name);
+                                await player.draw();
+                            }
+                        },
+                        mark: true,
+                        intro: {
+                            content(num) {
+                                let list = ['使用本回合使用点数最大的牌时摸一张牌'];
+                                if (typeof num === 'number') list.push(`当前已使用最大点数为${num}`);
+                                return list.map(str => `<li>${str}`).join('<br>');
+                            },
+                        },
+                        mod: {
+                            aiOrder(player, card, num) {
+                                const number = get.number(card);
+                                if (typeof number !== 'number') return;
+                                const count = player.storage.mpguanchao_effect0;
+                                if (!count || number >= count) return num + 10 * (14 - number);
+                                return num / 1145141919810;
+                            },
+                        },
+                    },
+                    effect1: {
+                        charlotte: true,
+                        onremove(player, skill) {
+                            player.removeTip(skill);
+                            delete player.storage[skill];
+                        },
+                        audio: 'xinfu_guanchao',
+                        trigger: { player: ['useCard0', 'useCard'] },
+                        filter(event, player, name) {
+                            const number = get.number(event.card);
+                            if (typeof number !== 'number') return false;
+                            if (name === 'useCard0') {
+                                const count = player.storage.mpguanchao_effect1;
+                                return typeof count !== 'number' || count >= number;
+                            }
+                            return event._mpguanchao_effect1;
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            if (event.triggername === 'useCard0') {
+                                const number = get.number(trigger.card);
+                                player.setStorage(event.name, number, true);
+                                player.addTip(event.name, `${get.translation(event.name)} ${number}`);
+                                trigger.set('_mpguanchao_effect1', true);
+                            }
+                            else {
+                                player.logSkill(event.name);
+                                await player.draw();
+                            }
+                        },
+                        mark: true,
+                        intro: {
+                            content(num) {
+                                let list = ['使用本回合使用点数最小的牌时摸一张牌'];
+                                if (typeof num === 'number') list.push(`当前已使用最小点数为${num}`);
+                                return list.map(str => `<li>${str}`).join('<br>');
+                            },
+                        },
+                        mod: {
+                            aiOrder(player, card, num) {
+                                const number = get.number(card);
+                                if (typeof number !== 'number') return;
+                                const count = player.storage.mpguanchao_effect1;
+                                if (!count || number <= count) return num + 10 * number;
+                                return num / 1145141919810;
+                            },
+                        },
+                    },
+                },
+            },
+            mpxunxian: {
+                audio: 'xinfu_xunxian',
+                trigger: { global: 'cardsDiscardAfter' },
+                filter(event, player) {
+                    if (!event.cards.someInD('d') || _status.currentPhase === player) return false;
+                    if (!game.hasPlayer(target => target.cuntCards('h') > player.cuntCards('h'))) return false;
+                    const evt = event.getParent();
+                    if (evt.name !== 'orderingDiscard') return false;
+                    const evtx = (evt.relatedEvent || evt.getParent());
+                    if (evtx.player !== player) return false;
+                    return player.hasHistory('lose', evtxx => evtx === (evtxx.relatedEvent || evtxx.getParent()) && evtxx.cards2.length);
+                },
+                async cost(event, trigger, player) {
+                    const cards = trigger.cards.filterInD('d');
+                    event.result = await player.chooseTarget({
+                        prompt: get.prompt(event.skill),
+                        prompt2: `将${get.translation(cards)}交给一名手牌数大于你的角色`,
+                        filterTarget(card, player, target) {
+                            return target.cuntCards('h') > player.cuntCards('h');
+                        },
+                        ai(target) {
+                            const { player, sha, wuxie } = get.event();
+                            const att = get.attitude(player, target);
+                            if (att < 3) return 0;
+                            if (target.hasJudge('lebu')) att /= 5;
+                            if (target.hasSha() && sha) att /= 5;
+                            if (wuxie && target.needsToDiscard(1)) att /= 5;
+                            return att / (1 + get.distance(player, target, 'absolute'));
+                        },
+                        sha: cards.some(card => card.name == 'sha'),
+                        wuxie: cards.some(card => card.name == 'wuxie'),
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const target = event.targets[0], cards = trigger.cards.filterInD('d');
+                    const next = target.gain(cards, 'gain2');
+                    next.giver = player;
+                    await next;
+                },
+                ai: { expose: 0.3 },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -4242,6 +4406,11 @@ const packs = function () {
             mp_zhugejin: '新一将诸葛瑾',
             mphongyuan: '弘援',
             mphongyuan_info: '摸牌阶段，你可以令至多两名其他角色各摸一张牌。',
+            mp_yanjun: '新一将严畯',
+            mpguanchao: '观潮',
+            mpguanchao_info: '出牌阶段开始时，你可以选择获得一项效果直到回合结束：1.当你使用牌时，若此牌点数为你本回合使用过的最大点数，你摸一张牌；2.当你使用牌时，若此牌点数为你本回合使用过的最小点数，你摸一张牌。',
+            mpxunxian: '逊贤',
+            mpxunxian_info: '当你于回合外使用或打出的牌进入弃牌堆后，你可以将这些牌交给一名手牌比你多的角色。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
