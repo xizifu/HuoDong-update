@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
+                MiNiApp_xinghuo: ['mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -65,6 +65,8 @@ const packs = function () {
             mp_zhoufei: ['female', 'wu', 3, ['mpliangyin', 'kongsheng'], ['name:周|null']],
             mp_zhuzhi: ['male', 'wu', 4, ['mpanguo']],
             mp_sundeng: ['male', 'wu', 4, ['mpkuangbi']],
+            mp_buzhi: ['male', 'wu', 3, ['mphongde', 'mpdingpan']],
+            mp_zhugejin: ['male', 'wu', 3, ['huanshi', 'mphongyuan', 'mingzhe']],
             //群
             mp_huatuo: ['male', 'qun', 3, ['mpjijiu', 'mpqingnang']],
             mp_diaochan: ['female', 'qun', 3, ['mplijian', 'mpbiyue'], ['name:null|null']],
@@ -3877,7 +3879,7 @@ const packs = function () {
                 trigger: { player: 'phaseJieshuBegin' },
                 async cost(event, trigger, player) {
                     event.result = await player.chooseTarget({
-                        prompt: get.prompt2('mpdaiyan'),
+                        prompt: get.prompt2(event.skill),
                         filterTarget: lib.filter.notMe,
                         ai(target) {
                             const player = get.player();
@@ -3890,6 +3892,55 @@ const packs = function () {
                     if (tao) await event.targets[0].gain({ cards: [tao], animate: 'gain2' });
                 },
                 ai: { expose: 0.2 },
+            },
+            //步骘
+            mphongde: {
+                audio: 'hongde',
+                inherit: 'hongde',
+                direct: false,
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget({
+                        prompt: get.prompt(event.skill),
+                        prompt2: '令一名角色摸一张牌',
+                        filterTarget: true,
+                        ai(target) {
+                            const player = get.player();
+                            return get.effect(target, { name: 'draw' }, player, player);
+                        },
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    await event.targets[0].draw();
+                },
+            },
+            mpdingpan: {
+                audio: 'dingpan',
+                inherit: 'dingpan',
+                usable: () => Math.min(game.countPlayer(), 5),
+            },
+            //诸葛瑾
+            mphongyuan: {
+                audio: 'hongyuan',
+                trigger: { player: 'phaseDrawBegin2' },
+                filter(event, player) {
+                    return game.hasPlayer(target => target !== player);
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget({
+                        prompt: get.prompt(event.skill),
+                        prompt2: '令至多两名其他角色各摸一张牌',
+                        filterTarget: lib.filter.notMe,
+                        selectTarget: [1, 2],
+                        ai(target) {
+                            const player = get.player();
+                            return get.effect(target, { name: 'draw' }, player, player);
+                        },
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    await game.asyncDraw(event.targets.sortBySeat());
+                    await game.delayx();
+                },
             },
         },
         dynamicTranslate: {
@@ -4183,6 +4234,14 @@ const packs = function () {
             mpfumian_info: '准备阶段，你可以选择一项：1.摸牌阶段多摸[1]张牌；2.使用红色牌可以多选择[1]个目标（限一次）。若与你上次选择的选项不同，则该选项[ ]中数值+2并复原此技能。',
             mpdaiyan: '怠宴',
             mpdaiyan_info: '结束阶段，你可以令一名其他角色从牌堆中获得一张红桃基本牌。',
+            mp_buzhi: '新一将步骘',
+            mphongde: '弘德',
+            mphongde_info: '当你一次获得或失去至少两张牌后，你可以令一名角色摸一张牌。',
+            mpdingpan: '定叛',
+            mpdingpan_info: '出牌阶段限X次（X为场上的存活角色数且至多为5），你可以令一名装备区里有牌的角色摸一张牌，然后其选择一项：1.令你弃置其装备区里的一张牌；2.获得其装备区里的所有牌，你对其造成1点伤害。',
+            mp_zhugejin: '新一将诸葛瑾',
+            mphongyuan: '弘援',
+            mphongyuan_info: '摸牌阶段，你可以令至多两名其他角色各摸一张牌。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
