@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
+                MiNiApp_xinghuo: ['mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -50,6 +50,7 @@ const packs = function () {
             mp_zhangxingcai: ['female', 'shu', 3, ['shenxian', 'mpqiangwu']],
             mp_wuxian: ['female', 'shu', 3, ['mpfumian', 'mpdaiyan']],
             //董允同欢乐杀董允
+            mp_guanyinping: ['female', 'shu', 3, ['mpxuehen', 'huxiao', 'mpwuji']],
             //吴
             mp_ganning: ['male', 'wu', 4, ['mpqixi', 'mpfenwei']],
             mp_lvmeng: ['male', 'wu', 4, ['mpkeji', 'mpqinxue']],
@@ -69,6 +70,7 @@ const packs = function () {
             mp_buzhi: ['male', 'wu', 3, ['mphongde', 'mpdingpan']],
             mp_zhugejin: ['male', 'wu', 3, ['huanshi', 'mphongyuan', 'mingzhe']],
             mp_yanjun: ['male', 'wu', 3, ['mpguanchao', 'mpxunxian']],
+            mp_zumao: ['male', 'wu', 4, ['yinbing', 'mpjuedi']],
             //群
             mp_huatuo: ['male', 'qun', 3, ['mpjijiu', 'mpqingnang']],
             mp_diaochan: ['female', 'qun', 3, ['mplijian', 'mpbiyue'], ['name:null|null']],
@@ -4106,6 +4108,90 @@ const packs = function () {
                 },
                 ai: { expose: 0.3 },
             },
+            //关银屏
+            mpxuehen: {
+                audio: 'xueji',
+                inherit: 'xueji',
+                group: 'mpxuehen_draw',
+                subSkill: {
+                    draw: {
+                        audio: 'xueji',
+                        trigger: { global: 'dying' },
+                        filter(event, player) {
+                            if (player.storage.mpxuehen || !event.reason || event.reason.name !== 'damage') return false;
+                            return event.reason.getParent('mpxuehen', true)?.player === player;
+                        },
+                        forced: true,
+                        locked: false,
+                        async content(event, trigger, player) {
+                            await player.draw();
+                        },
+                    },
+                },
+            },
+            mpwuji: {
+                audio: 'wuji',
+                inherit: 'wuji',
+                filter(event, player) {
+                    return player.getHistory('sourceDamage').reduce((sum, evt) => sum + evt.num, 0) >= 3;
+                },
+                async content(event, trigger, player) {
+                    player.awakenSkill(event.name);
+                    await player.gainMaxHp();
+                    await player.recover();
+                    player.setStorage('mpxuehen', true);
+                    const card = get.cardPile('qinglong', 'field');
+                    if (card) await player.gain(card, get.owner(card) ? 'give' : 'gain2');
+                },
+            },
+            //始祖耄耋
+            mpjuedi: {
+                audio: 'juedi',
+                trigger: { player: 'phaseZhunbeiBegin' },
+                filter(event, player) {
+                    return player.hasExpansions('yinbing');
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget({
+                        prompt: get.prompt2(event.skill),
+                        filterTarget(card, player, target) {
+                            return target.getHp() <= player.getHp();
+                        },
+                        ai(target) {
+                            const { player, num: n2 } = get.event();
+                            const att = get.attitude(player, target);
+                            if (att < 2) return att - 10;
+                            letnum = att / 10;
+                            if (target === player) num += player.maxHp - player.countCards('h') + 0.5;
+                            else {
+                                num += n2 * 2;
+                                if (target.isDamaged()) {
+                                    if (target.hp === 1) num += 3;
+                                    else if (target.hp === 2) num += 2;
+                                    else num += 0.5;
+                                }
+                            }
+                            if (target.hasJudge('lebu')) num /= 2;
+                            return num;
+                        },
+                        num: player.countExpansions('yinbing'),
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const target = event.targets[0];
+                    const cards = player.getExpansions('yinbing');
+                    if (target === player) {
+                        await player.loseToDiscardpile(cards);
+                        await player.drawTo(player.maxHp);
+                    }
+                    else {
+                        await target.recover();
+                        await player.give(cards, target, 'give');
+                        await target.draw(cards.length);
+                    }
+                },
+                ai: { combo: 'yinbing' },
+            },
         },
         dynamicTranslate: {
             mpjuzhan(player, skill) {
@@ -4128,6 +4214,11 @@ const packs = function () {
                 if (player.storage[skill]) yin = `<span class='bluetext'>${yin}</span>`;
                 else yang = `<span class='firetext'>${yang}</span>`;
                 return `转换技。${yang}；${yin}。`;
+            },
+            mpxuehen(player, skill) {
+                let str = '有角色因此进入濒死状态时，你摸一张牌。';
+                if (player.storage[skill]) str = `<span style="text-decoration:line-through;">${str}</span>`;
+                return `出牌阶段限一次，你可以弃置一张红色牌，然后选择至多X名角色（X为你已损失的体力值且至少为1），横置这些角色并对其中一名角色造成1点火焰伤害。${str}`;
             },
         },
         translate: {
@@ -4411,6 +4502,14 @@ const packs = function () {
             mpguanchao_info: '出牌阶段开始时，你可以选择获得一项效果直到回合结束：1.当你使用牌时，若此牌点数为你本回合使用过的最大点数，你摸一张牌；2.当你使用牌时，若此牌点数为你本回合使用过的最小点数，你摸一张牌。',
             mpxunxian: '逊贤',
             mpxunxian_info: '当你于回合外使用或打出的牌进入弃牌堆后，你可以将这些牌交给一名手牌比你多的角色。',
+            mp_guanyinping: '新一将关银屏',
+            mpxuehen: '雪恨',
+            mpxuehen_info: '出牌阶段限一次，你可以弃置一张红色牌，然后选择至多X名角色（X为你已损失的体力值且至少为1），横置这些角色并对其中一名角色造成1点火焰伤害。有角色因此进入濒死状态时，你摸一张牌。',
+            mpwuji: '武继',
+            mpwuji_info: `觉醒技，结束阶段，若本回合至少造成过3点伤害，你加1点体力上限并回复1点体力，删除${get.poptip('mpxuehen')}的摸牌效果，然后从场上、牌堆或弃牌堆中获得【青龙偃月刀】。`,
+            mp_zumao: '新一将祖茂',
+            mpjuedi: '绝地',
+            mpjuedi_info: '准备阶段，若你的武将牌上有「引兵」牌，则你可以选择一项：1.移去「引兵」牌，将手牌补至体力上限数；2.将「引兵」牌交给一名体力值不大于你的其他角色，其回复1点体力并摸等量的牌。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',
