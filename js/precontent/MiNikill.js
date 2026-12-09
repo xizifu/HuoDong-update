@@ -41199,11 +41199,297 @@ const packs = function () {
             },
             // 喵董白
             minimiaolianzhu: {
+                init(player, skill) {
+                    player.addSkill(skill + `_owned`);
+                },
                 audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                usable: 1,
+                filter(event, player) {
+                    return player.hasCards('he') && game.hasPlayer(current => current != player);
+                },
+                filterCard: true,
+                filterTarget: lib.filter.notMe,
+                discard: false,
+                lose: false,
+                delay: false,
+                position: 'he',
+                check(card) {
+                    const num = get.value(card);
+                    if (get.color(card) == 'black') {
+                        if (num >= 6) return 0;
+                        return 9 - num;
+                    }
+                    return 7 - num;
+                },
+                async content(event, trigger, player) {
+                    const { cards, target } = event;
+                    await player.showCards(cards);
+                    const next = player.give(cards, target, true);
+                    next.gaintag.add(event.name);
+                    await next;
+                },
+                ai: {
+                    order: 10,
+                    expose: 0.2,
+                    result: {
+                        target(player, target) {
+                            return -1;
+                        },
+                    },
+                },
+                group: ['minimiaolianzhu_gain', 'minimiaolianzhu_add', 'minimiaolianzhu_directHit'],
+                subSkill: {
+                    gain: {
+                        audio: 'minimiaolianzhu',
+                        trigger: { global: ['gainAfter', 'loseAsyncAfter'] },
+                        getIndex(event, player) {
+                            return game.filterPlayer((target) => {
+                                if (target == player) return false;
+                                const gain = event.getg?.(target) ?? [];
+                                return gain.some(card => card.hasGaintag('minimiaolianzhu'));
+                            }).sortBySeat();
+                        },
+                        forced: true,
+                        locked: false,
+                        async content(event, trigger, player) {
+                            await player.draw();
+                            const target = event.indexedData;
+                            if (!target.isIn()) return;
+                            const gain = target.getCards('h', card => trigger.getg(target).includes(card) && card.hasGaintag('minimiaolianzhu'));
+                            const others = target.getCards('he', card => !card.hasGaintag('minimiaolianzhu'));
+                            if (!others.length) return;
+                            const previous = target.getPrevious();
+                            if (target.hasSkill('minidoumao')) {
+                                const result = await player.chooseControl().set('choiceList', [`${get.translation(target)}交给你一张非“连诛”牌，然后将${get.translation(gain)}交给${get.translation(previous)}`, `${get.translation(target)}交给你两张非“连诛”牌，然后将${get.translation(gain)}交给你`]).set('prompt', '连诛：请选择一项').set('target', target).set('previous', previous).set('ai', () => {
+                                    const { player, target, previous } = get.event();
+                                    if (player == previous) return 1;
+                                    return 0;
+                                }).forResult();
+                                if (typeof result?.index == 'number') {
+                                    const num = result.index + 1;
+                                    const prompt2 = [`请交给其一张非“连诛”牌，然后将${get.translation(gain)}交给${get.translation(previous)}`, `请交给其两张非“连诛”牌，然后将${get.translation(gain)}交给其`][result.index];
+                                    await target.chooseToGive(player, num, true, card => {
+                                        return !card.hasGaintag('minimiaolianzhu');
+                                    }, get.translation(player) + '对你发动了【连诛】', prompt2);
+                                    const gainer = num == 1 ? target.getPrevious() : player;
+                                    if (!gainer?.isIn()) return;
+                                    const next = target.give(gain, gainer, true);
+                                    next.gaintag.add('minimiaolianzhu');
+                                    await next;
+                                }
+                            } else {
+                                const result = await target.chooseToGive(player, [1, 2], true, card => {
+                                    return !card.hasGaintag('minimiaolianzhu');
+                                }, get.translation(player) + '对你发动了【连诛】', `你可以交给其一张非“连诛”牌，然后将${get.translation(gain)}交给${get.translation(previous)}或交给其两张非“连诛”牌，然后将${get.translation(gain)}交给其`).set('previous', previous).set('ai', card => {
+                                    const { player, target, previous } = get.event();
+                                    const att = get.attitude(player, target);
+                                    const val = att > 0 ? 6 : 0
+                                    if (target == previous) {
+                                        return val - get.value(card);
+                                    }
+                                    const att2 = get.attitude(player, previous);
+                                    if (att2 > 0) {
+                                        if (att > 0) {
+                                            if (ui.selected.cards.length) return 0;
+                                            return 6 - get.value(card);
+                                        }
+                                        return 20 - get.value(card);
+                                    }
+                                    if (ui.selected.cards.length) return 0;
+                                    return val - get.value(card);
+                                }).forResult();
+                                if (result?.bool) {
+                                    const num = result.cards.length;
+                                    const gainer = num == 1 ? target.getPrevious() : player;
+                                    if (!gainer?.isIn()) return;
+                                    const next = target.give(gain, gainer, true);
+                                    next.gaintag.add('minimiaolianzhu');
+                                    await next;
+                                }
+                            }
+                        }
+                    },
+                    add: {
+                        audio: 'minimiaolianzhu',
+                        trigger: { player: 'useCard2' },
+                        filter(event, player) {
+                            if (!event.cards.length) return false;
+                            if (!player.hasHistory('lose', evt => {
+                                const evtx = evt.relatedEvent || evt.getParent();
+                                return evtx == event && Object.values(evt.gaintag_map).flat().includes('minimiaolianzhu');
+                            })) return false;
+                            return game.hasPlayer(current => {
+                                if (current == player || !event.cards.some(card => card.storage?.[current.playerid])) return false;
+                                return !event.targets.includes(current) && lib.filter.targetEnabled2(event.card, player, current);
+                            });
+                        },
+                        async cost(event, trigger, player) {
+                            const targets = game.filterPlayer(current => {
+                                if (current == player || !trigger.cards.some(card => card.storage?.[current.playerid])) return false;
+                                return !trigger.targets.includes(current) && lib.filter.targetEnabled2(trigger.card, player, current);
+                            });
+                            const result = event.result = await player.chooseTarget(get.prompt(event.skill), '令任意名拥有过其中一张实体牌的其他角色也成为' + get.translation(trigger.card) + '的目标', [1, Infinity], (card, player, target) => {
+                                return get.event().targets.includes(target);
+                            }).set('targets', targets).set('ai', target => {
+                                const evt = get.event().getTrigger();
+                                return get.effect(target, evt.card, player, player);
+                            }).forResult();
+                        },
+                        async content(event, trigger, player) {
+                            const targets = event.targets.sortBySeat();
+                            trigger.targets.addArray(targets);
+                            game.log(targets, '成为了', trigger.card, '的额外目标');
+                        }
+                    },
+                    directHit: {
+                        targetprompt2: target => {
+                            const player = get.player(), card = get.card();
+                            if (target !== player && ui.selected.cards.some(cardx => cardx.storage?.[target.playerid])) return '不可响应';
+                        },
+                        onChooseToUse(event) {
+                            event.targetprompt2.add(lib.skill.minimiaolianzhu_directHit.targetprompt2);
+                        },
+                        onChooseTarget(event) {
+                            event.targetprompt2.add(lib.skill.minimiaolianzhu_directHit.targetprompt2);
+                        },
+                        audio: 'minimiaolianzhu',
+                        trigger: { player: 'useCard' },
+                        filter(event, player) {
+                            if (!event.cards.length) return false;
+                            return player.hasHistory('lose', evt => {
+                                const evtx = evt.relatedEvent || evt.getParent();
+                                return evtx == event && Object.values(evt.gaintag_map).flat().includes('minimiaolianzhu');
+                            });
+                        },
+                        forced: true,
+                        locked: false,
+                        async content(event, trigger, player) {
+                            trigger.directHit.addArray(game.players);
+                            game.log(trigger.card, '不可响应');
+                        },
+                    },
+                    owned: {
+                        charlotte: true,
+                        init(player, skill) {
+                            const targets = game.filterPlayer(target => target.hasCards('h', card => card.hasGaintag('minimiaolianzhu')));
+                            if (targets.length) player.markAuto(skill, targets);
+                        },
+                        trigger: { global: ['gainEnd', 'loseAsyncEnd'] },
+                        getIndex(event, player) {
+                            return game.filterPlayer((target) => {
+                                const gain = event.getg?.(target) ?? [];
+                                return gain.some(card => card.hasGaintag('minimiaolianzhu'));
+                            }).sortBySeat();
+                        },
+                        firstDo: true,
+                        silent: true,
+                        async content(event, trigger, player) {
+                            const target = event.indexedData;
+                            const playerid = target.playerid;
+                            game.broadcastAll((cards, playerid) => {
+                                cards.forEach(card => {
+                                    card.storage ??= {};
+                                    card.storage[playerid] = true;
+                                });
+                            }, trigger.getg(target), playerid);
+                        },
+                    }
+                }
             },
             minimiaoxiahui: {
+                init(player, skill) {
+                    player.addSkill(skill + `_owned`);
+                },
+                mod: {
+                    ignoredHandcard(card, player) {
+                        const bool = player.hasSkill('minidoumao') ? true : get.color(card, player) == 'black';
+                        if (bool) return true;
+                    },
+                    cardDiscardable(card, player, name) {
+                        const bool = player.hasSkill('minidoumao') ? true : get.color(card, player) == 'black';
+                        if (name == 'phaseDiscard' && bool) return false;
+                    },
+                    targetInRange(card, player, target) {
+                        if (player.getStorage('minimiaoxiahui_owned').includes(target)) return true;
+                    },
+                    cardUsableTarget(card, player, target) {
+                        if (player.getStorage('minimiaoxiahui_owned').includes(target)) return true;
+                    },
+                },
                 audio: 'ext:活动武将/audio/skill:2',
-
+                trigger: { global: ['gainAfter', 'loseAsyncAfter'] },
+                getIndex(event, player) {
+                    return game.filterPlayer((target) => {
+                        if (target == player) return false;
+                        const gain = event.getg?.(target) ?? [];
+                        const lose = event.getl?.(player)?.cards2 ?? [];
+                        return lose.some(card => gain.includes(card)) || gain.some(card => card.hasGaintag('minimiaolianzhu'));
+                    }).sortBySeat();
+                },
+                filter(event, player, name, target) {
+                    return target?.isIn();
+                },
+                logTarget(event, player, name, target) {
+                    return target;
+                },
+                forced: true,
+                async content(event, trigger, player) {
+                    const target = event.targets[0];
+                    const skill = event.name + '_block';
+                    target.addSkill(skill);
+                    const cards2 = trigger.getg(target).filter(card => card.hasGaintag('minimiaolianzhu') || trigger.getl(player).cards2.includes(card));
+                    target.addGaintag(cards2, skill);
+                },
+                subSkill: {
+                    block: {
+                        mod: {
+                            cardEnabled2(card) {
+                                if (get.itemtype(card) == 'card' && card.hasGaintag('minimiaoxiahui_block')) return false;
+                            },
+                            cardDiscardable(card) {
+                                if (card.hasGaintag('minimiaoxiahui_block')) return false;
+                            },
+                        },
+                        charlotte: true,
+                        forced: true,
+                        popup: false,
+                        trigger: { player: 'changeHp' },
+                        filter(event, player) {
+                            return event.changedHp < 0;
+                        },
+                        async content(event, trigger, player) {
+                            player.removeSkill(event.name);
+                        },
+                        onremove(player, skill) {
+                            player.removeGaintag(skill);
+                        },
+                    },
+                    owned: {
+                        charlotte: true,
+                        init(player, skill) {
+                            const targets = game.filterPlayer(target => target.hasCards('h', card => card.hasGaintag('minimiaolianzhu')));
+                            if (targets.length) player.markAuto(skill, targets);
+                        },
+                        onremove: true,
+                        intro: { content: '本回合拥有过“连诛”牌的角色：$' },
+                        trigger: { global: ['gainEnd', 'loseAsyncEnd', 'phaseEnd'] },
+                        getIndex(event, player) {
+                            if (event.name == 'phase') return 1;
+                            return game.filterPlayer((target) => {
+                                if (player.getStorage('minimiaoxiahui_owned').includes(target)) return false;
+                                const gain = event.getg?.(target) ?? [];
+                                return gain.some(card => card.hasGaintag('minimiaolianzhu'));
+                            }).sortBySeat();
+                        },
+                        firstDo: true,
+                        silent: true,
+                        async content(event, trigger, player) {
+                            if (trigger.name == 'phase') player.setStorage(event.name, [], true);
+                            else player.markAuto(event.name, [event.indexedData]);
+                        },
+                    }
+                }
             },
             //念
             mininiandingluan: {
@@ -62677,7 +62963,7 @@ const packs = function () {
             minimiaozhuiyi: '追忆',
             minimiaozhuiyi_info: `当你进入濒死状态时，你可以令一名不为令你进入濒死的角色的其他角色摸三张牌并回复1点体力。若你拥有${get.poptip('minidoumao')}，你可以选择自己为目标，然后发动${get.poptip('minidoumao')}；否则你可以获得${get.poptip('minidoumao')}。`,
             minimiaolianzhu: '连诛',
-            minimiaolianzhu_info: `①出牌阶段限一次，你可以展示并交给一名其他角色一张牌，称为“连诛”牌。②当其他角色获得“连诛”牌后，其选择一项（若其拥有${get.poptip('minidoumao')}，则改为你选择一项）：1.交给你另一张牌，然后将“连诛”牌交给其上家；2.交给你另两张牌，然后将“连诛”牌交给你。然后你摸X张牌（X为此次传递流程中此牌经过的角色数）。③你使用”连诛“牌无法响应且可指定任意拥有过其的角色为额外目标。`,
+            minimiaolianzhu_info: `①出牌阶段限一次，你可以将展示并交给一名其他角色一张牌，称为“连诛”牌。②当其他角色获得“连诛”牌后，你摸一张牌，其选择一项（若其拥有${get.poptip('minidoumao')}，则改为你选择一项）：1.交给你一张非“连诛”牌，然后将“连诛”牌正面朝上交给其上家；2.交给你两张非“连诛”牌，然后将“连诛”牌正面朝上交给你。③你使用”连诛“牌无法被响应且可指定任意拥有过其的其他角色为额外目标。`,
             minimiaoxiahui: '黠慧',
             minimiaoxiahui_info: `锁定技。①你的黑色牌不计入手牌上限（若你拥有${get.poptip('minidoumao')}则改为所有牌）。②当其他角色获得“连诛”牌或你的牌后，其不能使用、打出、弃置这些牌直到其体力值减少。③你对本回合拥有过“连诛”牌的角色使用牌无距离和次数限制。`,
             //念
