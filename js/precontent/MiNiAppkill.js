@@ -9,7 +9,7 @@ const packs = function () {
                 MiNiApp_standard: ['mp_guanyu', 'mp_liubei', 'mp_caocao', 'mp_zhaoyun', 'mp_machao', 'mp_ganning', 'mp_xiahoudun', 'mp_xuzhu', 'mp_zhugeliang', 'mp_lvmeng', 'mp_zhouyu', 'mp_luxun', 'mp_simayi', 'mp_huatuo', 'mp_huangyueying', 'mp_daqiao', 'mp_zhenji', 'mp_diaochan'],
                 MiNiApp_shenhua: ['mp_menghuo', 'mp_caiwenji', 'mp_shen_liubei', 'mp_re_weiyan', 'mp_xiahouyuan', 'mp_xiaoqiao', 'mp_re_yuji', 'mp_sp_zhangjiao', 'mp_shen_zhaoyun', 'mp_dianwei', 'mp_pangtong', 'mp_sp_zhugeliang', 'mp_taishici', 'mp_pangde', 'mp_yanwen', 'mp_re_yuanshao', 'mp_xuhuang', 'mp_caopi', 'mp_sunjian', 'mp_dongzhuo', 'mp_zhurong', 'mp_jiaxu', 'mp_re_lusu', 'mp_zhanghe', 'mp_dengai', 'mp_jiangwei', 'mp_liushan', 'mp_sunce', 'mp_zhangzhang', 'mp_yanyan', 'mp_wangping', 'mp_sunliang', 'mp_wangji', 'mp_kuailiangkuaiyue', 'mp_yl_luzhi', 'mp_chendao', 'mp_zhoufei', 'mp_guanqiujian', 'mp_yl_yuanshu'],
                 MiNiApp_yijiang: ['mp_zhuzhi'],
-                MiNiApp_xinghuo: ['mp_re_zhangliang', 'mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
+                MiNiApp_xinghuo: ['mp_re_gongsunzan', 'mp_tadun', 'mp_re_zhangliang', 'mp_lvqian', 'mp_xushi', 'mp_zumao', 'mp_guanyinping', 'mp_yanjun', 'mp_buzhi', 'mp_zhugejin', 'mp_sundeng', 'mp_zhugedan', 'mp_liuxie', 'mp_caojie', 'mp_zhanglu', 'mp_zhangxingcai', 'mp_wuxian'],
                 MiNiApp_qunying: ['mp_zhaozhong', 'mp_sp_zhaoyun', 'mp_duanwei'],
             },
         },
@@ -93,6 +93,8 @@ const packs = function () {
             mp_duanwei: ['male', 'qun', 4, ['mplangmie']],
             mp_caiwenji: ['female', 'qun', 3, ['mpbeige', 'duanchang']],
             mp_re_zhangliang: ['male', 'qun', 4, ['mpjijun', 'mpfangtong']],
+            mp_tadun: ['male', 'qun', 4, ['mpluanzhan']],
+            mp_re_gongsunzan: ['male', 'qun', 4, ['mpqiaomeng', 'yicong']],
             //神
             mp_shen_zhaoyun: ['male', 'shen', 2, ['mpjuejing', 'relonghun'], ['shu']],
             mp_shen_liubei: ['male', 'shen', 6, ['nzry_longnu', 'mpjieying'], ['shu']],
@@ -4534,9 +4536,7 @@ const packs = function () {
             },
             mpfangtong: {
                 audio: 'xinfu_fangtong',
-                trigger: {
-                    player: 'phaseJieshuBegin',
-                },
+                trigger: { player: 'phaseJieshuBegin' },
                 filter(event, player) {
                     return player.hasCard(card => {
                         if (get.position(card) === 'h' && _status.connectMode) return true;
@@ -4559,10 +4559,8 @@ const packs = function () {
                     const result = await player.chooseButton({
                         createDialog,
                         filterButton(button) {
-                            const player = get.player();
                             const position = get.position(button.link);
-                            if (position !== 'x' && ui.selected.buttons.some(but => get.position(but.link) !== 'x')) return false;
-                            return true;
+                            return position === 'x' || !ui.selected.buttons.some(but => get.position(but.link) !== 'x');
                         },
                         selectButton() {
                             const dialog = get.idDialog(event.videoId);
@@ -4655,6 +4653,84 @@ const packs = function () {
                     }
                 },
                 ai: { combo: 'mpjijun' },
+            },
+            //踏顿
+            mpluanzhan: {
+                audio: 'luanzhan',
+                trigger: {
+                    player: 'useCardToPlayered',
+                    source: 'damageSource',
+                },
+                filter(event, player) {
+                    if (event.name === 'damage') return player.hasMark('mpluanzhan');
+                    if (!event.isFirstTarget) return false;
+                    return event.card.name === 'sha' || (get.type(event.card) === 'trick' && get.color(event.card) === 'black');
+                },
+                forced: true,
+                locked: false,
+                async content(event, trigger, player) {
+                    if (trigger.name === 'damage') {
+                        player.removeMark(event.name, 1);
+                        await player.draw();
+                    }
+                    else {
+                        player.addMark(event.name, 1);
+                        const targets = trigger.targets.filter(target => target.countCards('h') < player.countMark(event.name));
+                        if (targets.length > 0) {
+                            player.line(targets);
+                            trigger.getParent().directHit.addArray(targets);
+                            game.log(targets, '不可响应', trigger.card);
+                        }
+                    }
+                },
+                ai: {
+                    directHit_ai: true,
+                    skillTagFilter(player, tag, arg) {
+                        if (!arg?.card || !arg.target) return false;
+                        if (!(arg.card.name === 'sha' || (get.type(arg.card) === 'trick' && get.color(arg.card) === 'black'))) return false;
+                        return arg.target.countCards('h') < player.countMark('mpluanzhan') + 1;
+                    },
+                },
+                onremove: true,
+                intro: { content: 'mark' },
+            },
+            //公孙瓒
+            mpqiaomeng: {
+                audio: 'qiaomeng',
+                trigger: {
+                    player: 'useCardToPlayered',
+                    source: 'damageSource',
+                },
+                filter(event, player) {
+                    if (!event.isFirstTarget || !event.target.hasCard(card => {
+                        const subtype = get.subtype(card);
+                        return lib.filter[`canBe${(subtype == 'equip3' || subtype == 'equip4' || subtype == 'equip6') ? 'Gained' : 'Discarded'}`](card, player, event.target);
+                    }, 'e')) return false;
+                    return event.card.name === 'sha' && get.color(event.card) === 'black';
+                },
+                async cost(event, trigger, player) {
+                    const target = trigger.target;
+                    event.result = await player.choosePlayerCard({
+                        prompt: get.prompt2(event.skill, target),
+                        position: 'e',
+                        target,
+                        filterButton(button) {
+                            const { player, target } = get.event(), card = button.link, subtype = get.subtype(card);
+                            return lib.filter[`canBe${(subtype == 'equip3' || subtype == 'equip4' || subtype == 'equip6') ? 'Gained' : 'Discarded'}`](card, player, target);
+                        },
+                        ai: get.buttonValue,
+                    }).forResult();
+                },
+                logTarget: 'target',
+                async content(event, trigger, player) {
+                    const target = trigger.target, card = event.cards[0], subtype = get.subtype(card);
+                    if (subtype == 'equip3' || subtype == 'equip4' || subtype == 'equip6') await player.gain(card, target, 'give');
+                    else {
+                        const next = target.discard(card);
+                        next.discarder = player;
+                        await next;
+                    }
+                },
             },
         },
         dynamicTranslate: {
@@ -4989,6 +5065,12 @@ const packs = function () {
             mpjijun_info: '当你使用牌后，若此牌没有指定其他角色为目标，你可以进行一次判定，然后将判定牌称为「方」置于自己的武将牌上。',
             mpfangtong: '方统',
             mpfangtong_info: '结束阶段，你可以弃置一张牌并移去任意张「方」。若你因此弃置和移去的卡牌点数和大于等于36，你对一名其他角色造成3点雷电伤害。',
+            mp_tadun: '新一将踏顿',
+            mpluanzhan: '乱战',
+            mpluanzhan_info: '你使用【杀】或黑色普通锦囊牌指定目标后，你获得1枚“乱战”标记，然后令所有手牌数小于你拥有的“乱战”标记数的角色不可响应此牌；当你造成伤害后，你移去1枚“乱战”标记并摸一张牌。',
+            mp_re_gongsunzan: '新一将公孙瓒',
+            mpqiaomeng: '趫猛',
+            mpqiaomeng_info: '当你使用黑色【杀】指定唯一目标后，你可以弃置其装备区域的一张牌，若此牌为坐骑牌，则改为你获得之。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',

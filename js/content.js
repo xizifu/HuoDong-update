@@ -706,6 +706,7 @@ export async function content(config, pack) {
 	lib.skill.jiaojie.audio = 'ext:活动武将/audio/skill:true';
 	lib.skill.old_sbqiaobian.audio = 'sbqiaobian';
 	lib.skill.old_sbqiaobian.subSkill.draw.audio = 'sbqiaobian';
+	lib.skill.yicong.audioname.remove('re_gongsunzan');
 
 	//武将配音audioname添加
 	game.HDsetAudioname = function (skills, list) {
@@ -728,7 +729,6 @@ export async function content(config, pack) {
 	game.HDsetAudioname(get.character('bilibili_zhoutaigong').skills, 'bilibili_zhoutaigong');
 	game.HDsetAudioname(get.character('bilibili_zhouxiaomei').skills, 'bilibili_zhouxiaomei');
 	game.HDsetAudioname('yijin', 'bilibili_litiansuo');
-	game.HDsetAudioname(['reqimou', 'zhaxiang', 'zhaxiang2', 'tairan', 'tairan2'], 'bilibili_kuangshen04');
 	game.HDsetAudioname('longdan', 'sp_zhaoyun');
 
 	//武将配音audioname2添加
@@ -746,9 +746,12 @@ export async function content(config, pack) {
 	game.HDsetAudioname2(['yinghun', 'gzyinghun'], {
 		FD_sunjian: 'haoshi2',
 	});
-	game.HDsetAudioname2(['yicong', 'reyicong'], {
+	game.HDsetAudioname2('yicong', {
 		jsp_zhaoyun: 'haoshi2',
-		oldx_zhaoyun: 'haoshi2',
+		re_gongsunzan: 'reyicong',
+	});
+	game.HDsetAudioname2('reyicong', {
+		jsp_zhaoyun: 'haoshi2',
 	});
 	game.HDsetAudioname2(['rejianxiong', 'new_rejianxiong'], {
 		qin_lvbuwei: 'haoshi2',

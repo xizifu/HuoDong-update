@@ -9582,7 +9582,7 @@
         },
         {
             "path": "js/content.js",
-            "size": 64441
+            "size": 64447
         },
         {
             "path": "js/help.js",
@@ -9602,7 +9602,7 @@
         },
         {
             "path": "js/precontent/MiNiAppkill.js",
-            "size": 294593
+            "size": 299323
         },
         {
             "path": "js/precontent/MiNikill.js",
@@ -9642,7 +9642,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47906
+            "size": 47938
         },
         {
             "path": "js/precontent/模板.js",
