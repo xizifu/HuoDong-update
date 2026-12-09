@@ -3772,8 +3772,8 @@ const packs = function () {
                         },
                         trigger: { player: 'useCard1' },
                         filter(event, player) {
-                            if (typeof player.storage.mpqiangwu_effect !== 'number') return false;
-                            return event.card.name == 'sha' && get.number(event.card) > player.storage.mpqiangwu_effect && event.addCount !== false;
+                            if (typeof player.storage.mpqiangwu_effect !== 'number' || typeof get.number(event.card) !== 'number') return false;
+                            return event.card.name == 'sha' && get.number(event.card) >= player.storage.mpqiangwu_effect && event.addCount !== false;
                         },
                         forced: true,
                         popup: false,
