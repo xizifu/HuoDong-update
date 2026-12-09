@@ -60051,13 +60051,171 @@ const packs = function () {
             },
             minihuzhanghu: {
                 audio: 'ext:活动武将/audio/skill:2',
+                trigger: { player: 'damageEnd' },
+                frequent: true,
+                async content(event, trigger, player) {
+                    await player.draw();
+                    if (!player.hasCards('h') || !game.hasPlayer(current => current != player)) return;
+                    let result = await player.chooseCardTarget({
+                        prompt: get.prompt(event.name),
+                        prompt2: '你可以交给一名其他角色任意张手牌，然后将手牌摸至全场最多（至多摸至五张）',
+                        filterCard: true,
+                        selectCard: [1, Infinity],
+                        allowChooseAll: true,
+                        filterTarget: lib.filter.notMe,
+                        position: 'h',
+                        ai1(card) {
+                            if (get.event().goon) return 20 - get.value(card);
+                            return 0;
+                        },
+                        ai2(target) {
+                            const player = get.player()
+                            let att = get.attitude(_player, target);
+                            if (att < 3) return 0;
+                            if (target.hasSkillTag('nogain')) att /= 10;
+                            return att;
+                        },
+                    }).set('goon', game.hasPlayer(current => current != player && get.attitude(player, current) > 0)).forResult();
+                    if (result?.cards?.length && result.targets?.length) {
+                        const target = result.targets[0];
+                        player.line(target, 'green');
+                        await player.give(result.cards, target);
+                        if (!player.isMaxHandcard()) {
+                            let num = game.findPlayer(current => current.isMaxHandcard()).countCards('h');
+                            if (!num) return;
+                            num = Math.min(5, num);
+                            await player.drawTo(num);
+                        }
+                        result = await player.chooseBool('是否变更武将牌为虎孙鲁育').set('choice', Math.random() < 0.3).forResult();
+                        if (result?.bool) {
+                            const from = get.character(player.name2, 3).includes('minihuzhanghu') ? player.name2 : player.name1;
+                            player.reinit(from, 'Mhu_sunluyu');
+                        }
+                    }
+                },
+                ai: {
+                    maixie: true,
+                    maixie_hp: true,
+                    effect: {
+                        target(card, player, target) {
+                            if (get.tag(card, 'damage')) {
+                                if (player.hasSkillTag('jueqing', false, target)) return [1, -2];
+                                if (!target.hasFriend()) return;
+                                let num = 1;
+                                if (get.attitude(player, target) > 0) {
+                                    if (player.needsToDiscard()) num = 0.7;
+                                    else num = 0.5;
+                                }
+                                if (target.hp >= 4) return [1, num * 2];
+                                if (target.hp == 3) return [1, num * 1.5];
+                                if (target.hp == 2) return [1, num * 0.5];
+                            }
+                        },
+                    },
+                },
             },
             // 虎孙鲁育
             minihuhubu: {
                 audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                filter(event, player) {
+                    return player.hasCards('h', card => get.info('minihuhubu').filterCard(card, player));
+                },
+                filterCard(card, player) {
+                    if (player.getStorage('minihuhubu_used').includes(card.name)) return false;
+                    if (get.type(card) != 'basic') return false;
+                    return player.canRecast(card);
+                },
+                position: 'h',
+                check(card) {
+                    return 6.5 - get.value(card);
+                },
+                discard: false,
+                lose: false,
+                delay: 0,
+                async content(event, trigger, player) {
+                    const name = get.name(event.cards[0]);
+                    player.addTempSkill('minihuhubu_used', 'phaseUseEnd');
+                    player.markAuto('minihuhubu_used', [name]);
+                    await player.recast(event.cards);
+                    const num = game.getGlobalHistory('everything', evt => evt.name == 'recast' && evt.player == player && evt.getParent().name == event.name).length;
+                    if (num == 2 && game.hasPlayer(current => current.isDamaged())) {
+                        const result = await player.chooseTarget(get.prompt2(event.name), '你可以令一名角色回复1点体力', (card, player, target) => {
+                            return target.isDamaged();
+                        }).set('ai', target => {
+                            const player = get.player();
+                            return get.recoverEffect(target, player, player);
+                        }).forResult();
+                        if (result?.targets?.length) {
+                            const target = result.targets[0];
+                            player.line(target, 'green');
+                            await target.recover();
+                        }
+                    }
+                    if (num == 3) {
+                        const result = await player.chooseTarget(get.prompt(event.name), '你可以对一名角色造成1点伤害').set('ai', target => {
+                            const player = get.player();
+                            return get.damageEffect(target, player, player);
+                        }).forResult();
+                        if (result?.targets?.length) {
+                            const target = result.targets[0];
+                            player.line(target, 'green');
+                            await target.damage();
+                        }
+                    }
+                },
+                ai: {
+                    order: 10,
+                    result: { player: 1 },
+                },
+                subSkill: {
+                    used: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: { content: '本回合已重铸过$' },
+                    }
+                }
             },
             minihurenyou: {
                 audio: 'ext:活动武将/audio/skill:2',
+                trigger: { source: 'damageSource' },
+                filter(event, player) {
+                    return game.hasPlayer(current => current != player && current.countCards('h') >= player.countCards('h') && current.hasGainableCards(player, 'h'));
+                },
+                usable: 3,
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget(get.prompt2(event.skill), (card, player, target) => {
+                        return target != player && target.countCards('h') >= player.countCards('h') && target.hasGainableCards(player, 'h');
+                    }).set('ai', target => {
+                        const player = get.player();
+                        return get.effect(target, { name: 'shunshou_copy', position: 'h' }, player, player);
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const target = event.targets[0];
+                    await player.gainPlayerCard(target, 'h', true);
+                    if (game.hasPlayer(current => !current.isMinHandcard() && current.hasCards('h'))) {
+                        let result = await player.chooseTarget(get.prompt(event.name), '令一名角色将手牌弃至全场最少', (card, player, target) => {
+                            return !target.isMinHandcard() && target.hasCards('h');
+                        }).set('ai', target => {
+                            const player = get.player();
+                            return -get.attitude(player, target) * target.countCards('h');
+                        }).forResult();
+                        if (result?.targets?.length) {
+                            const target2 = result.targets[0];
+                            player.line(target2, 'green');
+                            const num = game.findPlayer(current => current.isMinHandcard())?.countCards('h');
+                            if (!num) return;
+                            const num2 = target2.countCards('h') - num;
+                            if (num2 > 0) await target2.chooseToDiscard(`${get.translation(player)}对你发动了【仁悠】`, `你须弃置${get.cnNumber(num2)}张手牌`, 'allowChooseAll', num2, true);
+                            result = await player.chooseBool('是否变更武将牌为虎孙鲁班').set('choice', Math.random() < 0.3).forResult();
+                            if (result?.bool) {
+                                const from = get.character(player.name2, 3).includes('minihurenyou') ? player.name2 : player.name1;
+                                player.reinit(from, 'Mhu_sunluban');
+                            }
+                        }
+                    }
+                },
             },
         },
         dynamicTranslate: {
@@ -62806,7 +62964,7 @@ const packs = function () {
                 dialog: 'characterDialog',
             })}，你可以变更武将牌为其。`,
             minihuhubu: '虎步',
-            minihuhubu_info: '每回合每种牌名限一次，出牌阶段，你可以重铸一张基本牌。若本回合你以此法重铸了：两张牌，你可令一名角色回复1点体力；三张牌，你可对一名角色造成1点伤害。',
+            minihuhubu_info: '每回合每种牌名限一次，出牌阶段，你可以重铸一张基本牌。若本回合你以此法重铸了：两张牌，你可以令一名角色回复1点体力；三张牌，你可以对一名角色造成1点伤害。',
             minihurenyou: '仁悠',
             minihurenyou_info: `每回合限三次，当你造成伤害后，你可以获得手牌不少于你的一名其他角色一张手牌，并令一名角色将手牌弃至全场最少。然后若你拥有${get.poptip({
                 id: 'characterx_Mhu_sunluban',
