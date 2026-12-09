@@ -64,7 +64,7 @@ const packs = function () {
                 wechat_zhi_sui: ['zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi: ['xiahouhui', 'liubiao', 'caozhi', 'old_yuanshu', 'caopi', 'liubei', 'yuanshu', 'yanghu', 'jiaxu'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi: ['xiahouhui', 'liubiao', 'caozhi', 'old_yuanshu', 'caopi', 'liubei', 'yuanshu', 'yanghu', 'jiangwei'].map(i => `wechat_zhi_${i}`),
                 wechat_shengzhiyifa: ['shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
@@ -310,7 +310,7 @@ const packs = function () {
             wechat_zhi_liubiao: ['male', 'qun', 3, ['wechatguanji', 'wechatxiyang']],
             wechat_zhi_zhushixing: ['male', 'wei', 4, ['wechatxunjing', 'wechatqiusuo']],
             wechat_zhi_yanghu: ['male', 'wei', 4, ['wechatsuigong', 'wechatyuansi', 'wechatyilve']],
-            wechat_zhi_jiaxu: ['male', 'qun', 3, ['wechatruping', 'wechatjueyi']],
+            wechat_zhi_jiangwei: ['male', 'shu', 4, ['wechatruping', 'wechatjueyi']],
             wechat_zhi_xiahouhui: ['female', 'wei', 3, ['wechatjieqing', 'wechatxhhxiangzhi', 'wechatzheyuan'], ['name:夏侯|徽']],
             wechat_hua_zhenji: ['female', 'wei', 3, ['wechatyishuang', 'wechatsanzui', 'wechatfuyu'], ['name:甄|宓']],
             //限时武将
@@ -23368,7 +23368,7 @@ const packs = function () {
                     },
                 },
             },
-            //志贾诩
+            // 志姜维
             wechatruping: {
                 audio: 'ext:活动武将/audio/skill:2',
                 trigger: {
@@ -23617,6 +23617,7 @@ const packs = function () {
                 },
             },
             wechatxhhxiangzhi: {
+                audio: 'ext:活动武将/audio/skill:2',
                 trigger: { global: 'roundStart' },
                 filter(event, player) {
                     return game.hasPlayer(current => current.hasCards('h'));
@@ -25147,7 +25148,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:2',
                 enable: 'phaseUse',
                 filter(event, player) {
-                    return [1, 2, 3].filter(num => !player.getStorage('wechatsanzui').includes(num) && player.getHp() !== num);
+                    return [1, 2, 3].some(num => !player.getStorage('wechatsanzui').includes(num) && player.getHp() !== num);
                 },
                 usable: 1,
                 chooseButton: {
@@ -25181,6 +25182,7 @@ const packs = function () {
                 },
                 ai: {
                     order(item, player) {
+                        player = player || get.player();
                         const hp = player.getHp();
                         if ([1, 2, 3].some(num => {
                             if (player.getStorage('wechatsanzui').includes(num) || player.getHp() == num) return false;
@@ -25227,7 +25229,7 @@ const packs = function () {
                             }, true).set('direct', true).forResult();
                             if (result?.bool) {
                                 const card = { name: result.links[0][2], isCard: true, nature: result.links[0][3] };
-                                await player.chooseUseTarget(card, false);
+                                await player.chooseUseTarget(card, true, false);
                             }
                         },
                     },
@@ -25282,7 +25284,13 @@ const packs = function () {
                         selectCard: -1,
                         async content(event, trigger, player) {
                             const { link } = get.info('wechatsanzui_backup');
-                            player.setStorage('wechatsanzui', link, true);
+                            player.markAuto('wechatsanzui', [link]);
+                            const delt = player.getHp() - link;
+                            if (delt != 0) {
+                                const next = player.changeHp(-delt);
+                                next._triggered = null;
+                                await next;
+                            }
                             const color = get.hpColor(player);
                             await lib.skill.wechatsanzui.colors[color].content(player);
                         }
@@ -25357,7 +25365,7 @@ const packs = function () {
                     let str = `取消你为${get.translation(event.card)}的目标。`;
                     const colors = ['green', 'yellow', 'red'].filter(color => !player.getStorage('wechatsanzui_record').includes(color) && lib.skill.wechatsanzui.colors[color].filter(player));
                     if (colors.length) {
-                        str += `然后你可以${colors.map(color => [color, lib.skill.wechatsanzui.colors[color].intro]).join('或')}。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得一张非伤害牌。`;
+                        str += `然后你可以${colors.map(color => lib.skill.wechatsanzui.colors[color].intro).join('或')}。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得一张非伤害牌。`;
                     }
                     return str;
                 },
@@ -25375,11 +25383,11 @@ const packs = function () {
                     const colors = ['green', 'yellow', 'red'].filter(color => !player.getStorage('wechatsanzui_record').includes(color) && lib.skill.wechatsanzui.colors[color].filter(player));
                     if (!colors.length) return;
                     const list = colors.map(color => [color, lib.skill.wechatsanzui.colors[color].intro]);
-                    const result = await player.chooseButton(['弗御：请选择一项执行', [colors, 'vcard']]).set('ai', button => {
+                    const result = await player.chooseButton(['弗御：请选择一项执行', [list, 'textbutton']], true).set('ai', button => {
                         const player = get.player();
                         const color = button.link;
                         return lib.skill.wechatsanzui.colors[color].ai_effect(player);
-                    }, true).set('direct', true).forResult();
+                    }).set('direct', true).forResult();
                     if (result?.bool) {
                         const color = result.links[0];
                         await lib.skill.wechatsanzui.colors[color].content(player);
@@ -26746,7 +26754,7 @@ const packs = function () {
             wechatjueshi_info: '一名角色的回合开始时，你可进行一次判定。若判定结果为【杀】，你获得之，且本回合结束时你可以执行一个额外回合并失去此技能。',
             wechatxuechou: '血仇',
             wechatxuechou_info: '锁定技，其他角色因你使用的【杀】进入濒死状态时，若你本局游戏至少已对其造成过X点伤害，则除其以外的角色不能对其使用【桃】（X为其体力上限）。',
-            wechat_zhi_jiaxu: '志贾诩',
+            wechat_zhi_jiangwei: '志姜维',
             wechatruping: '入枰',
             wechatruping_info: '锁定技。①游戏开始时，你令自己和两名其他角色获得1枚“入枰”标记。②拥有“入枰”标记的角色使用【杀】只能选择彼此为目标，直到其他拥有“入枰”标记的角色全部死亡或直到你杀死一名角色。③当拥有“入枰”标记的角色杀死彼此后，你令一名角色摸两张牌并回复1点体力。',
             wechatjueyi: '绝弈',
@@ -26815,7 +26823,7 @@ const packs = function () {
             wechatsanzui: '三醉',
             wechatsanzui_info: '出牌阶段限一次或当你受到伤害后，你可以将体力值调整至1-3中的本局未选择的一个值，然后你可以根据你的勾玉颜色执行对应项：绿色，你摸三张牌；黄色，视为使用一张手牌中的基本牌或普通锦囊牌（无次数限制）；红色，令当前手牌中的【杀】不计入手牌上限且可以当作【杀】或【闪】使用。',
             wechatfuyu: '弗御',
-            wechatfuyu_info: `当你使用非转化且非虚拟牌指定自己为唯一目标时，你可以取消之，然后你执行${get.poptip('wechatsanzui')}中本回合未执行过的一项。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得一张非伤害牌。`,
+            wechatfuyu_info: `当你使用非转化且非虚拟的牌指定自己为唯一目标时，你可以取消之，然后你执行${get.poptip('wechatsanzui')}中本回合未执行过的一项。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得一张非伤害牌。`,
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',
@@ -27137,6 +27145,27 @@ const packs = function () {
             '#ext:活动武将/audio/skill/wechatfengmo1': '小看铠甲的力量，只会自取灭亡。',
             '#ext:活动武将/audio/skill/wechatfengmo2': '斩邪除怪，熔于烈焰，消于晨曦。',
             '#ext:活动武将/audio/die/wechat_yanlongxia:die': '火焰，不会熄灭。',
+            '#ext:活动武将/audio/skill/wechatjieqing1': '此情不可终，当竭心系之。',
+            '#ext:活动武将/audio/skill/wechatjieqing2': '共育五女，朝夕心同。',
+            '#ext:活动武将/audio/skill/wechatxhhxiangzhi1': '夫妻同荣，凡事自是共谋。',
+            '#ext:活动武将/audio/skill/wechatxhhxiangzhi2': '妾亦有识，可否为君一用？',
+            '#ext:活动武将/audio/skill/wechatzheyuan1': '妾为夏侯女，亦为司马族人。',
+            '#ext:活动武将/audio/skill/wechatzheyuan2': '夫妻同心数载，岂料渐行渐离。',
+            '#ext:活动武将/audio/die/wechat_zhi_xiahouhui:die': '妾盼此病得愈，再助君谋……',
+            '#ext:活动武将/audio/skill/wechatmingdian1': '笔落盛世定，文成即吾名。',
+            '#ext:活动武将/audio/skill/wechatmingdian2': '建安风骨在，吾文自千秋。',
+            '#ext:活动武将/audio/skill/wechatmaizhi1': '受禅代汉，开大魏之基业。',
+            '#ext:活动武将/audio/skill/wechatmaizhi2': '汉祚已终，天命实在吾曹。',
+            '#ext:活动武将/audio/skill/wechatweizhu1': '子建文才冠世，然非帝王之器。',
+            '#ext:活动武将/audio/skill/wechatweizhu2': '子建之才虽盛，然治国非诗文可成。',
+            '#ext:活动武将/audio/die/wechat_zhi_caopi:die': '再给朕……取一串葡萄……',
+            '#ext:活动武将/audio/skill/wechatyishuang1': '万花低眉处，吾心不肯垂。',
+            '#ext:活动武将/audio/skill/wechatyishuang2': '霜浓色暖，谁言花无骨。',
+            '#ext:活动武将/audio/skill/wechatsanzui1': '朝白暮红，我自流转，何须西风。',
+            '#ext:活动武将/audio/skill/wechatsanzui2': '色随流光转，花比人先醉。',
+            '#ext:活动武将/audio/skill/wechatfuyu1': '脂粉由人，颜色由己，明镜不为他人妆。',
+            '#ext:活动武将/audio/skill/wechatfuyu2': '清姿天成，何劳人间一笔。',
+            '#ext:活动武将/audio/die/wechat_hua_zhenji:die': '风来花落尽，终未开至浓……',
         },
     };
     WeChatkill_sight();//加载欢杀界面逻辑
