@@ -41203,6 +41203,7 @@ const packs = function () {
             },
             minimiaoxiahui: {
                 audio: 'ext:活动武将/audio/skill:2',
+
             },
             //念
             mininiandingluan: {
@@ -60003,6 +60004,7 @@ const packs = function () {
                         trigger: { player: ['drawBegin', 'gainAfter'] },
                         filter(event, player) {
                             if (event.name == 'draw') return event.getParent().card?.storage?.minihuyingning;
+                            if (!game.hasPlayer(current => current != player)) return false;
                             if (!event.getParent(2).card?.storage?.minihuyingning) return false;
                             return player.getHistory('gain', evt => evt.getParent(2).card?.storage?.minihuyingning).reduce((num, evt) => num + evt.cards.map(card => get.suit(card)).toUniqued().length, 0) > 3;
                         },
@@ -60010,19 +60012,16 @@ const packs = function () {
                         locked: false,
                         async content(event, trigger, player) {
                             if (trigger.name == 'draw') trigger.num++;
-                            else {
-                                if (game.hasPlayer(current => current != player)) {
-                                    const result = await player.chooseTarget('嘤咛：令你和一名其他角色的非锁定技本回合失效', lib.filter.notMe, true).set('ai', target => {
-                                        const player = get.player();
-                                        return -get.attitude(player, target);
-                                    }).forResult();
-                                    if (result?.targets?.length) {
-                                        const target = result.targets[0];
-                                        player.line(target, 'green');
-                                        player.addTempSkill('fengyin');
-                                        target.addTempSkill('fengyin');
-                                    }
-                                } else player.addTempSkill('fengyin');
+                            else if (game.hasPlayer(current => current != player)) {
+                                const result = await player.chooseTarget('嘤咛：令一名其他角色的非锁定技本回合失效', lib.filter.notMe, true).set('ai', target => {
+                                    const player = get.player();
+                                    return -get.attitude(player, target);
+                                }).forResult();
+                                if (result?.targets?.length) {
+                                    const target = result.targets[0];
+                                    player.line(target, 'green');
+                                    target.addTempSkill('fengyin');
+                                }
                             }
                         },
                     },
@@ -62955,7 +62954,7 @@ const packs = function () {
                 return `出牌阶段限一次。你可以将任意张花色相同的${suits}牌当结算等量次的【顺手牵羊】使用，你以此此法获得的牌不计入你的手牌上限，且当失去最后一张以此法获得的牌后，你回复1点体力或令本技能本阶段发动次数+1。`;
             })(),
             minihuyingning: '嘤咛',
-            minihuyingning_info: `①出牌阶段限三次，你可以将两张花色或类别相同的牌当【无中生有】使用。本回合以此法获得四种花色的牌后，令你和一名其他角色的非锁定技本回合失效。②你的【无中生有】摸牌数+1。`,
+            minihuyingning_info: `①出牌阶段限三次，你可以将两张花色或类别相同的牌当【无中生有】使用。本回合你以此法获得四种花色的牌后，你令一名其他角色的非锁定技本回合失效。②你的【无中生有】摸牌数+1。`,
             minihuzhanghu: '仗虎',
             minihuzhanghu_info: `当你受到伤害后，你可以摸一张牌，然后你可以交给一名其他角色任意张手牌，并将手牌摸至全场最多（最多摸至五张）。然后若你拥有${get.poptip({
                 id: 'characterx_Mhu_sunluyu',
