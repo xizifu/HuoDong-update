@@ -3598,6 +3598,7 @@ const packs = function () {
                         },
                         forced: true,
                         async content(event, trigger, player) {
+                            if (!game.hasPlayer(current => current !== player && !current.isLinked())) return;
                             let result = await player.chooseTarget({
                                 prompt: '结营：请选择横置的目标',
                                 forced: true,
@@ -3682,7 +3683,7 @@ const packs = function () {
                 },
                 preHidden: true,
                 async cost(event, trigger, player) {
-                    const next = player.chooseToDiscard('he', get.prompt2(event.skill, trigger.player));
+                    const next = player.chooseToDiscard('he', get.prompt2(event.skill, trigger.player), 'chooseonly');
                     const check = lib.skill[event.skill].checkx(trigger, player);
                     next.set('ai', card => _status.event.goon ? (8 - get.value(card)) : 0);
                     next.set('goon', check);
@@ -3690,6 +3691,7 @@ const packs = function () {
                     event.result = await next.forResult();
                 },
                 async content(event, trigger, player) {
+                    await player.discard(event.cards);
                     const target = trigger.player, source = trigger.source;
                     const result = await target.judge().forResult();
                     if (!result?.suit) return;
@@ -4475,6 +4477,7 @@ const packs = function () {
                         },
                         forced: true,
                         async content(event, trigger, player) {
+                            if (!player.hasExpansions(event.name)) return;
                             const result = await player.chooseButton({
                                 createDialog: [
                                     `${get.translation(event.name)}：获得一张“刀”，令对${get.translation(trigger.player)}造成的伤害+1`,
@@ -4697,12 +4700,9 @@ const packs = function () {
             //公孙瓒
             mpqiaomeng: {
                 audio: 'qiaomeng',
-                trigger: {
-                    player: 'useCardToPlayered',
-                    source: 'damageSource',
-                },
+                trigger: { player: 'useCardToPlayered' },
                 filter(event, player) {
-                    if (!event.isFirstTarget || !event.target.hasCard(card => {
+                    if (!event.isFirstTarget || event.targets.length != 1 || !event.target.hasCard(card => {
                         const subtype = get.subtype(card);
                         return lib.filter[`canBe${(subtype == 'equip3' || subtype == 'equip4' || subtype == 'equip6') ? 'Gained' : 'Discarded'}`](card, player, event.target);
                     }, 'e')) return false;
@@ -5070,7 +5070,7 @@ const packs = function () {
             mpluanzhan_info: '你使用【杀】或黑色普通锦囊牌指定目标后，你获得1枚“乱战”标记，然后令所有手牌数小于你拥有的“乱战”标记数的角色不可响应此牌；当你造成伤害后，你移去1枚“乱战”标记并摸一张牌。',
             mp_re_gongsunzan: '新一将公孙瓒',
             mpqiaomeng: '趫猛',
-            mpqiaomeng_info: '当你使用黑色【杀】指定唯一目标后，你可以弃置其装备区域的一张牌，若此牌为坐骑牌，则改为你获得之。',
+            mpqiaomeng_info: '当你使用黑色【杀】指定唯一目标后，你可以弃置其装备区内的一张牌，若此牌为坐骑牌，则改为你获得之。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/mp1': '',

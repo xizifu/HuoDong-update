@@ -25258,7 +25258,7 @@ const packs = function () {
                         audio: 'wechatsanzui',
                         trigger: { player: 'damageEnd' },
                         filter(event, player) {
-                            return [1, 2, 3].filter(num => !player.getStorage('wechatsanzui').includes(num) && player.getHp() !== num);
+                            return [1, 2, 3].some(num => !player.getStorage('wechatsanzui').includes(num) && player.getHp() !== num);
                         },
                         direct: true,
                         async content(event, trigger, player) {
