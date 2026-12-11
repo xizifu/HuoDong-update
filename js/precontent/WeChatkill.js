@@ -61,10 +61,10 @@ const packs = function () {
                 wechat_zhiyin_quan: ['caorui', 'sunquan', 'simayi', 'yuanshu', 'zhugeke', 'guohuanghou', 'caopi', 'dongzhuo', 'hetaihou', 'liubei', 'yuanshao', 'caocao'].map(i => `wechat_zhiyin_${i}`),
                 wechat_zhiyin_cai: ['qinmi', 'caiwenji', 'huangyueying', 'xiaoqiao', 'bulianshi', 'diaochan', 'xinxianying', 'kongrong', 'zhangchunhua', 'caozhi', 'zhenji', 'daqiao'].map(i => `wechat_zhiyin_${i}`),
                 wechat_zhiyin: ['chengong', 'simazhao', 'wangyuanji', 'lvmeng', 'pangtong', 'zhaoe'].map(i => `wechat_zhiyin_${i}`),
-                wechat_zhi_sui: ['zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi_sui: ['caopi', 'zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi_han: ['fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi: ['xiahouhui', 'liubiao', 'caozhi', 'old_yuanshu', 'caopi', 'liubei', 'yuanshu', 'yanghu', 'jiangwei'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi_han: ['xiahouhui', 'fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei'].map(i => `wechat_zhi_${i}`),
                 wechat_shengzhiyifa: ['lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
