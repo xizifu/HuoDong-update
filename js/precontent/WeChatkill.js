@@ -24556,9 +24556,8 @@ const packs = function () {
                     for (const target of event.targets.sortBySeat()) {
                         if (!target.isIn()) continue;
                         const num = get.info(event.name).getNum(player);
-                        const result = await target.chooseToGive(player, 'he', [num, num + 1], true, 'allowChooseAll').set('ai', button => {
+                        const result = await target.chooseToGive(player, 'he', [num, num + 1], true, 'allowChooseAll').set('ai', card => {
                             const { player, target, numx } = get.event();
-                            const card = button.link;
                             const att = get.attitude(player, target);
                             if (att > 0) return get.value(card);
                             if (ui.selected.cards.length > numx - 1) return 0;
@@ -24890,7 +24889,7 @@ const packs = function () {
                         const next = player.chooseTarget(lib.filter.notMe).set('ai', target => {
                             const { player, cards } = get.event();
                             let att = get.attitude(player, target);
-                            if (cards.length = 1 && cards[0].name === 'du') return -att;
+                            if (cards.length == 1 && cards[0].name === 'du') return -att;
                             if (att < 3) return 0;
                             if (target.hasSkillTag('nogain')) att /= 10;
                             return att / (1 + get.distance(player, target, 'absolute'));
@@ -24915,7 +24914,7 @@ const packs = function () {
                 },
                 ai: {
                     order(item, player) {
-                        const hs = pplayer.getCards('h');
+                        const hs = player.getCards('h');
                         const num = lib.suits.filter(suit => player.hasCards('h', card => get.suit(card) == suit)).length;
                         const num2 = hs.length - num;
                         if (num2 == 0) return 0;
