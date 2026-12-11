@@ -65,7 +65,7 @@ const packs = function () {
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi: ['xiahouhui', 'liubiao', 'caozhi', 'old_yuanshu', 'caopi', 'liubei', 'yuanshu', 'yanghu', 'jiangwei'].map(i => `wechat_zhi_${i}`),
-                wechat_shengzhiyifa: ['shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
+                wechat_shengzhiyifa: ['lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
         },
@@ -14440,7 +14440,7 @@ const packs = function () {
                         async content(event, trigger, player) {
                             player.changeZhuanhuanji('wechatxiaoshao');
                             if (player.getStat('skill').wechatxiaoshao) delete player.getStat('skill').wechatxiaoshao;
-                            game.log(player, '转换了', '#g【萧韶】', '的韵律');
+                            game.log(player, '转换了', '#g【箫韶】', '的韵律');
                         },
                     },
                     kanpo: {
@@ -14665,6 +14665,9 @@ const packs = function () {
                 },
                 position: 'hes',
                 filterCard: { suit: 'diamond' },
+                async precontent(event, trigger, player) {
+                    event.getParent().addCount = false;
+                },
                 ai: {
                     respondSha: true,
                     skillTagFilter(player, tag, arg) {
@@ -26405,7 +26408,7 @@ const packs = function () {
             wechattscjizhi: '赍志',
             wechattscjizhi_info: '①每轮每名角色限一次。当你使用【杀】或【决斗】造成伤害后，你可以令一名角色于其下个摸牌阶段的额定摸牌数和出牌阶段使用【杀】的次数上限+2。②当你死亡后，你可以令一名其他角色获得〖赍志〗。',
             wechat_zhiyin_diaochan: '极貂蝉',
-            wechatxiaoshao: '萧韶',
+            wechatxiaoshao: '箫韶',
             wechatxiaoshao_info: `${get.poptip('rule_yunlvSkill')}。出牌阶段限一次，你可以：平：弃置一名角色一张牌，然后其视为一张无距离和次数限制的【杀】，且其以此法使用的【杀】指定你为目标时，你可以为此牌指定一个额外目标；仄：令一名角色摸一张牌，然后其本回合内使用的下一张牌无效。转韵：出牌阶段有角色使用【酒】结算结束后。`,
             wechatxianshang: '献觞',
             wechatxianshang_info: '出牌阶段，若场上没有处于【酒】状态的角色，你可以弃置X张牌并选择一名角色（X为本阶段此技能发动的次数），你摸一张牌并令其视为使用一张无次数限制的【酒】。',
@@ -27165,6 +27168,29 @@ const packs = function () {
             '#ext:活动武将/audio/skill/wechatfuyu1': '脂粉由人，颜色由己，明镜不为他人妆。',
             '#ext:活动武将/audio/skill/wechatfuyu2': '清姿天成，何劳人间一笔。',
             '#ext:活动武将/audio/die/wechat_hua_zhenji:die': '风来花落尽，终未开至浓……',
+            '#ext:活动武将/audio/skill/wechatyishuang2': '霜浓色暖，谁言花无骨。',
+            '#ext:活动武将/audio/skill/wechatyanzheng1': '代君不可以不言戚，主国不可以不惧。',
+            '#ext:活动武将/audio/skill/wechatyanzheng2': '太子主国社稷，宜戚而喜，其不昌乎？',
+            '#ext:活动武将/audio/skill/wechatgaojie1': '幸吾早识此祸，不致家国有危。',
+            '#ext:活动武将/audio/skill/wechatgaojie2': '入则致孝于内，出则致节于国。',
+            '#ext:活动武将/audio/die/wechat_zhiyin_xinxianying:die': '吾死后，望万事皆简，以持家道。',
+            '#ext:活动武将/audio/skill/wechatfuyin1': '覆掌拨云雨，天日亦可移。',
+            '#ext:活动武将/audio/skill/wechatfuyin2': '云雾笼寒水，烟霞蔽重霄。',
+            '#ext:活动武将/audio/skill/wechatqiangji1': '兰芷变而不芳，荃蕙化而为茅。',
+            '#ext:活动武将/audio/skill/wechatqiangji2': '中冓之言，不可道也。',
+            '#ext:活动武将/audio/die/wechat_zhiyin_hetaihou:die': '云绰何处去，金殿几时还。',
+            '#ext:活动武将/audio/skill/wechatxiaoshao1': '箫韶九成，有凤来仪。',
+            '#ext:活动武将/audio/skill/wechatxiaoshao2': '箫弄凤鸣，凄凄断肠。',
+            '#ext:活动武将/audio/skill/wechatxianshang1': '若为汉家大义，小女何妨多饮几杯。',
+            '#ext:活动武将/audio/skill/wechatxianshang2': '饮罢此杯，小女再为太师助兴。',
+            '#ext:活动武将/audio/skill/wechataoyan1': '祈月拜天，只求父亲功成。',
+            '#ext:活动武将/audio/skill/wechataoyan2': '天不弃大汉，小女愿舍身除贼。',
+            '#ext:活动武将/audio/die/wechat_zhiyin_diaochan:die': '妾身飘零，终得归去。',
+            '#ext:活动武将/audio/skill/wechatshoudi1': '这天下，都将是西凉铁骑的猎场！',
+            '#ext:活动武将/audio/skill/wechatshoudi2': '破阵杀贼，亦如狩兔射雉耳。',
+            '#ext:活动武将/audio/skill/wechatchenglie1': '我的武艺，兄长亦要让三分。',
+            '#ext:活动武将/audio/skill/wechatchenglie2': '九州四方，岂有我不可去之处？',
+            '#ext:活动武将/audio/die/wechat_zhiyin_mayunlu:die': '还望兄长，得雪父仇……',
         },
     };
     WeChatkill_sight();//加载欢杀界面逻辑

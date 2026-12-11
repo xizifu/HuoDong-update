@@ -833,6 +833,10 @@
             "size": 23969
         },
         {
+            "path": "audio/die/wechat_zhiyin_diaochan.mp3",
+            "size": 18954
+        },
+        {
             "path": "audio/die/wechat_zhiyin_dongzhuo.mp3",
             "size": 23760
         },
@@ -843,6 +847,10 @@
         {
             "path": "audio/die/wechat_zhiyin_guojia.mp3",
             "size": 20399
+        },
+        {
+            "path": "audio/die/wechat_zhiyin_hetaihou.mp3",
+            "size": 21148
         },
         {
             "path": "audio/die/wechat_zhiyin_huangyueying.mp3",
@@ -877,6 +885,10 @@
             "size": 14043
         },
         {
+            "path": "audio/die/wechat_zhiyin_mayunlu.mp3",
+            "size": 17282
+        },
+        {
             "path": "audio/die/wechat_zhiyin_simayi.mp3",
             "size": 24074
         },
@@ -903,6 +915,10 @@
         {
             "path": "audio/die/wechat_zhiyin_xiaoqiao.mp3",
             "size": 15252
+        },
+        {
+            "path": "audio/die/wechat_zhiyin_xinxianying.mp3",
+            "size": 20834
         },
         {
             "path": "audio/die/wechat_zhiyin_xunyou.mp3",
@@ -4225,6 +4241,14 @@
             "size": 14774
         },
         {
+            "path": "audio/skill/wechataoyan1.mp3",
+            "size": 17491
+        },
+        {
+            "path": "audio/skill/wechataoyan2.mp3",
+            "size": 21879
+        },
+        {
             "path": "audio/skill/wechatbeijia1.mp3",
             "size": 31179
         },
@@ -4271,6 +4295,14 @@
         {
             "path": "audio/skill/wechatchengfan_wechat_zhi_sunquan_shadow2.mp3",
             "size": 22408
+        },
+        {
+            "path": "audio/skill/wechatchenglie1.mp3",
+            "size": 12266
+        },
+        {
+            "path": "audio/skill/wechatchenglie2.mp3",
+            "size": 12580
         },
         {
             "path": "audio/skill/wechatdahu1.mp3",
@@ -4369,12 +4401,28 @@
             "size": 15923
         },
         {
+            "path": "audio/skill/wechatfuyin1.mp3",
+            "size": 19163
+        },
+        {
+            "path": "audio/skill/wechatfuyin2.mp3",
+            "size": 19999
+        },
+        {
             "path": "audio/skill/wechatfuyu1.mp3",
             "size": 72672
         },
         {
             "path": "audio/skill/wechatfuyu2.mp3",
             "size": 65002
+        },
+        {
+            "path": "audio/skill/wechatgaojie1.mp3",
+            "size": 16655
+        },
+        {
+            "path": "audio/skill/wechatgaojie2.mp3",
+            "size": 19790
         },
         {
             "path": "audio/skill/wechatgemen1.mp3",
@@ -4737,6 +4785,14 @@
             "size": 12408
         },
         {
+            "path": "audio/skill/wechatqiangji1.mp3",
+            "size": 21461
+        },
+        {
+            "path": "audio/skill/wechatqiangji2.mp3",
+            "size": 12893
+        },
+        {
             "path": "audio/skill/wechatqianmou1.mp3",
             "size": 20062
         },
@@ -4903,6 +4959,14 @@
         {
             "path": "audio/skill/wechatshizhu2.mp3",
             "size": 12826
+        },
+        {
+            "path": "audio/skill/wechatshoudi1.mp3",
+            "size": 15192
+        },
+        {
+            "path": "audio/skill/wechatshoudi2.mp3",
+            "size": 13311
         },
         {
             "path": "audio/skill/wechatshutui1.mp3",
@@ -5105,6 +5169,14 @@
             "size": 18386
         },
         {
+            "path": "audio/skill/wechatxianshang1.mp3",
+            "size": 19685
+        },
+        {
+            "path": "audio/skill/wechatxianshang2.mp3",
+            "size": 17073
+        },
+        {
             "path": "audio/skill/wechatxianshi1.mp3",
             "size": 14184
         },
@@ -5119,6 +5191,14 @@
         {
             "path": "audio/skill/wechatxiaojie2.mp3",
             "size": 12684
+        },
+        {
+            "path": "audio/skill/wechatxiaoshao1.mp3",
+            "size": 16341
+        },
+        {
+            "path": "audio/skill/wechatxiaoshao2.mp3",
+            "size": 17177
         },
         {
             "path": "audio/skill/wechatxunjing1.mp3",
@@ -5151,6 +5231,14 @@
         {
             "path": "audio/skill/wechatyanshi2.mp3",
             "size": 21357
+        },
+        {
+            "path": "audio/skill/wechatyanzheng1.mp3",
+            "size": 20521
+        },
+        {
+            "path": "audio/skill/wechatyanzheng2.mp3",
+            "size": 23029
         },
         {
             "path": "audio/skill/wechatyihan1.mp3",
@@ -5443,6 +5531,10 @@
         {
             "path": "image/background/PPmake5.png",
             "size": 1195712
+        },
+        {
+            "path": "image/background/battlefield_changbanpo.jpg",
+            "size": 103462
         },
         {
             "path": "image/background/battlefield_dingjunshan.jpg",
@@ -9726,7 +9818,7 @@
         },
         {
             "path": "js/precontent/WeChatkill.js",
-            "size": 1633022
+            "size": 1635634
         },
         {
             "path": "js/precontent/WeChatkill_sight.js",
