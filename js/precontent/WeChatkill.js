@@ -25200,7 +25200,7 @@ const packs = function () {
                 intro: { content: '本局【三醉】已选择数字：$' },
                 colors: {
                     green: {
-                        intro: '摸三张牌',
+                        intro: '摸四张牌',
                         filter: () => true,
                         ai_effect(player) {
                             return get.effect(player, { name: 'draw' }, player, player) * 3;
@@ -25208,7 +25208,7 @@ const packs = function () {
                         async content(player) {
                             player.addTempSkill('wechatsanzui_record');
                             player.markAuto('wechatsanzui_record', ['green']);
-                            await player.draw(3);
+                            await player.draw(4);
                         },
                     },
                     yellow: {
@@ -25298,6 +25298,7 @@ const packs = function () {
                         }
                     },
                     effect: {
+                        charlotte: true,
                         mod: {
                             ignoredHandcard(card, player) {
                                 if (card.hasGaintag('wechatsanzui')) return true;
@@ -25367,7 +25368,7 @@ const packs = function () {
                     let str = `取消你为${get.translation(event.card)}的目标。`;
                     const colors = ['green', 'yellow', 'red'].filter(color => !player.getStorage('wechatsanzui_record').includes(color) && lib.skill.wechatsanzui.colors[color].filter(player));
                     if (colors.length) {
-                        str += `然后你可以${colors.map(color => lib.skill.wechatsanzui.colors[color].intro).join('或')}。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得一张非伤害牌。`;
+                        str += `然后你可以${colors.map(color => lib.skill.wechatsanzui.colors[color].intro).join('或')}。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得两张非伤害牌。`;
                     }
                     return str;
                 },
@@ -25394,8 +25395,13 @@ const packs = function () {
                         const color = result.links[0];
                         await lib.skill.wechatsanzui.colors[color].content(player);
                         if (get.hpColor(player) == color) {
-                            const card = get.cardPile(card => !get.is.damageCard(card));
-                            if (card) await player.gain(card, 'gain2');
+                            const cards = [];
+                            while (cards.length < 2) {
+                                const card = get.cardPile(card => !get.is.damageCard(card) && !cards.includes(card));
+                                if (card) cards.push(card);
+                                else break;
+                            }
+                            if (cards.length) await player.gain(cards, 'gain2');
                         }
                     }
                 },
@@ -26823,9 +26829,9 @@ const packs = function () {
             wechatyishuang: '宜霜',
             wechatyishuang_info: '结束阶段，你可以令任意名勾玉颜色与你相同的角色失去1点体力。',
             wechatsanzui: '三醉',
-            wechatsanzui_info: '出牌阶段限一次或当你受到伤害后，你可以将体力值调整至1-3中的本局未选择的一个值，然后你可以根据你的勾玉颜色执行对应项：绿色，你摸三张牌；黄色，视为使用一张手牌中的基本牌或普通锦囊牌（无次数限制）；红色，令当前手牌中的【杀】不计入手牌上限且可以当作【杀】或【闪】使用。',
+            wechatsanzui_info: '出牌阶段限一次或当你受到伤害后，你可以将体力值调整至1-3中的本局未选择的一个值，然后你可以根据你的勾玉颜色执行对应项：绿色，你摸四张牌；黄色，视为使用一张手牌中的基本牌或普通锦囊牌（无次数限制）；红色，令当前手牌中的【杀】不计入手牌上限且可以当作【杀】或【闪】使用。',
             wechatfuyu: '弗御',
-            wechatfuyu_info: `当你使用非转化且非虚拟的牌指定自己为唯一目标时，你可以取消之，然后你执行${get.poptip('wechatsanzui')}中本回合未执行过的一项。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得一张非伤害牌。`,
+            wechatfuyu_info: `当你使用非转化且非虚拟的牌指定自己为唯一目标时，你可以取消之，然后你执行${get.poptip('wechatsanzui')}中本回合未执行过的一项。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得两张非伤害牌。`,
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',

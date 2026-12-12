@@ -511,7 +511,7 @@ const packs = function () {
             Mbaby_dc_sp_zhurong: ['female', 'qun', 4, ['minimanhou', 'minitanluan'], ['name:null|null']],
             Mbaby_qiuliju: ['male', 'qun', 6, ['minikoulve', 'minisuiren'], ['name:null|null']],
             Mbaby_xingdaorong: ['male', 'qun', 6, ['minixuxie']],
-            Mbaby_star_zhangrang: ['male', 'qun', 6, ['miniduhai', 'minilingse']],
+            Mbaby_star_zhangrang: ['male', 'qun', 3, ['miniduhai', 'minilingse']],
             //神
             Mbaby_shen_zhugeliang: ['male', 'shen', 3, ['qixing', 'minikuangfeng', 'minidawu'], ['shu', 'name:诸葛|亮', 'clan:琅琊诸葛氏']],
             Mbaby_shen_lvbu: ['male', 'shen', 6, ['miniwuqian', 'minishenfen'], ['qun']],
@@ -63046,7 +63046,7 @@ const packs = function () {
                 id: 'mininianlifan_理烦',
                 name: '“理烦”',
                 info: '在规定时间内解开“烦”对应的绳索，解开所有绳索后或时间结束后，以解开的绳索对应的“烦”作为本次“理烦”结果：①贪：当其摸牌后，你摸一张牌；②嗔：当其每回合首次使用【杀】后，你可以使用一张【杀】；③痴：每回合限一次，当你成为【杀】或单体锦囊的目标时，你可以将此牌的目标改为其；④慢：当其每回合首次回复体力后，你回复1点体力；⑤疑：当你弃牌后，其随机弃置一张牌；⑥恶：当你每回合首次受到伤害后，其失去1点体力。',
-            })}。，然后你可以令一名角色获得本次梳理出的“烦”。②当有“烦”的角色死亡时，你可以转移其所有的“烦”至一名其他角色。`,
+            })}。然后你可以令一名角色获得本次梳理出的“烦”。②当有“烦”的角色死亡时，你可以转移其所有的“烦”至一名其他角色。`,
             mininianshucai: '疏财',
             mininianshucai_info: '出牌阶段限一次，你可以令至多三名其他角色各摸一张牌；然后当其下次使用牌后，你随机获得其一张牌且可以选择任意项：1.你随机弃置一张手牌；2.令其摸一张牌；2.你受到1点伤害；4.令其回复1点体力。',
             mininianying_Mnian_dongzhuo: '念影',
