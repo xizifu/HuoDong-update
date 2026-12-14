@@ -3346,7 +3346,7 @@ const packs = function () {
                 inherit: 'tianming',
                 check(event, player) {
                     const cards = player.getDiscardableCards(player, 'he');
-                    return cards.length !== 1 || !['shan', 'tao'].includes(get.name(card));
+                    return cards.length !== 1 || !['shan', 'tao'].includes(get.name(cards[0]));
                 },
                 async content(event, trigger, player) {
                     await player.chooseToDiscard('he', true);
@@ -4079,7 +4079,7 @@ const packs = function () {
                 trigger: { global: 'cardsDiscardAfter' },
                 filter(event, player) {
                     if (!event.cards.someInD('d') || _status.currentPhase === player) return false;
-                    if (!game.hasPlayer(target => target.cuntCards('h') > player.cuntCards('h'))) return false;
+                    if (!game.hasPlayer(target => target.countCards('h') > player.countCards('h'))) return false;
                     const evt = event.getParent();
                     if (evt.name !== 'orderingDiscard') return false;
                     const evtx = (evt.relatedEvent || evt.getParent());
@@ -4092,7 +4092,7 @@ const packs = function () {
                         prompt: get.prompt(event.skill),
                         prompt2: `将${get.translation(cards)}交给一名手牌数大于你的角色`,
                         filterTarget(card, player, target) {
-                            return target.cuntCards('h') > player.cuntCards('h');
+                            return target.countCards('h') > player.countCards('h');
                         },
                         ai(target) {
                             const { player, sha, wuxie } = get.event();
