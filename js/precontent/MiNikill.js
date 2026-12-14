@@ -21,6 +21,7 @@ const packs = function () {
                     ...['zhanggong', 'caochong', 'liaohua', 'sundeng', 'zhangchunhua', 'gongsunyuan', 'caorui', 'chengong', 'fazheng', 'xusheng', 'taishici', 'dianwei', 'huangyueying', 'gongsunzan', 'tadun', 'menghuo', 'jiaxu', 'luxun', 'masu', 'zhangjiao', 'zhouyu', 'sunce', 'caifuren', 'liubiao', 'weiyan', 'guohuai', 'lvbu', 'huatuo', 'pangde', 'zhugeliang', 'guojia', 'simayi', 'lvmeng', 'sunshangxiang', 'zhenji', 'diaochan', 'daqiao', 'ganning', 'huanggai', 'xiahoudun', 'xuzhu', 'zhangliao', 'sunquan', 'caocao', 'liubei', 'guanyu', 'zhangfei', 'zhaoyun', 'machao', 'huangzhong'].map(i => `re_${i}`),
                     ...['liru', 'wangyi', 'xunyu', 'liushan', 'caiwenji', 'wuguotai', 'yanwen', 'dongzhuo', 'sunjian', 'zhurong', 'lusu', 'xiahouyuan', 'pangtong', 'xiaoqiao'].map(i => `ol_${i}`),
                     ...['xusheng', 'yuanshao', 'gaoshun'].map(i => `xin_${i}`),
+                    ...['jiling'].map(i => `tw_${i}`),
                     ...['mb_guanyinping', 'yl_yuanshu', 'dingfeng', 'sunqian', 'wangji', 'zhoutai', 'caoren', 'sb_huaxiong'],
                 ].map(i => `Mbaby_${i}`),
                 MiNi_sp: [
@@ -512,6 +513,7 @@ const packs = function () {
             Mbaby_qiuliju: ['male', 'qun', 6, ['minikoulve', 'minisuiren'], ['name:null|null']],
             Mbaby_xingdaorong: ['male', 'qun', 6, ['minixuxie']],
             Mbaby_star_zhangrang: ['male', 'qun', 3, ['miniduhai', 'minilingse']],
+            Mbaby_tw_jiling: ['male', 'qun', 4, ['minireshuangren'], ['character:Mbaby_jiling']],
             //神
             Mbaby_shen_zhugeliang: ['male', 'shen', 3, ['qixing', 'minikuangfeng', 'minidawu'], ['shu', 'name:诸葛|亮', 'clan:琅琊诸葛氏']],
             Mbaby_shen_lvbu: ['male', 'shen', 6, ['miniwuqian', 'minishenfen'], ['qun']],
@@ -35144,6 +35146,80 @@ const packs = function () {
                     }
                 },
             },
+            // 界纪灵
+            minireshuangren: {
+                audio: 'shuangren',
+                trigger: { player: 'phaseUseBegin' },
+                filter(event, player, name) {
+                    return game.hasPlayer(current => player.canCompare(current));
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget({
+                        prompt: get.prompt(event.skill),
+                        prompt2: '与一名角色拼点，若你：赢，你可以视为对至多两名至其的距离不大于1的角色各使用一张【杀】；没赢，没赢，你随机重铸手牌中的一张【杀】',
+                        filterTarget: (card, player, target) => player.canCompare(target),
+                        ai: target => {
+                            const player = get.player();
+                            return -get.attitude(player, target);
+                        },
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const target = event.targets[0];
+                    let result = await player.chooseToCompare(target).forResult();
+                    if (result?.bool) {
+                        const card = get.autoViewAs({ name: 'sha', isCard: true });
+                        const targets = game.filterPlayer(current => player.canUse(card, current, false, false) && get.distance(current, target) <= 1);
+                        if (!targets.length) return;
+                        result = await player.chooseTarget({
+                            selectTarget: [1, 2],
+                            prompt: `你可以视为对至多两名至${get.translation(target)}的距离不大于1的角色各使用一张【杀】`,
+                            filterTarget: (card, player, target) => {
+                                return get.event().targets.includes(target);
+                            },
+                            targets,
+                            ai: target => {
+                                const player = get.player();
+                                return get.effect(target, { name: 'sha' }, player, player);
+                            },
+                        }).forResult();
+                        if (!result?.bool) return;
+                        const targetsx = result.targets.sortBySeat();
+                        for (const current of targetsx) {
+                            if (player.canUse(card, current, false, false)) await player.useCard({
+                                card,
+                                targets: [current],
+                                addCount: false,
+                            });
+                        }
+                    } else {
+                        const cards = player.getCards('h', card => get.name(card) == 'sha' && player.canRecast(card));
+                        if (cards.length) await player.recast(cards.randomGet());
+                    }
+                },
+                group: 'minireshuangren_end',
+                subSkill: {
+                    end: {
+                        audio: 'shuangren',
+                        trigger: { global: 'phaseUseEnd' },
+                        filter(event, player, name) {
+                            return !game.hasPlayer2(current => current.hasHistory('damage', evt => {
+                                return evt.card?.name === 'sha';
+                            }));
+                        },
+                        forced: true,
+                        locked: false,
+                        async content(event, trigger, player) {
+                            await player.draw(2);
+                            const target = _status.currentPhase;
+                            if (target?.isIn() && player.canCompare(target)) {
+                                const result = await player.chooseBool(get.prompt(event.name, target), `你可以与其拼点，若你：赢，你可以视为对至多两名至其的距离不大于1的角色各使用一张【杀】；没赢，没赢，你随机重铸手牌中的一张【杀】`).set('choice', get.attitude(player, target) <= 0).forResult();
+                                if (result?.bool) await player.useResult({ targets: [target], skill: 'minireshuangren' }, event);
+                            }
+                        },
+                    },
+                },
+            },
             //神
             miniwuqian: {
                 derivation: 'wushuang',
@@ -62180,6 +62256,7 @@ const packs = function () {
             Mbaby_qiuliju: '欢杀丘力居',
             Mbaby_xingdaorong: '欢杀邢道荣',
             Mbaby_star_zhangrang: '欢杀星张让',
+            Mbaby_tw_jiling: '欢杀界纪灵',
             miniweidi: '伪帝',
             miniweidi_info: '弃牌阶段结束时，你可以将其中一张弃置的牌交给一名其他角色。',
             minimingce: '明策',
@@ -62658,6 +62735,8 @@ const packs = function () {
             miniduhai_info: '当你成为其他角色使用牌的目标后，你可以选择一种花色，然后令其获得此花色的“蠹”。其回合结束时，若其手牌中有与“蠹”花色相同的牌，则其失去对应花色数点体力，然后移去这些花色的“蠹”且你摸其剩余“蠹”数张牌。',
             minilingse: '令色',
             minilingse_info: '出牌阶段限一次，你可交给一名其他角色一张牌，然后随机获得该角色与此牌类型相同的三张牌，若你本次以此法获得的牌数小于3，则视为其对你使用一张【杀】 。若此【杀】造成伤害，则此技能视为未发动过。',
+            minireshuangren: '双刃',
+            minireshuangren_info: '①出牌阶段开始时，你可以与一名角色拼点。若你：赢，你可以视为对至多两名至其的距离不大于1的角色依次使用一张无距离和次数限制的【杀】；没赢，你随机重铸手牌中的一张【杀】。②一名角色的出牌阶段结束时，若本回合未造成过渠道为【杀】的伤害，你摸两张牌，然后你可以对当前角色发动〖双刃①〗。',
             //神
             Mbaby_shen_lvbu: '欢杀神吕布',
             Mbaby_shen_guanyu: '欢杀神关羽',
