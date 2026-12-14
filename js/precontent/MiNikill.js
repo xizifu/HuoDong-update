@@ -38,7 +38,7 @@ const packs = function () {
                     ...[],
                 ].map(i => `Mbaby_${i}`),
                 MiNi_starCharacter: [
-                    ...['zhangrang', 'zhangzhao', 'sunjian', 'dongzhuo', 'dingfeng', 'simayi', 'zhangchunhua', 'yuanshao', 'sunshangxiang', 'xunyu', 'yuanshu'].map(i => `star_${i}`),
+                    ...['taishici', 'zhangrang', 'zhangzhao', 'sunjian', 'dongzhuo', 'dingfeng', 'simayi', 'zhangchunhua', 'yuanshao', 'sunshangxiang', 'xunyu', 'yuanshu'].map(i => `star_${i}`),
                     ...['ganning'].map(i => `yj_${i}`),
                 ].map(i => `Mbaby_${i}`),
                 MiNi_yueCharacter: ['zhouyu', 'xiaoqiao', 'caiwenji', 'zhoufei', 'diaochan', 'daqiao'].map(i => `Mbaby_yue_${i}`),
@@ -373,6 +373,7 @@ const packs = function () {
             Mbaby_star_zhangzhao: ['male', 'wu', 3, ['starzhongyan', 'minijinglun']],
             Mbaby_yue_xiaoqiao: ['female', 'wu', 3, ['miniqiqin', 'dcweiwan'], ['name:桥|null']],
             Mbaby_yue_zhouyu: ['male', 'wu', 3, ['miniguyin', 'dcpinglu']],
+            Mbaby_star_taishici: ['male', 'wu', 4, ['ministarchongwei', 'minichongzu'], ['name:太史|慈']],
             //群
             Mbaby_gaoshun: ['male', 'qun', 4, ['minixianzhen', 'minijinjiu']],
             Mbaby_xin_gaoshun: ['male', 'qun', 4, ['minirexianzhen', 'minirejinjiu'], ['character:Mbaby_gaoshun']],
@@ -24594,6 +24595,144 @@ const packs = function () {
                             return player == me ? 0 : 1 + (typeof numx == 'function' ? numx(player) : numx);
                         };
                     } else await player.draw();
+                },
+            },
+            // 星太史慈
+            ministarchongwei: {
+                mod: {
+                    globalFrom(from, to, current) {
+                        const num = Math.max(0, 3 - from.countMark('ministarchongwei'));
+                        return current + num;
+                    },
+                },
+                audio: 'starchongwei',
+                trigger: { source: 'damageSource' },
+                forced: true,
+                async content(event, trigger, player) {
+                    player.addMark(event.name, 1, false);
+                    if (player.countMark(event.name) >= 3) {
+                        await player.recover(3);
+                        await player.draw(player.getHp());
+                        player.setStorage('minichongzu', true);
+                        game.log(player, '修改了', '#g【冲阻】');
+                        await player.removeSkills(event.name);
+                    }
+                },
+                onremove: true,
+                mark: true,
+                marktext: '围',
+                intro: {
+                    markcount(storage) {
+                        let num = 3;
+                        if (typeof storage == 'number') num -= storage;
+                        return Math.max(0, num);
+                    },
+                    content(storage, player) {
+                        let num = 3;
+                        if (typeof storage == 'number') num -= storage;
+                        num = Math.max(0, num);
+                        return `计算与其他角色的距离+${num}`;
+                    },
+                },
+                derivation: 'minichongzu_rewrite',
+            },
+            minichongzu: {
+                audio: 'starchongzu',
+                trigger: { player: 'useCardAfter' },
+                filter(event, player) {
+                    return event.targets?.some(target => target == player);
+                },
+                async cost(event, trigger, player) {
+                    let list = [
+                        ['limit', '你使用的下一张牌无距离次数限制'],
+                        ['draw', '摸两张牌，若你的手牌数大于体力值则此项本回合失效'],
+                        ['damage', '你下次使用牌指定其他角色为目标后，可对其中一名角色造成1点伤害'],
+                    ];
+                    if (!player.getStorage(event.skill, false)) list.splice(2);
+                    const result = await player.chooseButton([get.prompt(event.skill), [list, 'textbutton']]).set('filterButton', button => {
+                        const { link } = button,
+                            player = get.player();
+                        return link != 'draw' || !player.hasSkill('minichongzu_ban');
+                    }).set('ai', button => {
+                        const { link } = button;
+                        return ['limit', 'damage', 'draw'].indexOf(link) + 1;
+                    }).forResult();
+                    if (result?.bool) {
+                        event.result = {
+                            bool: true,
+                            cost_data: result.links,
+                        };
+                    }
+                },
+                async content(event, trigger, player) {
+                    const link = event.cost_data[0];
+                    switch (link) {
+                        case 'draw': {
+                            await player.draw(2);
+                            if (player.countCards('h') > player.getHp()) player.addTempSkill(`${event.name}_ban`);
+                            break;
+                        }
+                        case 'limit': {
+                            player.addTempSkill(`${event.name}_effect`);
+                            break;
+                        }
+                        default: {
+                            player.addTempSkill(`${event.name}_damage`);
+                            break;
+                        }
+                    }
+                },
+                subSkill: {
+                    ban: { charlotte: true },
+                    effect: {
+                        charlotte: true,
+                        mod: {
+                            cardUsable: () => Infinity,
+                            targetInRange: () => true,
+                        },
+                        trigger: { player: 'useCard1' },
+                        forced: true,
+                        popup: false,
+                        silent: true,
+                        firstDo: true,
+                        async content(event, trigger, player) {
+                            player.removeSkill(event.name);
+                            if (trigger.addCount !== false) {
+                                trigger.addCount = false;
+                                const stat = player.getStat().card, name = trigger.card.name;
+                                if (typeof stat[name] === 'number') stat[name]--;
+                            }
+                        },
+                        mark: true,
+                        intro: { content: '使用下一张牌无距离和次数限制' },
+                    },
+                    damage: {
+                        charlotte: true,
+                        trigger: { player: 'useCardToPlayered' },
+                        filter(event, player) {
+                            return event.isFirstTarget && event.targets.some(target => target != player);
+                        },
+                        direct: true,
+                        silent: true,
+                        firstDo: true,
+                        async content(event, trigger, player) {
+                            player.removeSkill(event.name);
+                            const targets = trigger.targets.filter(target => target != player);
+                            const result = await player.chooseTarget(get.prompt(event.name), '你可以对目标角色中的一名其他角色造成1点伤害？', (card, player, target) => {
+                                return get.event().targetsx.includes(target);
+                            }).set('targetsx', targets).set('ai', target => {
+                                const player = get.player();
+                                return get.damageEffect(target, player, player);
+                            }).forResult();
+                            if (result?.bool) {
+                                const target = result.targets[0];
+                                player.logSkill(event.name, target);
+                                await target.damage(player);
+                            }
+                        },
+                        mark: true,
+                        intro: { content: '使用牌指定其他角色为目标后，可对其中一名角色造成1点伤害' },
+                    }
                 },
             },
             //群
@@ -60769,6 +60908,10 @@ const packs = function () {
                 let start = '转换技，出牌阶段，你可以：', end = `。若你以此法未造成伤害，你摸两张牌且令${get.poptip('olsbzhitian')}可见牌与观看牌数-1（至多减至4）。`;
                 return `${start}阳：${yang}；阴：${yin}${end}`;
             },
+            minichongzu(player, skill) {
+                if (!player.storage[skill]) return lib.translate['minichongzu_info'];
+                return lib.translate["minichongzu_rewrite_info"];
+            },
         },
         translate: {
             MiNi_wei: '欢乐三国杀·魏国',
@@ -61791,6 +61934,7 @@ const packs = function () {
             Mbaby_star_zhangzhao: '欢杀星张昭',
             Mbaby_yue_xiaoqiao: '欢杀乐小乔',
             Mbaby_yue_zhouyu: '欢杀乐周瑜',
+            Mbaby_star_taishici: '欢杀星太史慈',
             minizhiheng: '制衡',
             minizhiheng_info: '出牌阶段限一次，你可以弃置任意张牌并摸等量张牌。若你以此法弃置了全部手牌，则你额外摸一张牌。若本阶段你第一次发动〖制衡〗获得的牌未包含延时锦囊牌，则本阶段你可以额外发动一次〖制衡〗。若本阶段你第二次发动〖制衡〗获得的牌均为基本牌，则本阶段你可以额外发动一次〖制衡〗。',
             minijiuyuan: '救援',
@@ -62117,6 +62261,12 @@ const packs = function () {
             minijinglun_info: `每回合限一次，当你距离1以内的一名角色造成伤害后，你可以选择一项：①令其摸X张牌，然后对其发动${get.poptip('starzhongyan')}；②对其发动${get.poptip('starzhongyan')}，然后令其弃置X张牌（不足则全弃）。X为你发动此技能时其装备区里的牌数。`,
             miniguyin: '顾音',
             miniguyin_info: '锁定技。①你的初始手牌数为0，其他角色的初始手牌数+1。②其他角色失去初始手牌后，你摸一张牌。',
+            ministarchongwei: '重围',
+            ministarchongwei_info: `锁定技，你计算与其他角色的距离+3。当你造成伤害后，此数值-1，减少至0时你回复3点体力并摸体力值张牌，修改${get.poptip('minichongzu')}并失去此技能。`,
+            minichongzu: '冲阻',
+            minichongzu_info: '当你使用指定自己为目标的牌结算完成后，你可以选择一项：1.你使用的下一张牌无距离次数限制；2.摸两张牌，若你的手牌数大于体力值则此项本回合失效。',
+            minichongzu_rewrite: '冲阻·改',
+            minichongzu_rewrite_info: '当你使用指定自己为目标的牌结算完成后，你可以选择一项：1.你使用的下一张牌无距离次数限制；2.摸两张牌，若你的手牌数大于体力值则此项本回合失效；3.你下次使用牌指定其他角色为目标后，可对其中一名角色造成1点伤害。',
             //群
             Mbaby_zuoci: '欢杀左慈',
             Mbaby_gaoshun: '欢杀高顺',

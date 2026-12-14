@@ -896,7 +896,7 @@ export async function precontent(bilibilicharacter) {
                 type: 'players',
                 data: (() => {
                     _status.HDWJ_ChangeLog_character = {
-                        MiNikill: ['Mbaby_tw_jiling'],
+                        MiNikill: ['Mbaby_tw_jiling','Mbaby_star_taishici'],
                         WeChatkill: [],
                     };
                     return Object.values(_status.HDWJ_ChangeLog_character).flat();

@@ -6957,6 +6957,10 @@
             "size": 145951
         },
         {
+            "path": "image/character/Mbaby_star_taishici.jpg",
+            "size": 147082
+        },
+        {
             "path": "image/character/Mbaby_star_xunyu.jpg",
             "size": 134750
         },
@@ -9810,7 +9814,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 4139792
+            "size": 4148157
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9846,7 +9850,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47045
+            "size": 47067
         },
         {
             "path": "js/precontent/模板.js",
