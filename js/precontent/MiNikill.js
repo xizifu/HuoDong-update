@@ -35,6 +35,7 @@ const packs = function () {
                     ...['zhugeliang', 'xizhicai', 'huaxiong', 'guanyu'].map(i => `ol_sb_${i}`),
                     ...['caoang', 'pangtong', 'dengai', 'liuxie', 'xunyu', 'lusu', 'chengyu'].map(i => `dc_sb_${i}`),
                     ...['guojia'].map(i => `yj_sb_${i}`),
+                    ...['caoshuang'].map(i => `dc_${i}`),
                     ...[],
                 ].map(i => `Mbaby_${i}`),
                 MiNi_starCharacter: [
@@ -167,6 +168,7 @@ const packs = function () {
             Mbaby_re_duji: ['male', 'wei', 3, ['miniandong', 'reyingshi']],
             Mbaby_dc_wangling: ['male', 'wei', 4, ['minijichou', 'minimouli'], ['clan:太原王氏']],
             Mbaby_dc_sb_caoang: ['male', 'wei', 4, ['minifengmin', 'minizhiwang']],
+            Mbaby_dc_caoshuang: ['male', 'wei', 4, ['minijianzhuan', 'minifanshi']],
             //蜀
             Mbaby_guanyu: ['male', 'shu', 4, ['miniwusheng']],
             Mbaby_re_guanyu: ['male', 'shu', 4, ['minirewusheng', 'minituodao', 'jsrgguanjue']],
@@ -9066,6 +9068,150 @@ const packs = function () {
                             delete trigger.source;
                         },
                     },
+                },
+            },
+            // 谋曹爽
+            minijianzhuan: {
+                audio: 'dcjianzhuan',
+                inherit: 'dcjianzhuan',
+                filter(event, player) {
+                    return player.getStorage('minijianzhuan_used').length < 4 - player.getStorage('minijianzhuan').length
+                },
+                async content(event, trigger, player) {
+                    let phaseName, num;
+                    for (const name of lib.phaseName) {
+                        const evt = event.getParent(name);
+                        if (!evt || evt.name != name) {
+                            continue;
+                        }
+                        phaseName = name;
+                        break;
+                    }
+                    if (phaseName) {
+                        const evtx = event.getParent(phaseName);
+                        num = player.getHistory('useSkill', evt => {
+                            return evt.skill == 'minijianzhuan' && evt.event.getParent(phaseName) == evtx;
+                        }).length;
+                    } else num = 1;
+                    const info = get.info(event.name).choices;
+                    const list = Object.keys(info).filter(item =>!player.getStorage('minijianzhuan').includes(item)&& !player.getStorage('minijianzhuan_used').includes(item)).map(item => [item, info[item].introx(num)]);
+                    if (!list.length) return;
+                    const result = await player.chooseButton([`渐专：请选择一项执行`, [list, "textbutton"]], true).set('direct', true).set('ai', button => {
+                        const player = get.event().player, num = get.event().num, info = get.info('minijianzhuan').choices;
+                        const link = button.link;
+                        return info[link].ai_effect(player, num);
+                    }).set('num', num).set('prompt', '渐专：请选择一项执行').forResult();
+                    if (result?.bool) {
+                        const control = result.links[0];
+                        player.addTempSkill('minijianzhuan_used');
+                        player.markAuto('minijianzhuan_used', [control]);
+                        player.addTempSkill('minijianzhuan_mark');
+                        player.markAuto('minijianzhuan_mark', [control]);
+                        await info[control].content(player, num);
+                    }
+                },
+                group: 'minijianzhuan_remove',
+                subSkill: {
+                    used: {
+                        charlotte: true,
+                        onremove: true,
+                    },
+                    mark: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: {
+                            content(storage = []) {
+                                if (!storage.length) return '暂未执行任何项';
+                                const info = get.info('minijianzhuan').choices;
+                                let str = '';
+                                for (const i of storage) {
+                                    str += info[i].intro;
+                                    str += '、';
+                                }
+                                str = str.slice(0, -1);
+                                return '已执行' + str + '项';
+                            },
+                        },
+                    },
+                    remove: {
+                        audio: 'dcjianzhuan',
+                        trigger: { global: 'phaseEnd' },
+                        filter(event, player) {
+                            if (player.getStorage('minijianzhuan').length >= 3) return false;
+                            return player.getStorage('minijianzhuan_mark').length >= 4 - player.getStorage('minijianzhuan').length;
+                        },
+                        forced: true,
+                        async content(event, trigger, player) {
+                            const info = get.info('minijianzhuan').choices;
+                            let map = {};
+                            let unfixedWeightTotal = 0, remainedWeight = 100;
+                            let entries = [];
+                            for (const i in info) {
+                                const infox = info[i];
+                                map[infox.intro] = i;
+                                if (player.getStorage('minijianzhuan').includes(i)) continue;
+                                let weight = (infox.weight || 1).toString();
+                                if (weight.endsWith('%')) {
+                                    weight = Math.min(remainedWeight, parseInt(weight.slice(0, -1)));
+                                    entries.push([infox.intro, weight]);
+                                    remainedWeight -= weight;
+                                } else {
+                                    weight = parseInt(weight);
+                                    unfixedWeightTotal += weight;
+                                    entries.push([infox.intro, -weight]);
+                                }
+                            }
+                            entries = entries.map(entry => {
+                                let weight = entry[1];
+                                if (weight < 0) weight = (-remainedWeight / unfixedWeightTotal) * weight;
+                                return [entry[0], weight];
+                            });
+                            let rand = Math.random() * 100;
+                            let removeChoice = entries.find(entry => {
+                                rand -= entry[1];
+                                return rand < 0;
+                            })[0];
+                            if (get.isLuckyStar(player) && Object.keys(entries).includes('弃牌')) removeChoice = '弃牌';
+                            player.markAuto('minijianzhuan', [map[removeChoice]]);
+                            player.popup(removeChoice);
+                            game.log(player, '移去了', '#g' + removeChoice, '项');
+                        },
+                    },
+                },
+            },
+            minifanshi: {
+                audio: 'dcfanshi',
+                inherit: 'dcfanshi',
+                trigger: { global: 'phaseBegin' },
+                filter(event, player) {
+                    return 4 - player.getStorage('minijianzhuan').length < 2;
+                },
+                async content(event, trigger, player) {
+                    player.awakenSkill(event.name);
+                    const info = get.info('minijianzhuan').choices;
+                    let choices = [];
+                    for (const i in info) {
+                        if (!player.getStorage('minijianzhuan').includes(i)) choices.push(i);
+                    }
+                    if (choices.length) {
+                        for (const choice of choices) {
+                            for (let i = 1; i <= 3; i++) await info[choice].content(player, 1);
+                        }
+                    }
+                    await player.gainMaxHp(2);
+                    await player.recover(2);
+                    await player.changeSkills(['minifudou'], ['minijianzhuan']);
+                },
+                derivation: 'minifudou',
+                ai: { combo: 'minijianzhuan' },
+            },
+            minifudou: {
+                audio: 'dcfudou',
+                inherit: 'dcfudou',
+                filter(event, player) {
+                    if (event.targets.length != 1 || !event.target.isIn()) return false;
+                    const color = get.color(event.card);
+                    return (color == 'black' && event.target != player) || color == 'red';
                 },
             },
             //蜀
@@ -61062,6 +61208,7 @@ const packs = function () {
             Mbaby_re_duji: '欢杀杜幾',
             Mbaby_dc_wangling: '欢杀王凌',
             Mbaby_dc_sb_caoang: '欢杀谋曹昂',
+            Mbaby_dc_caoshuang: '欢杀谋曹爽',
             miniluoshen: '洛神',
             miniluoshen_info: '准备阶段，你可以进行一次判定并获得判定牌，若判定结果为黑色，你可重复此流程。',
             minireluoshen: '洛神',
@@ -61393,6 +61540,12 @@ const packs = function () {
             minifengmin_info: '锁定技，每回合每名角色限一次，一名角色失去装备区的牌后，你摸等同于其装备区空缺装备栏数的牌。',
             minizhiwang: '质亡',
             minizhiwang_info: '结束阶段，你可以弃置装备区里的任意张牌。若你以此法弃置了牌，选择弃牌堆里的一张伤害牌并令一名其他角色使用之（此牌对你造成的伤害视为无来源）。',
+            minijianzhuan: '渐专',
+            minijianzhuan_info: '锁定技。①每回合每项限一次，当你使用牌时，你选择一项执行：⒈令一名其他角色弃置X张牌；⒉摸X张牌；⒊重铸X张牌；⒋弃置X张牌（X为此技能于本阶段的发动次数）。②一名角色的回合结束时，若你本回合执行过〖渐专①〗的所有选项且〖渐专①〗剩余选项数大于1，则你随机移除〖渐专①〗的一项。',
+            minifanshi: '返势',
+            minifanshi_info: `觉醒技，一名角色的回合开始时，若〖渐专①〗剩余选项数小于2，则你执行三次X视为1的剩余选项，然后增加2点体力上限并回复2点体力，失去${get.poptip('minijianzhuan')}并获得${get.poptip('minifudou')}。`,
+            minifudou: '覆斗',
+            minifudou_info: `当你使用黑色牌指定其他角色为唯一目标后，你可以与其各失去1点体力。当你使用红色牌指定唯一目标后，你可以与其各摸一张牌。`,
             //蜀
             Mbaby_guanyu: '欢杀关羽',
             Mbaby_re_guanyu: '欢杀界关羽',

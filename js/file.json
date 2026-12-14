@@ -5841,6 +5841,10 @@
             "size": 105176
         },
         {
+            "path": "image/character/Mbaby_dc_caoshuang.jpg",
+            "size": 150823
+        },
+        {
             "path": "image/character/Mbaby_dc_gaolan.jpg",
             "size": 83462
         },
@@ -9814,7 +9818,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 4148157
+            "size": 4157303
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9850,7 +9854,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47067
+            "size": 47090
         },
         {
             "path": "js/precontent/模板.js",
