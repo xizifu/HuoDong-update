@@ -8985,6 +8985,10 @@
             "size": 125341
         },
         {
+            "path": "image/character/wechat_tangseng.jpg",
+            "size": 103953
+        },
+        {
             "path": "image/character/wechat_taoqian.jpg",
             "size": 142438
         },
@@ -9371,6 +9375,10 @@
         {
             "path": "image/character/wechat_zuoci.jpg",
             "size": 185707
+        },
+        {
+            "path": "image/character/wehat_baijingjing.jpg",
+            "size": 114450
         },
         {
             "path": "image/character/yuanshao.jpg",
@@ -9842,7 +9850,7 @@
         },
         {
             "path": "js/precontent/WeChatkill.js",
-            "size": 1635954
+            "size": 1637870
         },
         {
             "path": "js/precontent/WeChatkill_sight.js",
