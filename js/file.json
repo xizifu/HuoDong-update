@@ -8641,6 +8641,10 @@
             "size": 150501
         },
         {
+            "path": "image/character/wechat_lizongshiyanyuan.jpg",
+            "size": 142801
+        },
+        {
             "path": "image/character/wechat_lukang.jpg",
             "size": 227930
         },
@@ -8913,6 +8917,10 @@
             "size": 116243
         },
         {
+            "path": "image/character/wechat_shuxueyazhouren.jpg",
+            "size": 161305
+        },
+        {
             "path": "image/character/wechat_sp_caiwenji.jpg",
             "size": 170433
         },
@@ -8995,6 +9003,10 @@
         {
             "path": "image/character/wechat_weiyan.jpg",
             "size": 145737
+        },
+        {
+            "path": "image/character/wechat_wenzongmingtizu.jpg",
+            "size": 173502
         },
         {
             "path": "image/character/wechat_wuguotai.jpg",
@@ -9111,6 +9123,10 @@
         {
             "path": "image/character/wechat_yufan.jpg",
             "size": 130790
+        },
+        {
+            "path": "image/character/wechat_yuwenyuejuanren.jpg",
+            "size": 154078
         },
         {
             "path": "image/character/wechat_zhangfei.jpg",
