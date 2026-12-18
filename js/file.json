@@ -8793,6 +8793,10 @@
             "size": 173324
         },
         {
+            "path": "image/character/wechat_sb_huanggai.jpg",
+            "size": 172900
+        },
+        {
             "path": "image/character/wechat_sb_huangyueying.jpg",
             "size": 170738
         },
@@ -8931,6 +8935,10 @@
         {
             "path": "image/character/wechat_sp_diaochan.jpg",
             "size": 199661
+        },
+        {
+            "path": "image/character/wechat_sp_duyu.jpg",
+            "size": 142191
         },
         {
             "path": "image/character/wechat_sp_jiangwei.jpg",
@@ -9854,7 +9862,7 @@
         },
         {
             "path": "js/precontent/WeChatkill.js",
-            "size": 1637870
+            "size": 1650188
         },
         {
             "path": "js/precontent/WeChatkill_sight.js",
@@ -9882,7 +9890,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47090
+            "size": 47128
         },
         {
             "path": "js/precontent/模板.js",

@@ -46,8 +46,8 @@ const packs = function () {
                         });
                         return list;
                     })(),
-                    ...['zhenji', 'diaochan', 'wangcan', 'machao', 'pangde', 'jiangwei', 'taishici', 'caiwenji'].map(i => `wechat_sp_${i}`),
-                    ...['caoren', 'zhurong', 'zhangfei', 'zhenji', 'menghuo', 'zhouyu', 'zhugeliang', 'sp_zhugeliang', 'lvbu', 'lvmeng', 'yujin', 'huaxiong', 'sunquan', 'xiaoqiao', 'xiahouyuan', 'gaoshun', 'handang', 'guojia', 'huanggai', 'diaochan', 'huangyueying', 'zhangliao', 'sunshangxiang', 'zhaoyun', 'machao', 'huangzhong', 'caocao', 'sunce'].map(i => `wechat_sb_${i}`),
+                    ...['duyu', 'zhenji', 'diaochan', 'wangcan', 'machao', 'pangde', 'jiangwei', 'taishici', 'caiwenji'].map(i => `wechat_sp_${i}`),
+                    ...['huanggai', 'caoren', 'zhurong', 'zhangfei', 'zhenji', 'menghuo', 'zhouyu', 'zhugeliang', 'sp_zhugeliang', 'lvbu', 'lvmeng', 'yujin', 'huaxiong', 'sunquan', 'xiaoqiao', 'xiahouyuan', 'gaoshun', 'handang', 'guojia', 'huanggai', 'diaochan', 'huangyueying', 'zhangliao', 'sunshangxiang', 'zhaoyun', 'machao', 'huangzhong', 'caocao', 'sunce'].map(i => `wechat_sb_${i}`),
                     ...['shamoke', 'wangyuanji', 'caochun', 'old_sunluyu', 'shantao', 'ruanji', 'jikang', 'ruanxian', 'caojie', 'xuezong', 'caiyong', 'xushi', 'sundeng', 'huanghao', 'guohuanghou', 'liucheng', 'sunluyu', 'jsp_huangyueying', 'wanglang', 'chendeng', 'zhuling', 'caizhenji', 'ol_bianfuren', 'zhangxingcai', 'huojun'].map(i => `wechat_${i}`),
                     ...[],
                 ],
@@ -210,6 +210,8 @@ const packs = function () {
             wechat_sb_zhangfei: ['male', 'shu', 4, ['wechatpaoxiao', 'wechatxieji']],
             wechat_sb_zhurong: ['female', 'shu', 4, ['sbjuxiang', 'wechatsblieren'], ['name:null|null']],
             wechat_sb_caoren: ['male', 'wei', 4, ['wechatsbjushou', 'wechatsbjiewei']],
+            wechat_sb_huanggai: ['male', 'wu', 4, ['wechatsbkurou', 'wechatsbzhaxiang']],
+            wechat_sp_duyu: ['male', 'qun', 4, ['wechatwuku', 'minisanchen'], ['border:jin']],
             //神武将
             wechat_shen_zhugeliang: ['male', 'shen', 3, ['wechatqixing', 'wechatjifeng', 'wechattianfa'], ['shu', 'name:诸葛|亮', 'clan:琅琊诸葛氏']],
             wechat_shen_lvmeng: ['male', 'shen', 3, ['shelie', 'wechatgongxin'], ['wu']],
@@ -25408,6 +25410,216 @@ const packs = function () {
                     }
                 },
             },
+            //谋黄盖
+            //黄盖
+            wechatsbkurou: {
+                audio: 'sbkurou',
+                trigger: {
+                    global: 'roundStart',
+                    player: 'phaseUseBegin',
+                },
+                filter(event, player) {
+                    return event.name !== 'phaseUse' || player.hasSkill('wechatsbkurou_keep');
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseCardTarget({
+                        prompt: get.prompt(event.skill),
+                        prompt2: '交给其他角色一张牌，你失去1点体力',
+                        filterCard: true,
+                        position: 'he',
+                        filterTarget: lib.filter.notMe,
+                        ai1(card) {
+                            const player = get.player();
+                            if ((player.hp <= 1 && !player.canSave(player)) || player.hujia >= 5) return 0;
+                            if (get.value(card, player) > 6 && !game.hasPlayer(current => {
+                                return current !== player && get.attitude(current, player) > 0 && !current.hasSkillTag('nogain');
+                            })) return 0;
+                            if (player.hp <= 1 && !player.canSave(player)) return 0;
+                            return 1 / Math.max(0.1, get.value(card));
+                        },
+                        ai2(target) {
+                            const player = get.player();
+                            let att = get.attitude(player, target);
+                            if (ui.selected.cards.length) {
+                                const val = get.value(ui.selected.cards[0]);
+                                att *= val >= 0 ? 1 : -1;
+                            }
+                            if (target.hasSkillTag('nogain')) att /= 9;
+                            return 15 + att;
+                        },
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const { cards: [card], targets: [target] } = event;
+                    if (get.mode() !== 'identity' || player.identity !== 'nei') player.addExpose(0.15);
+                    await player.give(card, target);
+                    await player.loseHp();
+                    if (!target.hasCard(cardx => {
+                        if (cardx === card) return false;
+                        return get.type2(cardx, false) === get.type2(card, false);
+                    })) player.addTempSkill(`${event.name}_keep`, 'roundStart');
+                },
+                ai: {
+                    nokeep: true,
+                    skillTagFilter(player, tag, arg) {
+                        return (!arg || (arg.card && get.name(arg.card) === 'tao')) && player.hp <= 0 && player.isPhaseUsing();
+                    },
+                },
+                group: 'wechatsbkurou_gain',
+                subSkill: {
+                    keep: {
+                        charlotte: true,
+                        init(player, skill) {
+                            player.addTip(skill, `${get.translation(skill)} 可发动`);
+                        },
+                        onremove(player, skill) {
+                            player.removeTip(skill);
+                        },
+                        mark: true,
+                        intro: { content: '本轮可于出牌阶段开始时发动此技能' },
+                    },
+                    gain: {
+                        audio: 'sbkurou',
+                        trigger: { player: 'loseHpEnd' },
+                        filter(event, player) {
+                            return player.isIn() && player.hujia < 5 && event.num > 0;
+                        },
+                        forced: true,
+                        locked: false,
+                        getIndex: event => event.num,
+                        async content(event, trigger, player) {
+                            await player.changeHujia(2, null, true);
+                        },
+                        ai: {
+                            maihp: true,
+                            effect: {
+                                target(card, player, target) {
+                                    if (get.tag(card, 'damage')) {
+                                        if (player.hasSkillTag('jueqing', false, target)) return [1, 1];
+                                        return 1.2;
+                                    }
+                                    if (get.tag(card, 'loseHp')) {
+                                        if (target.hp <= 1 || target.hujia >= 5) return;
+                                        return [1, 1];
+                                    }
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            wechatsbzhaxiang: {
+                audio: 'sbzhaxiang',
+                trigger: { player: 'useCard' },
+                filter(event, player) {
+                    if (_status.currentPhase !== player || !['basic', 'trick'].includes(get.type(event.card))) return false;
+                    return player.countMark('wechatsbzhaxiang_mark') <= player.getDamagedHp();
+                },
+                forced: true,
+                async content(event, trigger, player) {
+                    trigger.directHit.addArray(game.filterPlayer());
+                    game.log(trigger.card, '不可被响应');
+                },
+                ai: {
+                    threaten: 1.5,
+                    directHit_ai: true,
+                    skillTagFilter(player, tag, arg) {
+                        if (!arg?.card || !['basic', 'trick'].includes(get.type(arg.card))) return false;
+                        return player.countMark('wechatsbzhaxiang_mark') < player.getDamagedHp();
+                    },
+                },
+                mod: {
+                    targetInRange(card, player) {
+                        if (!['basic', 'trick'].includes(get.type(card))) return;
+                        if (player.countMark('wechatsbzhaxiang_mark') < player.getDamagedHp()) return true;
+                    },
+                    cardUsable(card, player) {
+                        if (!['basic', 'trick'].includes(get.type(card))) return;
+                        if (player.countMark('wechatsbzhaxiang_mark') < player.getDamagedHp()) return Infinity;
+                    },
+                    aiOrder(player, card, num) {
+                        if (!['basic', 'trick'].includes(get.type(card))) return;
+                        if (player.countMark('wechatsbzhaxiang_mark') < player.getDamagedHp()) {
+                            const numx = get.info(card).usable;
+                            if (typeof numx === 'function') return numx(card, player) + 10;
+                            if (typeof numx === 'number') return num + 10;
+                        }
+                    },
+                },
+                init(player, skillx) {
+                    if (_status.currentPhase !== player) return;
+                    const skill = `${skillx}_mark`;
+                    const num = player.getHistory('useCard', evt => ['basic', 'trick'].includes(get.type(evt.card))).length;
+                    if (player.countMark(skill) !== num) player.setMark(skill, num, false);
+                    player.addTip(skill, `${get.translation(skill)}剩余 ${Math.max(0, player.getDamagedHp() - num)}`);
+                },
+                onremove(player, skillx) {
+                    const skill = `${skillx}_mark`;
+                    player.clearMark(skill, false);
+                    player.removeTip(skill);
+                },
+                group: ['wechatsbzhaxiang_draw', 'wechatsbzhaxiang_mark'],
+                subSkill: {
+                    mark: {
+                        charlotte: true,
+                        trigger: {
+                            player: ['changeHp', 'useCard'],
+                            global: ['phaseBegin', 'phaseAfter'],
+                        },
+                        filter(event, player) {
+                            if (_status.currentPhase !== player) return false;
+                            return event.name !== 'useCard' || ['basic', 'trick'].includes(get.type(event.card));
+                        },
+                        silent: true,
+                        async content(event, trigger, player) {
+                            const skill = event.name;
+                            if (event.triggername !== 'phaseAfter') {
+                                const num = player.getHistory('useCard', evt => ['basic', 'trick'].includes(get.type(evt.card))).length;
+                                if (player.countMark(skill) !== num) player.setMark(skill, num, false);
+                                player.addTip(skill, `${get.translation(skill)}剩余 ${Math.max(0, player.getDamagedHp() - num)}`);
+                            }
+                            else {
+                                player.clearMark(skill, false);
+                                player.removeTip(skill);
+                            }
+                        },
+                        intro: { content: '还剩#张牌无距离次数限制且不可被响应' },
+                    },
+                    draw: {
+                        audio: 'sbzhaxiang',
+                        mod: {
+                            aiOrder(player, card, num) {
+                                if (num > 0 && _status.event && _status.event.type === 'phase' && get.tag(card, 'recover')) return num / 5;
+                            },
+                        },
+                        trigger: { player: 'phaseDrawBegin2' },
+                        filter(event, player) {
+                            return !event.numFixed && player.getDamagedHp() > 0;
+                        },
+                        forced: true,
+                        async content(event, trigger, player) {
+                            trigger.num += player.getDamagedHp();
+                        },
+                        ai: {
+                            effect: {
+                                target(card, player, target) {
+                                    if (get.tag(card, 'recover') && target.hp > 0 && target.needsToDiscard() < 1) return [0, 0];
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            //杜预
+            wechatwuku: {
+                audio: 'spwuku',
+                inherit: 'spwuku',
+                trigger: { global: ['useCard', 'roundStart'] },
+                filter(event, player) {
+                    if (event.name === 'useCard' && get.type(event.card) !== 'equip') return false;
+                    return player.countMark('spwuku') < (event.name === 'useCard' ? 3 : 1);
+                },
+            },
         },
         dynamicTranslate: {
             wechatxiangzhi(player) {
@@ -26834,6 +27046,14 @@ const packs = function () {
             wechatsanzui_info: '出牌阶段限一次或当你受到伤害后，你可以将体力值调整至1-3中的本局未选择的一个值，然后你可以根据你的勾玉颜色执行对应项：绿色，你摸四张牌；黄色，视为使用一张手牌中的基本牌或普通锦囊牌（无次数限制）；红色，令当前手牌中的【杀】不计入手牌上限且可以当作【杀】或【闪】使用。',
             wechatfuyu: '弗御',
             wechatfuyu_info: `当你使用非转化且非虚拟的牌指定自己为唯一目标时，你可以取消之，然后你执行${get.poptip('wechatsanzui')}中本回合未执行过的一项。若你的勾玉颜色与所执行项的勾玉颜色相同，则你获得两张非伤害牌。`,
+            wechat_sb_huanggai: '小程序谋黄盖',
+            wechatsbkurou: '苦肉',
+            wechatsbkurou_info: '每轮开始时，你可以交给其他角色一张牌，然后你失去1点体力，若其没有此类别的其余手牌，则本轮出牌阶段开始时也可以发动此技能。当你失去1点体力后，你获得2点护甲。',
+            wechatsbzhaxiang: '诈降',
+            wechatsbzhaxiang_info: '锁定技。你于回合内使用的前X张基本牌和普通锦囊牌无距离与次数限制且不能被响应。摸牌阶段，你多摸X张牌（X为你已损失的体力值）。',
+            wechat_sp_duyu: '小程序杜预',
+            wechatwuku: '武库',
+            wechatwuku_info: '每轮开始时，若你的“武库”标记数小于1，或一名角色使用装备牌时，若你的“武库”标记数小于3，你获得1枚“武库”标记。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',
