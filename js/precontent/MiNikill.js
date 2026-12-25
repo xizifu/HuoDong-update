@@ -265,7 +265,7 @@ const packs = function () {
             Mbaby_ganfurenmifuren: ['female', 'shu', 3, ['dcchanjuan', 'minixunbie'], ['name:甘|null-糜|null', 'extraCharacter:Mbaby_ganfuren:Mbaby_mifuren']],
             Mbaby_huanghao: ['male', 'shu', 3, ['miniqinqing', 'huisheng', 'minicunwei']],
             Mbaby_xianglang: ['male', 'shu', 3, ['dckanji', 'miniqianzheng']],
-            Mbaby_guanyue: ['male', 'shu', 4, ['dcshouzhi', 'minifenhui']],
+            Mbaby_guanyue: ['male', 'shu', 4, ['minishouzhi', 'minifenhui']],
             Mbaby_mifangfushiren: ['male', 'shu', 4, ['minifengshi'], ['die:sp_mifangfushiren', 'name:糜|芳-傅|士仁']],
             Mbaby_dc_wuban: ['male', 'shu', 4, ['miniyouzhan'], ['clan:陈留吴氏']],
             Mbaby_malingli: ['female', 'shu', 3, ['dclima', 'minixiaoyin', 'dchuahuo']],
@@ -16253,9 +16253,75 @@ const packs = function () {
                 },
             },
             //关樾
+            minishouzhi: {
+                audio: 'dcshouzhi',
+                trigger: { global: 'phaseEnd' },
+                filter(event, player) {
+                    let delt = 0;
+                    player.checkHistory('lose', evt => {
+                        delt -= evt.hs.length;
+                    });
+                    player.checkHistory('gain', evt => {
+                        delt += evt.cards.length;
+                    });
+                    return delt < 0 || (delt > 0 && (player.hasCards('h') || (player.storage.minishouzhi_modified & game.hasPlayer(current => current.hasCards('h')))));
+                },
+                derivation: ['minishouzhi_modified'],
+                onremove: ['minishouzhi_modified'],
+                async cost(event, trigger, player) {
+                    let delt = 0;
+                    player.checkHistory('lose', evt => {
+                        delt -= evt.hs.length;
+                    });
+                    player.checkHistory('gain', evt => {
+                        delt += evt.cards.length;
+                    });
+                    const bool = !player.storage.minishouzhi_modified;
+                    if (delt < 0) {
+                        let num = bool ? 2 : Math.min(5, Math.max(2, Math.abs(delt)));
+                        event.result = await player.chooseBool(get.prompt(event.skill), `你可以摸${get.cnNumber(num)}张牌`).forResult();
+                        event.result.cost_data = num;
+                    }
+                    else {
+                        let next;
+                        if (bool) next = player.chooseToDiscard(get.prompt(event.skill), '你可以弃置一张手牌', 'h', 'chooseonly').set('ai', card => {
+                            const player = get.player();
+                            if (player.hasSkill('minixingmen') && get.recoverEffect(player, player) > 0) return 6 - get.value(card);
+                            return 0;
+                        });
+                        else next = player.chooseTarget(get.prompt(event.skill), '你可以弃置任意名角色各一张手牌', (card, player, target) => {
+                            return target.hasCards('h');
+                        }).set('ai', target => {
+                            const player = get.player();
+                            return get.effect(target, { name: 'guohe_copy', position: 'h' }, player, player);
+                        });
+                        event.result = await next.forResult();
+                    }
+                },
+                async content(event, trigger, player) {
+                    const { cards, targets } = event;
+                    if (cards?.length) await player.discard(cards); else if (targets?.length) {
+                        for (const target of targets.sortBySeat()) await player.discardPlayerCard(target, 'h', true);
+                    }
+                    else {
+                        let delt = 0;
+                        player.checkHistory('lose', evt => {
+                            delt -= evt.hs.length;
+                        });
+                        player.checkHistory('gain', evt => {
+                            delt += evt.cards.length;
+                        });
+                        const num = !player.storage.minishouzhi_modified ? 2 : Math.min(5, Math.max(2, Math.abs(delt)));
+                        await player.draw(num);
+                    }
+                    await game.delayx();
+                },
+                subSkill: { modified: {} },
+            },
             minifenhui: {
                 audio: 'dcfenhui',
                 inherit: 'dcfenhui',
+                derivation: ['minixingmen', 'minishouzhi_modified'],
                 filterTarget(card, player, target) {
                     const map = get.event().minifenhui_enabled;
                     return map?.[target.playerid] > 0;
@@ -16335,9 +16401,9 @@ const packs = function () {
                                 const loseMaxHp = player.loseMaxHp({ forceDie: true, includeOut: true });
                                 await loseMaxHp;
                                 if (player.maxHp <= 0 && player.isAlive()) await player.die(loseMaxHp).set('forceDie', true).set('includeOut', true);
-                                player.setStorage('dcshouzhi_modified', true, true);
+                                player.setStorage('minishouzhi_modified', true, true);
                                 player.addSkill('minifenhui_shouzhi_sync');
-                                await player.addSkills('dcxingmen').set('includeOut', true);
+                                await player.addSkills('minixingmen').set('includeOut', true);
                             }
                         },
                     },
@@ -16370,18 +16436,18 @@ const packs = function () {
                     },
                     shouzhi_sync: {
                         clearModified(player) {
-                            game.broadcastAll(player => delete player.storage.dcshouzhi_modified, player);
+                            game.broadcastAll(player => delete player.storage.minishouzhi_modified, player);
                         },
                         onremove(player) {
                             const evt = get.event();
                             const changeSkills = evt.name === 'changeSkills' ? evt : evt.getParent?.('changeSkills', true);
-                            if ((changeSkills?.player === player && changeSkills.removeSkill?.includes('dcshouzhi')) || !player.hasSkill('dcshouzhi', null, false, false)) {
+                            if ((changeSkills?.player === player && changeSkills.removeSkill?.includes('minishouzhi')) || !player.hasSkill('minishouzhi', null, false, false)) {
                                 lib.skill.minifenhui_shouzhi_sync.clearModified(player);
                             }
                         },
                         trigger: { player: 'changeSkillsAfter' },
                         filter(event) {
-                            return event.removeSkill.includes('dcshouzhi');
+                            return event.removeSkill.includes('minishouzhi');
                         },
                         forced: true,
                         popup: false,
@@ -16398,6 +16464,67 @@ const packs = function () {
                             name: '恨(奋恚)',
                             name2: '恨',
                             content: 'mark',
+                        },
+                    },
+                },
+            },
+            minixingmen: {
+                audio: 'dcxingmen',
+                trigger: { player: 'loseAfter' },
+                filter(event, player) {
+                    return event.getParent(2).name === 'minishouzhi' && player.isDamaged();
+                },
+                frequent: true,
+                prompt2: '你可以回复1点体力。',
+                group: ['minixingmen_norespond'],
+                check(event, player) {
+                    return get.recoverEffect(player, player) > 0;
+                },
+                async content(event, trigger, player) {
+                    await player.recover();
+                },
+                derivation: 'minishouzhi',
+                ai: { combo: 'minishouzhi' },
+                subSkill: {
+                    norespond: {
+                        audio: 'minixingmen',
+                        trigger: { player: 'gainAfter' },
+                        filter(event, player) {
+                            return event.getParent().name === 'draw' && event.cards.length >= 2;
+                        },
+                        forced: true,
+                        locked: false,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            player.addGaintag(trigger.cards, 'minixingmen');
+                            player.addSkill('minixingmen_directHit');
+                        },
+                    },
+                    directHit: {
+                        audio: 'minixingmen',
+                        trigger: { player: 'useCard' },
+                        forced: true,
+                        charlotte: true,
+                        filter(event, player) {
+                            return player.hasHistory('lose', evt => {
+                                if ((evt.relatedEvent || evt.getParent()) !== event) return false;
+                                return Object.values(evt.gaintag_map).some(tags => tags.includes('minixingmen'));
+                            });
+                        },
+                        async content(event, trigger, player) {
+                            if (trigger.addCount !== false) {
+                                trigger.addCount = false;
+                                const stat = player.getStat("card");
+                                const name = trigger.card.name;
+                                if (typeof stat[name] === "number" && stat[name] > 0) stat[name]--;
+                            }
+                            trigger.directHit.addArray(game.filterPlayer());
+                            game.log(trigger.card, '不计次数且不可被响应');
+                        },
+                        mod: {
+                            cardUsable(card, player) {
+                                if (get.number(card) === 'unsure' || card.cards?.some(card => card.hasGaintag('minixingmen'))) return Infinity;
+                            },
                         },
                     },
                 },
@@ -61221,7 +61348,11 @@ const packs = function () {
             },
             minichongzu(player, skill) {
                 if (!player.storage[skill]) return lib.translate['minichongzu_info'];
-                return lib.translate["minichongzu_rewrite_info"];
+                return lib.translate['minichongzu_rewrite_info'];
+            },
+            minishouzhi(player, skill) {
+                if (!player.storage.minishouzhi_modified) return lib.translate['minishouzhi_info'];
+                return lib.translate['minishouzhi_modified_info'];
             },
         },
         translate: {
@@ -62125,8 +62256,12 @@ const packs = function () {
             minicunwei_info: '锁定技。当你成为锦囊牌的目标后，你摸一张牌，然后若你不是唯一目标，你弃置一张牌。',
             miniqianzheng: '愆正',
             miniqianzheng_info: '每回合限两次。当你使用【杀】或成为其他角色使用【杀】或普通锦囊牌的目标后，你可以重铸两张牌。若你以此法重铸的牌中没有与指定你为目标的牌类别相同的牌，你于此牌对应的实体牌进入弃牌堆后获得此牌对应的所有实体牌。',
+            minishouzhi: '守执',
+            minishouzhi_info: '一名角色的回合结束时，若你的手牌数：大于本回合开始时的手牌数，你可以弃置一张手牌；小于本回合开始时的手牌数，你可以摸两张牌。',
+            minishouzhi_modified: '守执·改',
+            minishouzhi_modified_info: '一名角色的回合结束时，若你的手牌数：大于本回合开始时的手牌数，你可以弃置任意名角色各一张手牌；小于本回合开始时的手牌数，你可以摸X张牌（X为两者的差值，且至少为2，至多为5）。',
             minifenhui: '奋恚',
-            minifenhui_info: `限定技。出牌阶段，你可以令一名角色获得X枚“恨”标记，你摸等量的牌（X为本局游戏你使用牌指定其为目标的次数，至多为5）。你获得如下效果：⒈当其受到伤害时，你移去其1枚“恨”，令此伤害+1；⒉当其死亡时或脱离濒死状态后，你减1点体力上限，修改${get.poptip('dcshouzhi')}并获得${get.poptip('dcxingmen')}。`,
+            minifenhui_info: `限定技。出牌阶段，你可以令一名角色获得X枚“恨”标记，你摸等量的牌（X为本局游戏你使用牌指定其为目标的次数，至多为5）。你获得如下效果：⒈当其受到伤害时，你移去其1枚“恨”，令此伤害+1；⒉当其死亡时或脱离濒死状态后，你减1点体力上限，修改${get.poptip('minishouzhi')}并获得${get.poptip('minixingmen')}。`,
             minifengshi: '锋势',
             minifengshi_info: '当你使用牌指定第一个目标后，你可弃置你与其中一名手牌数小于你的目标角色的各一张牌，并令此牌对其造成的伤害+1；当你成为其他角色使用牌的目标后，若你的手牌数小于其，则你可以弃置其一张牌，并令此牌对你造成的伤害+1。',
             miniyouzhan: '诱战',
