@@ -5885,6 +5885,10 @@
             "size": 149460
         },
         {
+            "path": "image/character/Mbaby_dc_sb_guanping.jpg",
+            "size": 139217
+        },
+        {
             "path": "image/character/Mbaby_dc_sb_liuxie.jpg",
             "size": 149272
         },
@@ -9854,7 +9858,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 4157303
+            "size": 4167713
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9890,7 +9894,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47128
+            "size": 47152
         },
         {
             "path": "js/precontent/模板.js",

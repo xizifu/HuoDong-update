@@ -33,7 +33,7 @@ const packs = function () {
                 MiNi_sbCharacter: [
                     ...['xiahoudun', 'zhangjiao', 'zhenji', 'ganning', 'huangyueying', 'sunshangxiang', 'xuhuang', 'zhaoyun', 'liubei', 'caocao', 'huanggai', 'yuanshao', 'yujin', 'machao', 'lvmeng', 'huangzhong'].map(i => `sb_${i}`),
                     ...['zhugeliang', 'xizhicai', 'huaxiong', 'guanyu'].map(i => `ol_sb_${i}`),
-                    ...['caoang', 'pangtong', 'dengai', 'liuxie', 'xunyu', 'lusu', 'chengyu'].map(i => `dc_sb_${i}`),
+                    ...['guanping', 'caoang', 'pangtong', 'dengai', 'liuxie', 'xunyu', 'lusu', 'chengyu'].map(i => `dc_sb_${i}`),
                     ...['guojia'].map(i => `yj_sb_${i}`),
                     ...['caoshuang'].map(i => `dc_${i}`),
                     ...[],
@@ -278,6 +278,7 @@ const packs = function () {
             Mbaby_dc_sb_pangtong: ['male', 'shu', 3, ['dcsbyinmou', 'minihongce']],
             Mbaby_dc_zhangyi: ['male', 'shu', 4, ['minimurui', 'miniaoren']],
             Mbaby_ol_sb_zhugeliang: ['male', 'shu', 3, ['olsbzhitian', 'olsbwujing', 'minisbzhijue'], ['name:诸葛|亮', 'clan:琅琊诸葛氏']],
+            Mbaby_dc_sb_guanping: ['male', 'shu', 4, ['minisbwuwei']],
             //吴
             Mbaby_bulianshi: ['female', 'wu', 3, ['minianxu', 'zhuiyi']],
             Mbaby_chengpu: ['male', 'wu', 4, ['minilihuo', 'minichunlao']],
@@ -9094,7 +9095,7 @@ const packs = function () {
                         }).length;
                     } else num = 1;
                     const info = get.info(event.name).choices;
-                    const list = Object.keys(info).filter(item =>!player.getStorage('minijianzhuan').includes(item)&& !player.getStorage('minijianzhuan_used').includes(item)).map(item => [item, info[item].introx(num)]);
+                    const list = Object.keys(info).filter(item => !player.getStorage('minijianzhuan').includes(item) && !player.getStorage('minijianzhuan_used').includes(item)).map(item => [item, info[item].introx(num)]);
                     if (!list.length) return;
                     const result = await player.chooseButton([`渐专：请选择一项执行`, [list, "textbutton"]], true).set('direct', true).set('ai', button => {
                         const player = get.event().player, num = get.event().num, info = get.info('minijianzhuan').choices;
@@ -17600,6 +17601,170 @@ const packs = function () {
                             if (player.countMark('olsbzhitian') < 3) player.addMark('olsbzhitian', 1, false);
                         },
                     },
+                },
+            },
+            // 谋关平
+            minisbwuwei: {
+                locked: false,
+                mod: {
+                    targetInRange(card) {
+                        if (card.storage?.minisbwuwei) return true;
+                    },
+                    cardUsable(card, player, num) {
+                        if (card.storage?.minisbwuwei) return Infinity;
+                    },
+                    aiOrder(player, card, num) {
+                        if (player.countMark('minisbwuwei_count') === (player.getStat().skill.minisbwuwei || 0)) return;
+                        if (num > 0 && get.itemtype(card) === 'card' && player.countCards('h') <= 2) return 0;
+                    },
+                },
+                audio: 'dcsbwuwei',
+                enable: 'phaseUse',
+                usable(skill, player) {
+                    return 1 + player.countMark('minisbwuwei_count');
+                },
+                filter(event, player) {
+                    const colors = player.getCards('h').reduce((list, card) => list.add(get.color(card)), []);
+                    return colors.some(color => event.filterCard(get.autoViewAs({ name: 'sha', storage: { minisbwuwei: true } }, player.getCards('h', { color: color })), player, event));
+                },
+                chooseButton: {
+                    dialog(event, player) {
+                        const list = get.addNewRowList(player.getCards('h'), 'color');
+                        const dialog = ui.create.dialog();
+                        dialog.add([
+                            [[`###武威###<div class="text center">${get.translation('minisbwuwei', 'info')}</div>`], 'addNewRow'],
+                            [
+                                dialog => {
+                                    dialog.classList.add('fullheight');
+                                    dialog.forcebutton = false;
+                                    dialog._scrollset = false;
+                                },
+                                'handle',
+                            ],
+                            list.map(item => [Array.isArray(item) ? item : [item], 'addNewRow']),
+                        ]);
+                        dialog.direct = true;
+                        return dialog;
+                    },
+                    filter(button, player) {
+                        if (!button.links.length) return false;
+                        const evt = _status.event.getParent();
+                        return evt.filterCard(get.autoViewAs({ name: 'sha', storage: { minisbwuwei: true } }, player.getCards('h', { color: button.link })), player, evt);
+                    },
+                    check(button) {
+                        const player = get.player();
+                        const color = button.link;
+                        const cards = button.links;
+                        const types = cards.reduce((list, card) => list.add(get.type2(card, player)), []);
+                        const count = cards.length;
+                        const num = types.length;
+                        return (Math.min(count, num) * num) / Math.max(0.1, get.value(cards));
+                    },
+                    backup(links, player) {
+                        return {
+                            audio: 'minisbwuwei',
+                            viewAs: { name: 'sha', storage: { minisbwuwei: true } },
+                            filterCard: { color: links[0] },
+                            selectCard: -1,
+                            position: 'h',
+                            popname: true,
+                            async precontent(event, trigger, player) {
+                                player.addTempSkill('minisbwuwei_effect');
+                                event.getParent().addCount = false;
+                            },
+                        };
+                    },
+                    prompt(links, player) {
+                        return `将所有${get.translation(links[0])}手牌当作无距离和次数限制的【杀】使用`;
+                    },
+                },
+                ai: {
+                    respondSha: true,
+                    order(item, player) {
+                        return get.order({ name: 'sha' }, player) - 0.001;
+                    },
+                    result: { player: 1 },
+                    skillTagFilter(player, tag, arg) {
+                        if (arg === 'respond' || !player.hasCards('h')) return false;
+                    },
+                },
+                subSkill: {
+                    backup: {},
+                    effect: {
+                        charlotte: true,
+                        trigger: { player: 'useCardBefore' },
+                        filter(event, player) {
+                            return (event.card.storage || {}).minisbwuwei && (event.cards || []).length;
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            const types = trigger.cards.reduce((list, card) => list.add(get.type2(card, player)), []);
+                            let num = types.length;
+                            const chosen = [];
+                            while (num--) {
+                                const list = ['摸一张牌', '令目标角色本回合非锁定技失效', '令本回合〖武威〗可发动次数+1'];
+                                if (player.countCards('h') < 4) list[0] = '摸两张牌';
+                                for (let index = 0; index < 3; index++) {
+                                    if (chosen.includes(index)) list[index] += '（已选择过）';
+                                }
+                                const num1 = player.countCards('h') - trigger.cards.length;
+                                const num2 = player.countMark('minisbwuwei_count') - (player.getStat().skill.minisbwuwei || 0);
+                                const result = await player.chooseButton([`武威：请选择一项${num > 0 ? `（还须选择${num}次）` : ''}`, [list.map((item, i) => [i, item]), 'textbutton']]).set('forced', true).set('ai', button => {
+                                    const { player, left, num1, num2, chosen } = get.event();
+                                    const link = button.link;
+                                    if (num1 === 0) {
+                                        // 没牌摸牌
+                                        return link === 0 ? 2 : 0;
+                                    } else {
+                                        if (num2 === 0) {
+                                            // 没次数+次数
+                                            return link === 2 ? 1 : 0;
+                                        } else {
+                                            if (num2 > 2) {
+                                                // 次数够无脑摸
+                                                return link === 0 ? 2 : 0;
+                                            }
+                                            if (!chosen.includes(0)) {
+                                                // 优先摸
+                                                return link === 0 ? 2 : 0;
+                                            }
+                                            if (left > 0) {
+                                                // 有剩余再+次数
+                                                return link === 2 ? 2 : 0;
+                                            }
+                                            // 总之无脑摸
+                                            return link === 0 ? 2 : 0;
+                                        }
+                                    }
+                                }).set('left', num).set('num1', num1).set('num2', num2).set('chosen', chosen).forResult();
+                                if (result?.bool) {
+                                    const index = result.links[0];
+                                    chosen.add(index);
+                                    game.log(player, '选择了', '#g【武威】', '的', `#y第${get.cnNumber(index + 1, true)}项`);
+                                    if (index === 0) await player.draw(player.countCards('h') < 4 ? 2 : 1);
+                                    if (index === 1) {
+                                        for (const target of trigger.targets || []) target.addTempSkill('minisbwuwei_fengyin');
+                                    }
+                                    if (index === 2) {
+                                        player.addTempSkill('minisbwuwei_count');
+                                        player.addMark('minisbwuwei_count', 1, false);
+                                    }
+                                }
+                                if ([0, 1, 2].every(index => chosen.includes(index))) {
+                                    if (typeof trigger.baseDamage !== 'number') trigger.baseDamage = 1;
+                                    trigger.baseDamage++;
+                                    game.log(trigger.card, '造成的伤害', '#y+1');
+                                }
+                            }
+                        },
+                    },
+                    count: {
+                        charlotte: true,
+                        onremove: true,
+                        intro: { content: '本回合〖武威〗可发动次数+#' },
+                    },
+                    fengyin: { inherit: 'fengyin' },
                 },
             },
             //吴
@@ -61655,6 +61820,7 @@ const packs = function () {
             Mbaby_dc_sb_pangtong: '欢杀谋庞统',
             Mbaby_dc_zhangyi: '欢杀张翼',
             Mbaby_ol_sb_zhugeliang: '欢杀谋诸葛亮',
+            Mbaby_dc_sb_guanping: '欢杀谋关平',
             miniwusheng: '武圣',
             miniwusheng_info: '锁定技。①你使用红色【杀】造成的伤害+1。②回合开始时，你从牌堆或弃牌堆中获得一张红色【杀】。',
             miniguanxing: '观星',
@@ -61987,6 +62153,8 @@ const packs = function () {
             miniaoren_info: `每轮限X次（X为${get.poptip('minimurui')}因你使用的牌造成过伤害的选项数），当你使用基本牌结算完毕后，你可以获得之。`,
             minisbzhijue: '智绝',
             minisbzhijue_info: `转换技，出牌阶段，你可以：阳：将牌堆顶的一张牌当【火攻】使用；阴：将一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后你可以视为使用其中一张基本牌或普通锦囊牌。若你以此法未造成伤害，你摸两张牌且令${get.poptip('olsbzhitian')}可见牌与观看牌数-1（至多减至4）。`,
+            minisbwuwei: '武威',
+            minisbwuwei_info: '出牌阶段限一次，你可以将一种颜色的所有手牌当作无距离和次数限制的【杀】使用，然后你于使用此【杀】前执行X次以下项（X为转化为此【杀】的牌的类别数）：①摸一张牌（若你手牌数小于4则改为摸两张）；②令目标角色本回合非锁定技失效；③令本回合〖武威〗可发动次数+1。然后若你选择了所有项，则此【杀】造成的伤害+1。',
             //吴
             Mbaby_bulianshi: '欢杀步练师',
             Mbaby_chengpu: '欢杀程普',
