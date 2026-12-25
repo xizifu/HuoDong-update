@@ -377,6 +377,10 @@
             "size": 47808
         },
         {
+            "path": "audio/die/Mmeng_zhangfei.mp3",
+            "size": 53568
+        },
+        {
             "path": "audio/die/Mmiao_bulianshi.mp3",
             "size": 33408
         },
@@ -2479,6 +2483,22 @@
         {
             "path": "audio/skill/minijiyuan2.mp3",
             "size": 68587
+        },
+        {
+            "path": "audio/skill/minijsrgbaohe1.mp3",
+            "size": 31392
+        },
+        {
+            "path": "audio/skill/minijsrgbaohe2.mp3",
+            "size": 46944
+        },
+        {
+            "path": "audio/skill/minijsrgxushi1.mp3",
+            "size": 31680
+        },
+        {
+            "path": "audio/skill/minijsrgxushi2.mp3",
+            "size": 40032
         },
         {
             "path": "audio/skill/minijuedi1.mp3",
@@ -7641,6 +7661,10 @@
             "size": 183962
         },
         {
+            "path": "image/character/Mmeng_zhangfei.jpg",
+            "size": 146782
+        },
+        {
             "path": "image/character/Mmiao_bulianshi.jpg",
             "size": 162422
         },
@@ -9862,7 +9886,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 4181927
+            "size": 4196168
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9898,7 +9922,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47191
+            "size": 47209
         },
         {
             "path": "js/precontent/模板.js",

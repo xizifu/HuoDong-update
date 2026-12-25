@@ -52,6 +52,7 @@ const packs = function () {
                 MiNi_yuKill: [
                     ...['ganfuren', 'bianfuren', 'wuguotai', 'caifuren'].map(i => `Myu_${i}`),
                     ...['sunluban', 'sunluyu'].map(i => `Mhu_${i}`),
+                    ...['zhangfei'].map(i => `Mmeng_${i}`),
                 ],
                 MiNi_shengzhiyifa: ['jingwei', 'sunwukong', 'dalanmao', 'libai', 'change', 'nvwa', 'tunxingmenglix', 'xiaoshan'].map(i => `Mbaby_${i}`),
             },
@@ -615,6 +616,7 @@ const packs = function () {
             Myu_caifuren: ['female', 'qun', 3, ['miniyujiaoyin', 'miniyumeiyu'], ['name:蔡|null']],
             Mhu_sunluban: ['female', 'wu', 3, ['minihuyingning', 'minihuzhanghu'], ['extraCharacter:Mhu_sunluyu']],
             Mhu_sunluyu: ['female', 'wu', 3, ['minihuhubu', 'minihurenyou'], ['extraCharacter:Mhu_sunluban']],
+            Mmeng_zhangfei: ['male', 'shu', 5, ['minijsrgbaohe', 'minijsrgxushi']],
         },
         characterIntro: {
             Mbaby_change: '嫦娥，中国古代神话中的人物，又名恒我、恒娥、姮娥、常娥、素娥，羿之妻，因偷吃了不死药而飞升至月宫。嫦娥的故事最早出现在商朝卦书 《归藏》。而嫦娥奔月的完整故事最早记载于西汉《淮南子·览冥训》。东汉时期，嫦娥与羿的夫妻关系确立，而嫦娥在进入月宫后变成了捣药的蟾蜍。南北朝以后，嫦娥的形象回归为女儿身。汉画像中，嫦娥人头蛇身，头梳高髻，身着宽袖长襦，身后长尾上饰有倒钩状细短羽毛。南北朝以后，嫦娥的形象被描绘成绝世美女。南朝陈后主陈叔宝曾把宠妃张丽华比作嫦娥。唐朝诗人白居易曾用嫦娥夸赞邻家少女不可多得的容貌。',
@@ -9261,7 +9263,7 @@ const packs = function () {
                 },
             },
             minijiusi: {
-                audio: 2,
+                audio: 'dcjiusi',
                 enable: ['chooseToUse', 'chooseToRespond'],
                 filter(event, player) {
                     if (event.type === 'wuxie') return false;
@@ -61266,6 +61268,237 @@ const packs = function () {
                     }
                 },
             },
+            // 梦张飞
+            minijsrgbaohe: {
+                audio: 'ext:活动武将/audio/skill:2',
+                trigger: { global: 'phaseUseEnd' },
+                filter(event, player) {
+                    return player.hasCards('he') && game.hasPlayer(current => {
+                        return current.inRange(event.player) && player.canUse('sha', current, false);
+                    });
+                },
+                async cost(event, trigger, player) {
+                    const val = game.filterPlayer(current => current.inRange(trigger.player) && player.canUse('sha', current, false)).map(current => get.effect(current, { name: 'sha' }, player, player)).reduce((a, b) => a + b, 0);
+                    event.result = await player.chooseToDiscard({
+                        prompt: get.prompt2(event.skill),
+                        position: 'he',
+                        chooseonly: true,
+                        ai(card) {
+                            const val = get.event().val;
+                            if (val > 20) return 7 - get.value(card);
+                            if (val > 0) return 6 - get.value(card);
+                            return 0;
+                        },
+                    }).set('val', val).forResult();
+                },
+                async content(event, trigger, player) {
+                    await player.discard(event.cards);
+                    const targets = game.filterPlayer(current => current.inRange(trigger.player) && player.canUse('sha', current, false));
+                    if (targets.length) {
+                        player.addTempSkill(event.name + '_add');
+                        await game.delayex();
+                        await player.useCard({
+                            card: get.autoViewAs({ name: 'sha', isCard: true, storage: { minijsrgbaohe: true } }),
+                            targets,
+                            addCount: false,
+                        });
+                    }
+                },
+                subSkill: {
+                    add: {
+                        audio: 'minijsrgbaohe',
+                        trigger: { global: 'useCard' },
+                        charlotte: true,
+                        forced: true,
+                        filter(event, player) {
+                            const evt = event.getParent(3);
+                            const respondTo = event.respondTo;
+                            if (evt?.name != 'useCard' || !Array.isArray(respondTo) || !respondTo[1].storage?.minijsrgbaohe) return false;
+                            return evt.targets.length > evt.num + 1;
+                        },
+                        logTarget(event) {
+                            const evt = event.getParent(3);
+                            return evt.targets.slice(evt.num + 1);
+                        },
+                        async content(event, trigger, player) {
+                            const evt = trigger.getParent(3);
+                            const targets = evt.targets.slice(evt.num + 1);
+                            const map = evt.customArgs;
+                            for (let target of targets) {
+                                const id = target.playerid;
+                                map[id] ??= {};
+                                if (typeof map[id].extraDamage !== 'number') map[id].extraDamage = 0;
+                                map[id].extraDamage++;
+                            }
+                            await game.delayx();
+                        },
+                    },
+                },
+            },
+            minijsrgxushi: {
+                mod: {
+                    ignoredHandcard(card, player) {
+                        if (get.name(card, player) == 'ying') return true;
+                    },
+                    cardDiscardable(card, player, name) {
+                        if (name == 'phaseDiscard' && get.name(card, player) == 'ying') return false;
+                    },
+                },
+                locked: false,
+                audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                usable: 1,
+                filter(event, player) {
+                    return player.hasCards('he');
+                },
+                filterTarget: true,
+                selectTarget() {
+                    return [1, Math.min(4, get.player().countCards('h'))];
+                },
+                async contentBefore(event) {
+                    const evt = event.getParent();
+                    evt._minijsrgxushi_targets = event.targets.slice();
+                },
+                async content(event, trigger, player) {
+                    const { target } = event;
+                    await player.chooseToGive(target, 'he', true);
+                },
+                async contentAfter(event, trigger, player) {
+                    if (!_status.minijsrgxushi_ying) {
+                        _status.minijsrgxushi_ying = Array.from({ length: 40 }).map((_, i) => {
+                            return { name: 'ying', number: 1, suit: 'spade' };
+                        });
+                    }
+                    let num = 2 * event.getParent()._minijsrgxushi_targets.length;
+                    const cards2 = [];
+                    while (num--) {
+                        const info = _status.minijsrgxushi_ying.randomRemove();
+                        if (!info) break;
+                        let card = game.createCard(info);
+                        game.broadcastAll(card => {
+                            card.destroyed = (card, position, player, event) => {
+                                if (position === 'discardPile') {
+                                    _status.minijsrgxushi_ying ??= [];
+                                    _status.minijsrgxushi_ying.push({ name: 'ying', number: 1, suit: 'spade' });
+                                    return true;
+                                }
+                                return false;
+                            };
+                        }, card);
+                        cards2.push(card);
+                    }
+                    if (cards2.length) await player.gain({
+                        cards: cards2,
+                        animate: 'gain2',
+                    });
+                },
+                ai: {
+                    order: 2.5,
+                    result: {
+                        player: 0.3,
+                        target: -1,
+                    },
+                },
+                group: 'minijsrgxushi_discard',
+                subSkill: {
+                    discard: {
+                        audio: 'minijsrgxushi',
+                        trigger: { global: 'cardsDiscardAfter' },
+                        filter(event, player) {
+                            if (!player.hasCards('h', { name: 'ying' })) return false;
+                            if (!event.cards.filterInD('d').length) return false;
+                            const evt = event.getParent();
+                            if (evt.name != 'orderingDiscard') return false;
+                            const evtx = (evt.relatedEvent || evt.getParent());
+                            if (evtx.player != player || !['basic', 'trick'].includes(get.type(evtx.card))) return false;
+                            return player.hasHistory('useCard', evtxx => {
+                                return evtx.getParent() == (evtxx.relatedEvent || evtxx.getParent());
+                            });
+                        },
+                        async cost(event, trigger, player) {
+                            event.result = await player.chooseToDiscard({
+                                prompt: get.prompt(event.skill),
+                                prompt2: '你可以弃置至多三张【影】并获得对应效果',
+                                filterCard(card, player) {
+                                    return get.name(card) == 'ying';
+                                },
+                                selectCard: [1, 3],
+                                position: 'he',
+                                chooseonly: true,
+                                allowChooseAll: true,
+                                ai(card) {
+                                    if (ui.selected.cards.length > 1) return 0;
+                                    return 6 - get.value(card);
+                                },
+                            }).forResult();
+                        },
+                        async content(event, trigger, player) {
+                            await player.discard(event.cards);
+                            const num = event.cards.length;
+                            if (num > 0) {
+                                player.addTempSkill('minijsrgxushi_sha');
+                                player.addMark('minijsrgxushi_sha', 1, false);
+                            }
+                            if (num > 1) {
+                                const cards = trigger.cards.filterInD('d');
+                                if (cards.length) {
+                                    player.addSkill('minijsrgxushi_undist');
+                                    const next = player.gain(cards, 'gain2');
+                                    next.gaintag.add('minijsrgxushi');
+                                    await next;
+                                }
+                            }
+                            if (num > 2) player.addSkill('minijsrgxushi_extra');
+                        },
+                    },
+                    undist: {
+                        charlotte: true,
+                        mod: {
+                            targetInRange(card, player, target) {
+                                if (get.suit(card) === 'unsure') return true;
+                                if (card.cards?.length !== 1) return;
+                                if (card.cards[0].hasGaintag('minijsrgxushi')) return true;
+                            },
+                        },
+                    },
+                    sha: {
+                        charlotte: true,
+                        onremove: true,
+                        mod: {
+                            cardUsable(card, player, num) {
+                                if (card.name === 'sha') return num + player.countMark('minijsrgxushi_sha');
+                            },
+                        },
+                        intro: { content: '本回合使用【杀】的次数上限+#' },
+                    },
+                    extra: {
+                        charlotte: true,
+                        audio: 'minijsrgxushi',
+                        trigger: { player: 'useCard2' },
+                        filter(event, player) {
+                            const info = get.info(event.card);
+                            if (info.allowMultiple === false || info.multitarget) return false;
+                            if (!game.hasPlayer(current => !event.targets.includes(current) && lib.filter.targetEnabled2(event.card, player, current))) return false;
+                            return player.hasHistory('lose', evt => {
+                                const evtx = evt.relatedEvent || evt.getParent();
+                                return evtx == event && Object.values(evt.gaintag_map).flat().includes('minijsrgxushi');
+                            });
+                        },
+                        async cost(event, trigger, player) {
+                            event.result = await player.chooseTarget(get.prompt(event.skill), `为${get.translation(trigger.card)}添加一个目标`, (card, player, target) => {
+                                const evt = _status.event.getTrigger();
+                                return !evt.targets.includes(target) && lib.filter.targetEnabled2(evt.card, player, target);
+                            }).set("ai", target => {
+                                return get.effect(target, _status.event.getTrigger().card, get.player());
+                            }).forResult();
+                        },
+                        async content(event, trigger, player) {
+                            const targets = event.targets;
+                            trigger.targets.addArray(targets);
+                        },
+                    }
+                },
+            },
         },
         dynamicTranslate: {
             minizhongjian(player) {
@@ -64012,6 +64245,7 @@ const packs = function () {
             Myu_caifuren: '御蔡夫人',
             Mhu_sunluban: '虎孙鲁班',
             Mhu_sunluyu: '虎孙鲁育',
+            Mmeng_zhangfei: '梦张飞',
             miniyushuming: '淑鸣',
             miniyushuming_info: '当你使用与你使用的上一张牌花色不同的牌时，你可以弃置一名其他角色的一张牌，若弃置的牌与你使用的牌花色相同，则你摸一张牌。',
             miniyuxianyu: '贤御',
@@ -64058,6 +64292,10 @@ const packs = function () {
                 type: 'character',
                 dialog: 'characterDialog',
             })}，你可以变更武将牌为其。`,
+            minijsrgbaohe: '暴喝',
+            minijsrgbaohe_info: '一名角色的出牌阶段结束时，你可以弃置一张牌，然后视为你对攻击范围内包含其的所有角色使用一张【杀】。当一名角色使用牌响应此【杀】后，此【杀】对后续目标角色造成的伤害+1。',
+            minijsrgxushi: '虚势',
+            minijsrgxushi_info: '①出牌阶段限一次。你可以依次交给至多四名角色各一张牌，然后你获得两倍数量的【影】。②你的【影】不计入手牌上限。③当你使用的基本牌或普通锦囊牌进入弃牌堆后，你可以弃置至多三张【影】，若你此次弃置的牌数不小于：1，你本回合使用【杀】的次数上限+1；2，你获得此牌对应的所有实体牌且使用这些牌无距离限制；3，令你使用此牌对应的实体牌时可额外指定一个目标。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/minidoumao1': '喵～呜～',
@@ -64760,6 +64998,11 @@ const packs = function () {
             '#ext:活动武将/audio/skill/minihurenyou1': '花开次第，先后争妍，下面看姐姐表演！',
             '#ext:活动武将/audio/skill/minihurenyou2': '莫嫌此舞短，新花胜旧花。',
             '#ext:活动武将/audio/die/Mhu_sunluyu:die': '舞尽歌阑，小女子先退下了……',
+            '#ext:活动武将/audio/skill/minijsrgbaohe1': '俺老张等你多时了！',
+            '#ext:活动武将/audio/skill/minijsrgbaohe2': '胆敢上前，就一个也别想走！',
+            '#ext:活动武将/audio/skill/minijsrgxushi1': '扬起尘土，以做疑兵。',
+            '#ext:活动武将/audio/skill/minijsrgxushi2': '子龙速行，追兵我自挡之。',
+            '#ext:活动武将/audio/die/Mmeng_zhangfei:die': '大哥，二哥，俺先去了……',
         },
     };
     MiNikill_sight();//加载欢杀界面逻辑
@@ -64810,6 +65053,7 @@ const packs = function () {
             else if (MiNikill.translate[i].startsWith('情')) MiNikill.translate[i + '_prefix'] = '情';
             else if (MiNikill.translate[i].startsWith('御')) MiNikill.translate[i + '_prefix'] = '御';
             else if (MiNikill.translate[i].startsWith('虎')) MiNikill.translate[i + '_prefix'] = '虎';
+            else if (MiNikill.translate[i].startsWith('梦')) MiNikill.translate[i + '_prefix'] = '梦';
         }
     }
     lib.namePrefix.set('喵', {
