@@ -7,7 +7,7 @@ const packs = function () {
         connect: true,
         characterSort: {
             MiNikill: {
-                MiNi_wei: ['dc_wangling', 're_duji', 'zhanghu', 'yj_majun', 'caoyi', 'lvqian', 'hanlong', 'xiahoumao', 'guohuai', 'caochong', 'caochun', 'caoying', 'dc_jiachong', 'zhugeruoxue', 'dukui', 'xinpi', 'caimaozhangyun', 'bianyue', 'caoanmin', 'zhaoang', 'zhanggong', 'simalang', 'hanhaoshihuan', 'chentai', 'zhenghun', 'guanlu', 'guanqiujian', 'dc_liuye', 'chenlin', 'wangshuang', 'yanrou', 'dc_yanghu', 'ruanyu', 'chengyu', 'jianggan', 'yuejin', 'bianfuren', 'zhugedan', 'caohong', 'yinfuren', 'kuailiangkuaiyue', 'chenqun', 'xiahoulingnv', 'wenyang', 'caozhang', 'dufuren', 'yangxiu', 'zhangchangpu', 'zhonghui', 'caoxiu', 'xunyou', 'lidian', 'zhongyao', 'caozhen', 'guohuanghou', 'xinxianying', 'xiahouyuan', 'xizhicai', 'caorui', 'xunyu', 'dengai', 'caozhi', 'caopi', 'caoang', 'zhenji', 'old_caoren', 'zhangchunhua', 'xiahoudun', 'dianwei', 'zhanghe', 'yujin', 'xuhuang'].map(i => `Mbaby_${i}`),
+                MiNi_wei: ['liujinliupei', 'dc_wangling', 're_duji', 'zhanghu', 'yj_majun', 'caoyi', 'lvqian', 'hanlong', 'xiahoumao', 'guohuai', 'caochong', 'caochun', 'caoying', 'dc_jiachong', 'zhugeruoxue', 'dukui', 'xinpi', 'caimaozhangyun', 'bianyue', 'caoanmin', 'zhaoang', 'zhanggong', 'simalang', 'hanhaoshihuan', 'chentai', 'zhenghun', 'guanlu', 'guanqiujian', 'dc_liuye', 'chenlin', 'wangshuang', 'yanrou', 'dc_yanghu', 'ruanyu', 'chengyu', 'jianggan', 'yuejin', 'bianfuren', 'zhugedan', 'caohong', 'yinfuren', 'kuailiangkuaiyue', 'chenqun', 'xiahoulingnv', 'wenyang', 'caozhang', 'dufuren', 'yangxiu', 'zhangchangpu', 'zhonghui', 'caoxiu', 'xunyou', 'lidian', 'zhongyao', 'caozhen', 'guohuanghou', 'xinxianying', 'xiahouyuan', 'xizhicai', 'caorui', 'xunyu', 'dengai', 'caozhi', 'caopi', 'caoang', 'zhenji', 'old_caoren', 'zhangchunhua', 'xiahoudun', 'dianwei', 'zhanghe', 'yujin', 'xuhuang'].map(i => `Mbaby_${i}`),
                 MiNi_shu: ['dc_zhangyi', 'ol_jiangwan', 'dc_huangwudie', 'wuyi', 'ol_feiyi', 'wenyuan', 'xizheng', 'malingli', 'dc_wuban', 'pangtong', 'mifangfushiren', 'guanyue', 'xianglang', 'huanghao', 'zhaotongzhaoguang', 'wulan', 'leitong', 'zongyu', 're_mazhong', 're_dengzhi', 'dc_hujinding', 'jiangfei', 'zhangyi', 'guanzhang', 'wolongfengchu', 'wangtao', 'wangyue', 'xf_yiji', 'mizhu', 'mifuren', 'liuyong', 'ganfuren', 'lvkai', 'zhoucang', 'yangwan', 'liuchen', 'liyan', 'chendao', 'yanyan', 'xiahouba', 'huaman', 'sp_zhugeliang', 'zhugeguo', 'jianyong', 'wangping', 'mayunlu', 'guansuo', 'xiahoushi', 'shamoke', 'wuxian', 'zhugezhan', 'qinmi', 'guanyinping', 'guanyu', 'zhugeliang', 'liubei', 'machao', 'zhurong', 'zhangfei', 'zhaoyun', 'huangzhong', 'weiyan', 'liaohua', 'menghuo', 'ol_jiangwei', 'liushan', 'xin_fazheng', 'madai', 'guanping', 'liufeng', 'zhangxingcai', 'dongyun', 'xushu', 'xin_masu'].map(i => `Mbaby_${i}`),
                 MiNi_wu: ['sunhuan', 'gexuan', 'lvfan', 'xielingyu', 'zhupeilan', 'xugong', 'chendong', 'kanze', 're_panzhangmazhong', 'weiwenzhugezhi', 'zhangwen', 'dc_sunhanhua', 'heqi', 'lvdai', 'jiangqing', 're_guyong', 'quancong', 'yufan', 'dc_sunru', 'sunxiu', 'zhangfen', 'xuezong', 'panjun', 'luji', 'zhoufang', 'zhangxuan', 'yanjun', 'zhuhuan', 'luyusheng', 're_jsp_pangtong', 'sunhao', 'lukang', 'buzhi', 'xushi', 'zhugeke', 'zhoufei', 'zhangzhang', 'sunliang', 'sunjian', 'zhuzhi', 'bulianshi', 'chengpu', 'daqiao', 'ganning', 'huanggai', 'lusu', 'luxun', 'lvmeng', 'sunce', 'sunluban', 'sunluyu', 'sunquan', 'sunshangxiang', 'taishici', 'wuguotai', 'xiaoqiao', 'xusheng', 'old_zhoutai', 'zhouyu', 'zhugejin', 'zumao'].map(i => `Mbaby_${i}`),
                 MiNi_qun: ['xingdaorong', 'qiuliju', 'dc_sp_zhurong', 'tianfeng', 'xunchen', 'dongguiren', 'zhangren', 'kebineng', 'mangyachang', 're_hucheer', 'sp_duyu', 'ol_lisu', 'zhangchu', 'leibo', 'wangcan', 'diaochan', 'xurong', 're_taoqian', 'hejin', 'jiling', 'zhangrang', 'duanwei', 're_chendeng', 'caiyong', 'mengjie', 'dc_gaolan', 'yl_luzhi', 'tadun', 're_hansui', 'dongxie', 'fuwan', 'wutugu', 'huangfusong', 'fanchou', 'guosi', 'yanbaihu', 'dc_huangzu', 'licaiwei', 'ol_dingyuan', 'liubian', 're_pangdegong', 'zhangning', 'zhanglu', 'wangyun', 'zoushi', 'dc_huangchengyan', 'simahui', 'tw_mateng', 'laiyinger', 'sp_kongrong', 'zhujun', 'gongsunyuan', 'guotufengji', 'yanfuren', 'tangji', 'caojie', 'liangxing', 'caoxing', 'wangrong', 'hetaihou', 'zhangji', 'dongbai', 'beimihu', 'chunyuqiong', 'zhangqiying', 'fuhuanghou', 'liuxie', 'quyi', 'lijue', 'panfeng', 'liuzhang', 'jiaxu', 'zhangbao', 'zhangliang', 'gaoshun', 'caifuren', 'xuyou', 'pangde', 'yj_jushou', 'liru', 'dongzhuo', 'sp_zhangjiao', 'huatuo', 'lvbu', 'huaxiong', 'yuji', 'liubiao', 'yuanshao', 'yuanshu', 'chengong', 'zuoci'].map(i => `Mbaby_${i}`),
@@ -169,6 +169,7 @@ const packs = function () {
             Mbaby_dc_wangling: ['male', 'wei', 4, ['minijichou', 'minimouli'], ['clan:太原王氏']],
             Mbaby_dc_sb_caoang: ['male', 'wei', 4, ['minifengmin', 'minizhiwang']],
             Mbaby_dc_caoshuang: ['male', 'wei', 4, ['minijianzhuan', 'minifanshi']],
+            Mbaby_liujinliupei: ['male', 'wei', 4, ['miniqixin', 'minijiusi'], ['name:刘|衿-刘|佩']],
             //蜀
             Mbaby_guanyu: ['male', 'shu', 4, ['miniwusheng']],
             Mbaby_re_guanyu: ['male', 'shu', 4, ['minirewusheng', 'minituodao', 'jsrgguanjue']],
@@ -9214,6 +9215,116 @@ const packs = function () {
                     const color = get.color(event.card);
                     return (color == 'black' && event.target != player) || color == 'red';
                 },
+            },
+            // 欢杀刘矜刘佩
+            miniqixin: {
+                audio: 'dcllqixin',
+                trigger: { player: ['drawAfter', 'useCard', 'respond'] },
+                filter(event, player) {
+                    if (['useCard', 'respond'].includes(event.name)) {
+                        if (get.type(event.card) !== 'basic' || player.getStorage('miniqixin_used').filter(name => name == 'draw').length > 1) return false;
+                        return event.getParent().name !== 'chooseToUse' || event.getParent(2).name !== 'miniqixin';
+                    }
+                    if (event.getParent().name === 'miniqixin' || player.getStorage('miniqixin_used').filter(name => name == 'use').length > 1) return false;
+                    return event.result.cards.length === 2;
+                },
+                frequent: true,
+                direct: true,
+                clearTime: true,
+                async content(event, trigger, player) {
+                    let result;
+                    if (trigger.name === "useCard") {
+                        result = await player.chooseBool(get.prompt(event.name), '摸两张牌').set('frequentSkill', event.name).forResult();
+                        if (result?.bool) {
+                            player.logSkill(event.name);
+                            player.addTempSkill('miniqixin_used');
+                            player.setStorage('miniqixin_used', player.getStorage('miniqixin_used').concat(['draw']))
+                            await player.draw(2);
+                        }
+                    } else result = await player.chooseToUse(function (card, player, event) {
+                        if (get.type(card) !== 'basic') return false;
+                        return lib.filter.filterCard.apply(this, arguments);
+                    }, `###${get.prompt(event.name)}###你可以使用一张基本牌`).set('logSkill', event.name).set('addCount', false).set('oncard', (card, player) => {
+                        player.addTempSkill('miniqixin_used');
+                        player.setStorage('miniqixin_used', player.getStorage('miniqixin_used').concat(['use']))
+                    }).forResult();
+                    if (!result?.bool) {
+                        const stat = player.getStat().triggerSkill;
+                        if (typeof stat[event.name] === 'number') stat[event.name]--;
+                    }
+                },
+                subSkill: {
+                    used: {
+                        charlotte: true,
+                        onremove: true,
+                    },
+                },
+            },
+            minijiusi: {
+                audio: 2,
+                enable: ['chooseToUse', 'chooseToRespond'],
+                filter(event, player) {
+                    if (event.type === 'wuxie') return false;
+                    return get.inpileVCardList(info => get.type(info[2]) === 'basic').some(info => {
+                        return event.filterCard(get.autoViewAs({ name: info[2], nature: info[3] }, 'unsure'), player, event);
+                    });
+                },
+                usable: 1,
+                chooseButton: {
+                    dialog(event, player) {
+                        const list = get.inpileVCardList(info => info[0] === 'basic' && event.filterCard(get.autoViewAs({ name: info[2], nature: info[3] }, 'unsure'), player, event));
+                        return ui.create.dialog('纠思', [list, 'vcard'], 'hidden');
+                    },
+                    check(button) {
+                        const event = get.event().getParent();
+                        if (event.type !== 'phase') return 1;
+                        return get.player().getUseValue({ name: button.link[2], nature: button.link[3] });
+                    },
+                    prompt(links) {
+                        return `将武将牌翻面，视为使用或打出${get.translation(links[0][3]) || ''}${get.translation(links[0][2])}`;
+                    },
+                    backup(links, player) {
+                        return {
+                            audio: 'minijiusi',
+                            selectCard: -1,
+                            filterCard: () => false,
+                            viewAs: {
+                                name: links[0][2],
+                                nature: links[0][3],
+                                isCard: true,
+                            },
+                            log: false,
+                            async precontent(event, trigger, player) {
+                                player.logSkill('minijiusi');
+                                player.turnOver();
+                            },
+                        };
+                    },
+                },
+                hiddenCard(player, name) {
+                    if (player.getStat('skill').minijiusi) return false;
+                    return get.type(name) === 'basic' && lib.inpile.includes(name);
+                },
+                ai: {
+                    order: 10,
+                    respondShan: true,
+                    respondSha: true,
+                    result: {
+                        player(player) {
+                            if (_status.event.dying) return get.attitude(player, _status.event.dying);
+                            return 1;
+                        },
+                    },
+                    effect: {
+                        target(card, player, target) {
+                            if (!target.isTurnedOver() || player === target || target.getStat('skill').minijiusi || !get.tag(card, 'respond')) return;
+                            if (get.cardDescription(card).indexOf('打出') > -1) return;
+                            const eff = target.hasSkill('miniqixin') && target.getStat('triggerSkill').miniqixin < 4 ? 2 : 1;
+                            return [1, eff];
+                        },
+                    },
+                },
+
             },
             //蜀
             //关羽
@@ -61505,6 +61616,7 @@ const packs = function () {
             Mbaby_dc_wangling: '欢杀王凌',
             Mbaby_dc_sb_caoang: '欢杀谋曹昂',
             Mbaby_dc_caoshuang: '欢杀谋曹爽',
+            Mbaby_liujinliupei: '欢杀刘衿刘佩',
             miniluoshen: '洛神',
             miniluoshen_info: '准备阶段，你可以进行一次判定并获得判定牌，若判定结果为黑色，你可重复此流程。',
             minireluoshen: '洛神',
@@ -61841,7 +61953,11 @@ const packs = function () {
             minifanshi: '返势',
             minifanshi_info: `觉醒技，一名角色的回合开始时，若〖渐专①〗剩余选项数小于2，则你执行三次X视为1的剩余选项，然后增加2点体力上限并回复2点体力，失去${get.poptip('minijianzhuan')}并获得${get.poptip('minifudou')}。`,
             minifudou: '覆斗',
-            minifudou_info: `当你使用黑色牌指定其他角色为唯一目标后，你可以与其各失去1点体力。当你使用红色牌指定唯一目标后，你可以与其各摸一张牌。`,
+            minifudou_info: '当你使用黑色牌指定其他角色为唯一目标后，你可以与其各失去1点体力。当你使用红色牌指定唯一目标后，你可以与其各摸一张牌。',
+            miniqixin: '契心',
+            miniqixin_info: '每回合各限两次，当你不因本技能使用或打出基本牌时/摸两张牌后，你可以摸两张牌/使用一张基本牌。',
+            minijiusi: '纠思',
+            minijiusi_info: '每回合限一次，你可以将武将牌翻面，视为使用或打出一张基本牌。',
             //蜀
             Mbaby_guanyu: '欢杀关羽',
             Mbaby_re_guanyu: '欢杀界关羽',
