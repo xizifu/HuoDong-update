@@ -11186,7 +11186,7 @@ const packs = function () {
             },
             sheyan_Mbaby_dongyun: { audio: 'ext:活动武将/audio/skill:2' },
             miniliangzhu: {
-                audio: 'liangzhu',
+                audio: 'ext:活动武将/audio/skill:2',
                 trigger: { global: 'recoverAfter' },
                 filter(event, player) {
                     return event.player.isPhaseUsing();
@@ -11222,19 +11222,15 @@ const packs = function () {
                 },
             },
             minifanxiang: {
-                skillAnimation: true,
-                animationColor: 'fire',
-                audio: 'fanxiang',
-                juexingji: true,
-                forceunique: true,
-                derivation: ['xiaoji', 'miniwujian'],
+                audio: 'ext:活动武将/audio/skill:2',
                 trigger: { player: 'phaseZhunbeiBegin' },
                 filter(event, player) {
-                    return player.getAllHistory('useSkill', function (evt) {
-                        return evt.skill == 'miniliangzhu';
-                    }).length;
+                    return player.hasAllHistory('useSkill', evt => evt.skill == 'miniliangzhu');
                 },
                 forced: true,
+                juexingji: true,
+                skillAnimation: true,
+                animationColor: 'fire',
                 content() {
                     'step 1'
                     player.awakenSkill('minifanxiang');
@@ -11245,18 +11241,17 @@ const packs = function () {
                     'step 3'
                     player.removeSkills('miniliangzhu');
                 },
+                derivation: ['minisbxiaoji', 'miniwujian'],
             },
             miniwujian: {
-                audio: 'ext:活动武将/audio/skill:2',
+                audio: 'ext:活动武将/audio/skill:1',
                 audioname2: { Mbaby_sb_sunshangxiang: 'miniwujian_Mbaby_sb_sunshangxiang' },
                 enable: 'phaseUse',
                 filter(event, player) {
-                    return player.countCards('e', function (card) {
-                        return !player.getStorage('miniwujian_alka').includes(get.subtype(card));
+                    return player.hasCards('e', card => {
+                        if (player.getStorage('miniwujian_alka').includes(get.subtype(card))) return false;
+                        return event.filterCard(get.autoViewAs({ name: 'sha', cards: [card] }, [card]), player, event);
                     });
-                },
-                filterTarget(card, player, target) {
-                    return target != player && player.canUse({ name: 'sha' }, target);
                 },
                 position: 'e',
                 filterCard(card, player) {
@@ -11265,19 +11260,17 @@ const packs = function () {
                 check(card) {
                     return 1 / (get.value(card) || 0.5);
                 },
-                content() {
+                viewAs: { name: 'sha' },
+                precontent() {
+                    event.getParent().addCount = false;
+                },
+                onuse(result, player) {
                     player.addTempSkill('miniwujian_alka');
-                    player.markAuto('miniwujian_alka', [get.subtype(cards[0])]);
-                    player.useCard({ name: 'sha' }, target, false);
+                    player.markAuto('miniwujian_alka', [get.subtype(result.cards[0])]);
                 },
                 ai: {
                     order(item, player) {
                         return get.order({ name: 'sha' }, player) + 1;
-                    },
-                    result: {
-                        target(player, target) {
-                            return get.effect(target, { name: 'sha' }, player, target);
-                        },
                     },
                 },
                 subSkill: {
@@ -15040,9 +15033,15 @@ const packs = function () {
             },
             //谋孙尚香
             minisbxiaoji: {
-                audio: 'sbxiaoji',
-                inherit: 'xiaoji',
-                frequent: false,
+                audio: 'ext:活动武将/audio/skill:2',
+                audioname2: { sp_sunshangxiang: 'minisbxiaoji_sp_sunshangxiang' },
+                trigger: {
+                    player: 'loseAfter',
+                    global: ['equipAfter', 'addJudgeAfter', 'gainAfter', 'loseAsyncAfter', 'addToExpansionAfter'],
+                },
+                getIndex(event, player) {
+                    return event.getl(player).es.length;
+                },
                 forced: true,
                 locked: false,
                 async content(event, trigger, player) {
@@ -15063,9 +15062,10 @@ const packs = function () {
                         player.addExpose(0.2);
                     }
                 },
+                subSkill: { sp_sunshangxiang: { audio: 'ext:活动武将/audio/skill:1' } },
             },
             minisbjieyin: {
-                audio: 'sbjieyin1.mp3',
+                audio: 'ext:活动武将/audio/skill:2',
                 trigger: { global: 'phaseBefore', player: 'enterGame' },
                 filter(event, player) {
                     return game.hasPlayer(target => target != player && (!target.hasMark('minisbjieyin') || !target.hasSkill('minisbjieyin', null, false, false))) && (event.name != 'phase' || game.phaseNumber == 0);
@@ -15090,7 +15090,7 @@ const packs = function () {
                 group: ['minisbjieyin_xingshang', 'minisbjieyin_jieyin'],
                 subSkill: {
                     xingshang: {
-                        audio: 'sbjieyin1',
+                        audio: 'minisbjieyin',
                         inherit: 'xingshang',
                         filter(event, player) {
                             if (!event.player.hasMark('minisbjieyin')) return false;
@@ -15104,8 +15104,8 @@ const packs = function () {
                         },
                     },
                     jieyin: {
-                        audio: 'sbjieyin1',
-                        inherit: 'minijieyin',
+                        audio: 'minisbjieyin',
+                        inherit: 'rejieyin',
                         filter(event, player) {
                             return player.countCards('he') && game.hasPlayer(target => target != player && target.hasMark('minisbjieyin'));
                         },
@@ -15164,7 +15164,7 @@ const packs = function () {
             },
             minisbfanxiang: {
                 limited: true,
-                audio: 'sbjieyin2.mp3',
+                audio: 'ext:活动武将/audio/skill:2',
                 enable: 'phaseUse',
                 filter(event, player) {
                     return game.hasPlayer(target => lib.skill.minisbfanxiang.filterTarget(null, player, target));
@@ -19962,7 +19962,7 @@ const packs = function () {
             },
             minijieyi: {
                 audio: 'rejieyin',
-                inherit: 'minijieyin',
+                inherit: 'rejieyin',
                 async content(event, trigger, player) {
                     const { target, cards } = event, [card] = cards;
                     const hs = get.position(card) === 'h', canEquip = get.type(card) === 'equip' && target.canEquip(card);
@@ -65003,6 +65003,22 @@ const packs = function () {
             '#ext:活动武将/audio/skill/minijsrgxushi1': '扬起尘土，以做疑兵。',
             '#ext:活动武将/audio/skill/minijsrgxushi2': '子龙速行，追兵我自挡之。',
             '#ext:活动武将/audio/die/Mmeng_zhangfei:die': '大哥，二哥，俺先去了……',
+            '#ext:活动武将/audio/skill/miniliangzhu1': '嗯哼嗯，结发为夫妻，恩爱两不贻。',
+            '#ext:活动武将/audio/skill/miniliangzhu2': '望君更上一层楼！',
+            '#ext:活动武将/audio/skill/minifanxiang1': '唉~近乡情怯啊~',
+            '#ext:活动武将/audio/skill/minifanxiang2': '如有缘，再相见。',
+            '#ext:活动武将/audio/skill/minisbxiaoji_sp_sunshangxiang1': '如果不坚强，懦弱给谁看！',
+            '#ext:活动武将/audio/skill/miniwujian1': '待本姑娘再换把兵器！',
+            '#ext:活动武将/audio/die/Mbaby_sp_sunshangxiang:die': '一缕香魂散，空留枭姬祠。',
+            '#ext:活动武将/audio/skill/minisbxiaoji1': '哼，怕了吧，快快缴械投降。',
+            '#ext:活动武将/audio/skill/minisbxiaoji2': '额嗯，这兵器，不趁手。',
+            '#ext:活动武将/audio/skill/minisbjieyin1': '夫君，余生请多指教。',
+            '#ext:活动武将/audio/skill/minisbjieyin2': '执子之手，与子偕老。',
+            '#ext:活动武将/audio/skill/minisbfanxiang1': '人生有梦，各自精彩。',
+            '#ext:活动武将/audio/skill/minisbfanxiang2': '我的青春你赔不起。',
+            '#ext:活动武将/audio/skill/miniwujian_Mbaby_sb_sunshangxiang1': '土鸡瓦狗，妾可一剑破之。',
+            '#ext:活动武将/audio/skill/miniwujian_Mbaby_sb_sunshangxiang2': '狗贼，看剑！',
+            '#ext:活动武将/audio/die/Mbaby_sb_sunshangxiang:die': '不可能，就凭你……',
         },
     };
     MiNikill_sight();//加载欢杀界面逻辑
