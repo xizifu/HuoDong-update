@@ -19811,6 +19811,8 @@ const packs = function () {
                 forced: true,
                 preHidden: true,
                 content() {
+                    trigger.cancel();
+                    trigger.result = { bool: true };
                     player.addMark('minibuqu', 1);
                     if (player.hp <= 0) player.recover(1 - player.hp);
                 },
