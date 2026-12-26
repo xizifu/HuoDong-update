@@ -1,13 +1,22 @@
 {
-    "generatedAt": "2026/12/26 22:43:07",
-    "head": "5d3177bf0bf7a4cb85797fba7b0b85db57f74e19",
+    "generatedAt": "2026/12/26 22:53:49",
+    "head": "accea8526dba2b29a3bca587bfc419ad16fd044b",
     "commits": [
         {
-            "hash": "5d3177bf0bf7a4cb85797fba7b0b85db57f74e19",
+            "hash": "accea8526dba2b29a3bca587bfc419ad16fd044b",
+            "parents": [
+                "9622500bf9a431b66c2ce52244c516f0c74ef677"
+            ],
+            "date": "2026-12-26T22:53:48+08:00",
+            "title": "欢乐杀/小程序预览界面修复",
+            "body": "修复未开启欢乐杀/小程序包时对应武将包预览界面无法查看武将的bug"
+        },
+        {
+            "hash": "9622500bf9a431b66c2ce52244c516f0c74ef677",
             "parents": [
                 "722943733daa5f8e3f7ad6ba06a83a188075d733"
             ],
-            "date": "2026-12-26T22:43:06+08:00",
+            "date": "2026-12-26T22:43:08+08:00",
             "title": "继续修复",
             "body": "增加.gitattributes保持LF换行\n添加更多钩子，修复commit.json未同步推送的bug"
         },
@@ -1709,15 +1718,6 @@
             "date": "2026-09-07T18:27:14+08:00",
             "title": "修复谋夏侯惇",
             "body": "fix: 按官方实现修复谋夏侯惇"
-        },
-        {
-            "hash": "bab047a67b14a80c6da61e5506c95c57488dae4d",
-            "parents": [
-                "9f7e54f9fb6308349208d417b618dcbd8bef51b4"
-            ],
-            "date": "2026-09-05T15:06:20+08:00",
-            "title": "fix: use random discard pile lookup",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
         }
     ]
 }
