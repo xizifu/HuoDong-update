@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# 推送前确认最新commit的元数据（info.json / js/file.json / js/commit.json）已经包含该commit
+# 若不完整（例如忘记安装post-commit钩子、amend失败等），则自动补全并amend进该commit，然后中止本次推送，重新推送即可
+
+# 变基、合并、拣选、还原等过程中不改写commit
+GIT_DIR_PATH=$(git rev-parse --git-dir)
+if [ -d "$GIT_DIR_PATH/rebase-merge" ] || [ -d "$GIT_DIR_PATH/rebase-apply" ] || [ -f "$GIT_DIR_PATH/MERGE_HEAD" ] || [ -f "$GIT_DIR_PATH/CHERRY_PICK_HEAD" ] || [ -f "$GIT_DIR_PATH/REVERT_HEAD" ]; then
+    exit 0
+fi
+
+# 只处理普通单父提交，合并提交（多父）直接跳过
+PARENT_COUNT=$(git rev-list --parents -n 1 HEAD | wc -w | tr -d '[:space:]')
+if [ "$PARENT_COUNT" -ne 2 ]; then
+    exit 0
+fi
+
+# 元数据已包含最新commit，直接放行
+if node .github/hooks/check-commit.cjs; then
+    exit 0
+fi
+
+export HDWJ_POST_COMMIT=1
+
+node js/update.js || exit 0
+
+git add info.json
+git add js/file.json
+if [ -f js/commit.json ]; then
+    git add js/commit.json
+fi
+
+git commit --amend --no-edit --no-verify
+
+echo "最新commit的元数据不完整，已自动补全并amend进该commit，请重新推送。" >&2
+echo "建议按 .github/hooks/README.md 安装钩子，避免每次推送都要重推一次。" >&2
+
+# 中止本次推送（pre-push中amend后的新commit不会被本次推送带上，必须重新推送）
+exit 1

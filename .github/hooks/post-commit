@@ -1,0 +1,31 @@
+#!/bin/sh
+
+# 防止amend后再次触发post-commit造成死循环
+if [ -n "$HDWJ_POST_COMMIT" ]; then
+    exit 0
+fi
+
+# 变基、合并、拣选、还原等过程中不改写commit
+GIT_DIR_PATH=$(git rev-parse --git-dir)
+if [ -d "$GIT_DIR_PATH/rebase-merge" ] || [ -d "$GIT_DIR_PATH/rebase-apply" ] || [ -f "$GIT_DIR_PATH/MERGE_HEAD" ] || [ -f "$GIT_DIR_PATH/CHERRY_PICK_HEAD" ] || [ -f "$GIT_DIR_PATH/REVERT_HEAD" ]; then
+    exit 0
+fi
+
+# 只处理普通单父提交，合并提交（多父）直接跳过
+PARENT_COUNT=$(git rev-list --parents -n 1 HEAD | wc -w | tr -d '[:space:]')
+if [ "$PARENT_COUNT" -ne 2 ]; then
+    exit 0
+fi
+
+export HDWJ_POST_COMMIT=1
+
+# 提交生成后再重新生成元数据（此时git log能包含本次commit的标题和内容），并回本次commit
+node js/update.js || exit 0
+
+git add info.json
+git add js/file.json
+if [ -f js/commit.json ]; then
+    git add js/commit.json
+fi
+
+git commit --amend --no-edit --no-verify

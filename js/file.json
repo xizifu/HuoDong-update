@@ -9921,12 +9921,8 @@
             "size": 492797
         },
         {
-            "path": "js/commit-log.json",
-            "size": 69302
-        },
-        {
             "path": "js/commit.json",
-            "size": 69302
+            "size": 69630
         },
         {
             "path": "js/config.js",
@@ -10002,7 +9998,7 @@
         },
         {
             "path": "js/update.js",
-            "size": 4758
+            "size": 4776
         },
         {
             "path": "活动武将Logo.jpg",

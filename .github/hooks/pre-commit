@@ -1,0 +1,10 @@
+#!/bin/sh
+
+# 提交前重新生成 info.json / js/file.json / js/commit.json 并暂存，随本次提交一起提交
+node js/update.js
+
+git add info.json
+git add js/file.json
+if [ -f js/commit.json ]; then
+    git add js/commit.json
+fi

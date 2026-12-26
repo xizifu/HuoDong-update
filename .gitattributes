@@ -1,0 +1,2 @@
+# 钩子脚本必须保持LF换行，否则sh可能无法正确解析
+.github/hooks/* text eol=lf

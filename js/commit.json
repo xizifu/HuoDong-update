@@ -1,7 +1,25 @@
 {
-    "generatedAt": "2026/12/26 21:56:28",
-    "head": "d7963bba541c8d9b96c55fcfd6a10a4e439ed487",
+    "generatedAt": "2026/12/26 22:43:07",
+    "head": "5d3177bf0bf7a4cb85797fba7b0b85db57f74e19",
     "commits": [
+        {
+            "hash": "5d3177bf0bf7a4cb85797fba7b0b85db57f74e19",
+            "parents": [
+                "722943733daa5f8e3f7ad6ba06a83a188075d733"
+            ],
+            "date": "2026-12-26T22:43:06+08:00",
+            "title": "继续修复",
+            "body": "增加.gitattributes保持LF换行\n添加更多钩子，修复commit.json未同步推送的bug"
+        },
+        {
+            "hash": "722943733daa5f8e3f7ad6ba06a83a188075d733",
+            "parents": [
+                "d7963bba541c8d9b96c55fcfd6a10a4e439ed487"
+            ],
+            "date": "2026-12-26T22:16:11+08:00",
+            "title": "优化在线更新，增加commit内容显示",
+            "body": ""
+        },
         {
             "hash": "d7963bba541c8d9b96c55fcfd6a10a4e439ed487",
             "parents": [
@@ -1700,16 +1718,6 @@
             "date": "2026-09-05T15:06:20+08:00",
             "title": "fix: use random discard pile lookup",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
-        },
-        {
-            "hash": "e5b996ed888d2c64f0e4c766429429278f34b3ca",
-            "parents": [
-                "1b9ad3a66295f7eeaeae3b43a884a61466e61de5",
-                "c5ee6320c49991c7720864082292537c89ea90b2"
-            ],
-            "date": "2026-09-05T14:38:04+08:00",
-            "title": "蔡瑁张允fix",
-            "body": "fix: 按官方实现修复蔡瑁张允"
         }
     ]
 }
