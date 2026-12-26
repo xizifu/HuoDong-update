@@ -55,17 +55,228 @@ export let config = {
 					if (!match) return 0;
 					return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6])).getTime();
 				};
+				//将commit的ISO时间转换为东八区时间文本
+				const formatCommitTime = date => {
+					const value = new Date(date);
+					if (isNaN(value.getTime())) return String(date || '');
+					const parts = new Intl.DateTimeFormat('zh-CN', {
+						timeZone: 'Asia/Shanghai',
+						year: 'numeric',
+						month: '2-digit',
+						day: '2-digit',
+						hour: '2-digit',
+						minute: '2-digit',
+						second: '2-digit',
+						hour12: false,
+					}).formatToParts(value);
+					const time = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+					return `${time.year}/${time.month}/${time.day} ${time.hour}:${time.minute}:${time.second}`;
+				};
+				//按东八区解析info.json中的时间，避免本地时区不同造成偏差
+				const parseTimeAsShanghai = str => {
+					const match = String(str || '').match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+):(\d+)/);
+					if (!match) return 0;
+					return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]) - 8, Number(match[5]), Number(match[6]));
+				};
+				//从commit日志中找出比本地版本更新的commit，按时间从新到旧排列
+				const getNewCommits = (logData, localEditTime) => {
+					const log = Array.isArray(logData && logData.commits) ? logData.commits : [];
+					const commits = log
+						.filter(item => item && typeof item === 'object' && item.hash)
+						.map(item => ({
+							hash: String(item.hash),
+							parents: Array.isArray(item.parents) ? item.parents.map(String) : [],
+							time: Date.parse(item.date) || 0,
+							date: String(item.date || ''),
+							title: String(item.title || ''),
+							body: String(item.body || ''),
+						}))
+						.sort((a, b) => b.time - a.time);
+					if (!commits.length) return [];
+					const boundaryTime = parseTimeAsShanghai(localEditTime);
+					if (!boundaryTime) return commits;
+					const commitMap = new Map(commits.map(item => [item.hash, item]));
+					const headHash = commitMap.has(String(logData.head || '')) ? String(logData.head) : commits[0].hash;
+					//沿主提交链（第一父提交）找到不晚于本地版本的最近一次commit作为分界
+					const chain = [];
+					let current = headHash;
+					while (commitMap.has(current) && !chain.includes(current)) {
+						chain.push(current);
+						current = commitMap.get(current).parents[0] || '';
+					}
+					const boundary = chain.find(hash => commitMap.get(hash).time <= boundaryTime);
+					//日志被截断等原因找不到分界commit时，退化为按时间筛选
+					if (!boundary) return commits.filter(item => item.time > boundaryTime);
+					const collect = start => {
+						const result = new Set();
+						const stack = [start];
+						while (stack.length) {
+							const hash = stack.pop();
+							if (!hash || result.has(hash) || !commitMap.has(hash)) continue;
+							result.add(hash);
+							for (const parent of commitMap.get(hash).parents) stack.push(parent);
+						}
+						return result;
+					};
+					const newSet = collect(headHash);
+					const oldSet = collect(boundary);
+					//分界commit已经包含在本地版本中
+					if (oldSet.has(headHash)) return [];
+					//按照提交关系精确找出新增commit（包括分界之后合入的提交）
+					const result = commits.filter(item => newSet.has(item.hash) && !oldSet.has(item.hash));
+					return result.length ? result : commits.filter(item => item.time > boundaryTime);
+				};
+				//带commit列表的更新确认框
+				const confirmUpdateWithCommits = (title, commits) => new Promise(resolve => {
+					const mask = ui.create.div(ui.window);
+					mask.style.position = 'absolute';
+					mask.style.left = '0';
+					mask.style.top = '0';
+					mask.style.width = '100%';
+					mask.style.height = '100%';
+					mask.style.background = 'rgba(0,0,0,0.5)';
+					mask.style.zIndex = 1145141919809;
+					const dialog = ui.create.div(mask);
+					dialog.style.position = 'absolute';
+					dialog.style.left = '50%';
+					dialog.style.top = '50%';
+					dialog.style.transform = 'translate(-50%, -50%)';
+					dialog.style.width = 'min(720px, 90%)';
+					dialog.style.maxHeight = '80%';
+					dialog.style.display = 'flex';
+					dialog.style.flexDirection = 'column';
+					dialog.style.gap = '12px';
+					dialog.style.padding = '16px';
+					dialog.style.boxSizing = 'border-box';
+					dialog.style.background = 'rgba(0,0,0,0.85)';
+					dialog.style.borderRadius = '12px';
+					dialog.style.color = 'white';
+					const titleDiv = ui.create.div(dialog);
+					titleDiv.style.position = 'relative';
+					titleDiv.style.textAlign = 'center';
+					titleDiv.style.fontSize = '22px';
+					titleDiv.innerHTML = title;
+					const infoDiv = ui.create.div(dialog);
+					infoDiv.style.position = 'relative';
+					infoDiv.style.textAlign = 'center';
+					infoDiv.style.fontSize = '15px';
+					infoDiv.style.opacity = '0.8';
+					infoDiv.textContent = `本次更新包含 ${commits.length} 条commit（按时间从新到旧排列）`;
+					const listDiv = ui.create.div(dialog);
+					listDiv.style.position = 'relative';
+					listDiv.style.flex = '1';
+					listDiv.style.minHeight = '0';
+					listDiv.style.overflowY = 'auto';
+					listDiv.style.display = 'flex';
+					listDiv.style.flexDirection = 'column';
+					listDiv.style.gap = '10px';
+					listDiv.style.padding = '8px 4px';
+					listDiv.style.borderTop = '1px solid rgba(255,255,255,0.25)';
+					listDiv.style.borderBottom = '1px solid rgba(255,255,255,0.25)';
+					commits.forEach(commit => {
+						const item = ui.create.div(listDiv);
+						item.style.position = 'relative';
+						item.style.padding = '8px 12px';
+						item.style.border = '1px solid #999';
+						item.style.borderRadius = '8px';
+						item.style.background = 'rgba(0,0,0,0.35)';
+						const head = ui.create.div(item);
+						head.style.position = 'relative';
+						head.style.display = 'flex';
+						head.style.flexWrap = 'wrap';
+						head.style.alignItems = 'baseline';
+						head.style.gap = '8px';
+						const time = ui.create.div(head);
+						time.style.position = 'relative';
+						time.style.fontSize = '14px';
+						time.style.opacity = '0.75';
+						time.style.whiteSpace = 'nowrap';
+						time.textContent = formatCommitTime(commit.date);
+						const name = ui.create.div(head);
+						name.style.position = 'relative';
+						name.style.fontSize = '17px';
+						name.style.fontWeight = 'bold';
+						name.style.wordBreak = 'break-word';
+						name.textContent = commit.title || '（无标题）';
+						if (commit.body) {
+							const body = ui.create.div(item);
+							body.style.position = 'relative';
+							body.style.marginTop = '6px';
+							body.style.fontSize = '14px';
+							body.style.whiteSpace = 'pre-wrap';
+							body.style.wordBreak = 'break-word';
+							body.style.opacity = '0.9';
+							body.textContent = commit.body;
+						}
+					});
+					const buttons = ui.create.div(dialog);
+					buttons.style.position = 'relative';
+					buttons.style.display = 'flex';
+					buttons.style.justifyContent = 'center';
+					buttons.style.gap = '16px';
+					const createButton = (text, background) => {
+						const button = ui.create.div(buttons);
+						button.style.position = 'relative';
+						button.style.padding = '8px 24px';
+						button.style.borderRadius = '8px';
+						button.style.background = background;
+						button.style.color = 'white';
+						button.style.fontSize = '18px';
+						button.style.cursor = 'pointer';
+						button.style.userSelect = 'none';
+						button.innerHTML = text;
+						return button;
+					};
+					const close = result => {
+						document.removeEventListener('keydown', onKeyDown);
+						dialog.remove();
+						mask.remove();
+						resolve(result);
+					};
+					const onKeyDown = e => {
+						if (e.key === 'Escape') close(false);
+					};
+					createButton('安装仓库版本', '#4caf50').onclick = () => close(true);
+					createButton('取消', '#777').onclick = () => close(false);
+					document.addEventListener('keydown', onKeyDown);
+					mask.onclick = () => close(false);
+					dialog.onclick = e => e.stopPropagation();
+				});
 				const remoteValue = parseTime(remoteTime);
 				const localValue = parseTime(localTime);
 				const updateType = remoteValue === localValue ? 0 : remoteValue > localValue ? 1 : 2;
-				if (!confirm([
-					'当前扩展已是最新版本，是否重新安装扩展？',
-					'检测到仓库有更新，是否安装仓库版本？',
-					'本地扩展比仓库版本更新，是否仍然安装仓库版本？',
-				][updateType])) {
+				//检测到仓库有更新时，获取新增commit信息并展示在确认框中
+				let newCommits = [];
+				if (updateType === 1) {
+					this.textContent = '获取更新内容中...';
+					try {
+						const commitLog = await fetch(`${rawBase}/js/commit.json?t=${Date.now()}`).then(res => {
+							if (!res.ok) throw new Error('获取commit.json失败');
+							return res.json();
+						});
+						newCommits = getNewCommits(commitLog, localTime);
+					}
+					catch (e) {
+						//获取不到commit信息时退化为原有确认框，不影响正常更新
+						console.warn(e);
+					}
+				}
+				let confirmed;
+				if (updateType === 1 && newCommits.length) {
+					confirmed = await confirmUpdateWithCommits('检测到仓库有更新，是否安装仓库版本？', newCommits);
+				}
+				else {
+					confirmed = confirm([
+						'当前扩展已是最新版本，是否重新安装扩展？',
+						'检测到仓库有更新，是否安装仓库版本？',
+						'本地扩展比仓库版本更新，是否仍然安装仓库版本？',
+					][updateType]);
+				}
+				if (!confirmed) {
 					this.innerHTML = '<button type="button">检查扩展更新</button>';
 					return;
 				}
+				this.textContent = '检查更新中...';
 				const fileData = await fetch(`${rawBase}/js/file.json?t=${Date.now()}`).then(res => {
 					if (!res.ok) throw new Error('获取file.json失败');
 					return res.json();

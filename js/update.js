@@ -2,6 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 //仓库根目录
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,6 +27,54 @@ info.lastEditTime = `${time.year}/${time.month}/${time.day} ${time.hour}:${time.
 fs.writeFileSync(infoPath, JSON.stringify(info, null, 4), 'utf8');
 //终端输出，给鸟鸟看的
 console.log(`本次commit提交时间: ${info.lastEditTime}`);
+
+//自动更新commit日志，供扩展在线更新时展示新增commit信息
+const commitLogPath = path.join(rootDir, 'js', 'commit.json');
+//记录的最大commit数量，客户端会从中找出比本地版本更新的commit
+const MAX_COMMIT_COUNT = 200;
+const getCommitLog = () => {
+    const format = '%H%x1f%P%x1f%cI%x1f%s%x1f%b%x1e';
+    const output = execFileSync('git', ['log', `-n${MAX_COMMIT_COUNT}`, `--format=${format}`], {
+        cwd: rootDir,
+        encoding: 'utf8',
+        maxBuffer: 10 * 1024 * 1024,
+    });
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: rootDir,
+        encoding: 'utf8',
+    }).trim();
+    const commits = output
+        .split('\x1e')
+        .map(record => record.replace(/^[\r\n]+|[\r\n]+$/g, ''))
+        .filter(Boolean)
+        .map(record => {
+            const [hash, parents, date, title, body] = record.split('\x1f');
+            return {
+                hash: hash.trim(),
+                parents: parents.trim() ? parents.trim().split(/\s+/) : [],
+                date: date.trim(),
+                title: title.trim(),
+                body: (body || '').trim(),
+            };
+        })
+        //过滤掉自动更新元数据产生的commit
+        .filter(commit => commit.hash && commit.title !== 'chore: update extension metadata');
+    return { head, commits };
+};
+try {
+    const commitLog = getCommitLog();
+    fs.writeFileSync(
+        commitLogPath,
+        JSON.stringify({ generatedAt: info.lastEditTime, head: commitLog.head, commits: commitLog.commits }, null, 4),
+        'utf8'
+    );
+    //终端输出，给鸟鸟看的
+    console.log(`已更新commit.json，共${commitLog.commits.length}条commit记录`);
+}
+catch (e) {
+    //不在git环境或缺少git命令时保留原有的commit.json，不阻塞info.json和file.json的更新
+    console.log(`跳过commit.json更新：${e.message}`);
+}
 
 //自动更新file.json
 //二进制文件直接使用实际字节数，文本文件统一按照Windows CRLF计算，以此统一不同环境下生成的file.json里面的可编辑文件的size计算

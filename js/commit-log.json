@@ -1,0 +1,1715 @@
+{
+    "generatedAt": "2026/12/26 21:56:28",
+    "head": "d7963bba541c8d9b96c55fcfd6a10a4e439ed487",
+    "commits": [
+        {
+            "hash": "d7963bba541c8d9b96c55fcfd6a10a4e439ed487",
+            "parents": [
+                "3340dc968d6db37547bee9b745150163c39f3551"
+            ],
+            "date": "2026-12-26T21:32:02+08:00",
+            "title": "欢杀周泰【不屈】fix",
+            "body": "修复【不屈】回复体力后仍询问是否出桃的bug"
+        },
+        {
+            "hash": "3340dc968d6db37547bee9b745150163c39f3551",
+            "parents": [
+                "87ea5b2f7966e7ff0567a26a7e3b1f6b01e39a9d"
+            ],
+            "date": "2026-12-26T21:26:04+08:00",
+            "title": "欢杀SP/谋孙尚香【舞剑】fix；孙尚香素材补充",
+            "body": "修复【舞剑】只能选择一名角色使用【杀】的bug\n补充欢杀SP孙尚香+谋孙尚香的语音素材\n欢杀SP孙尚香【枭姬】村为欢杀谋版本"
+        },
+        {
+            "hash": "87ea5b2f7966e7ff0567a26a7e3b1f6b01e39a9d",
+            "parents": [
+                "1d41e1ddfcf21f3402ba793c8879006b53e6188a"
+            ],
+            "date": "2026-12-25T23:47:06+08:00",
+            "title": "梦张飞",
+            "body": ""
+        },
+        {
+            "hash": "1d41e1ddfcf21f3402ba793c8879006b53e6188a",
+            "parents": [
+                "52497c8e7a90dc365a585951ca5bb6f7a68fc84c"
+            ],
+            "date": "2026-12-25T21:38:04+08:00",
+            "title": "欢杀刘衿刘佩",
+            "body": ""
+        },
+        {
+            "hash": "52497c8e7a90dc365a585951ca5bb6f7a68fc84c",
+            "parents": [
+                "b23895ad2170558c74bab1a722b92ded3ad8cf35"
+            ],
+            "date": "2026-12-25T19:48:04+08:00",
+            "title": "欢杀关樾修改",
+            "body": ""
+        },
+        {
+            "hash": "b23895ad2170558c74bab1a722b92ded3ad8cf35",
+            "parents": [
+                "90d604695a33a4e06fd4a2449581510a6f5dfcc1"
+            ],
+            "date": "2026-12-25T19:18:32+08:00",
+            "title": "欢杀谋关平",
+            "body": ""
+        },
+        {
+            "hash": "90d604695a33a4e06fd4a2449581510a6f5dfcc1",
+            "parents": [
+                "8100559b1db2d5fa92919be6cca460439b614a2d"
+            ],
+            "date": "2026-12-19T02:37:41+08:00",
+            "title": "小程序谋黄盖、杜预",
+            "body": ""
+        },
+        {
+            "hash": "8100559b1db2d5fa92919be6cca460439b614a2d",
+            "parents": [
+                "2010a8c3cf44a2e376f84c2fb3d2cdbbd99ba169"
+            ],
+            "date": "2026-12-16T22:48:02+08:00",
+            "title": "二当家素材",
+            "body": ""
+        },
+        {
+            "hash": "2010a8c3cf44a2e376f84c2fb3d2cdbbd99ba169",
+            "parents": [
+                "96a34df3a242c1d374cf8749a309ff3c3297a8b7"
+            ],
+            "date": "2026-12-16T22:37:13+08:00",
+            "title": "唐僧白晶晶素材",
+            "body": "真是一对苦命鸳鸯"
+        },
+        {
+            "hash": "96a34df3a242c1d374cf8749a309ff3c3297a8b7",
+            "parents": [
+                "bf8195af0e66ea80fe1552a1382d67f8abef7a1b"
+            ],
+            "date": "2026-12-16T22:28:38+08:00",
+            "title": "学科素材",
+            "body": ""
+        },
+        {
+            "hash": "bf8195af0e66ea80fe1552a1382d67f8abef7a1b",
+            "parents": [
+                "ed4530e73e4dff2908d832327e995e422482381a"
+            ],
+            "date": "2026-12-14T23:17:32+08:00",
+            "title": "欢杀谋曹爽",
+            "body": ""
+        },
+        {
+            "hash": "ed4530e73e4dff2908d832327e995e422482381a",
+            "parents": [
+                "8072a478fdb3dafdd51b1c9f50e72405a6f7c461"
+            ],
+            "date": "2026-12-14T22:07:36+08:00",
+            "title": "欢杀星太史慈",
+            "body": ""
+        },
+        {
+            "hash": "8072a478fdb3dafdd51b1c9f50e72405a6f7c461",
+            "parents": [
+                "a755408a1bd0bb1c07a3ebb28a7f98bdeac83ecd"
+            ],
+            "date": "2026-12-14T21:33:24+08:00",
+            "title": "欢杀界纪灵",
+            "body": ""
+        },
+        {
+            "hash": "a755408a1bd0bb1c07a3ebb28a7f98bdeac83ecd",
+            "parents": [
+                "25a005d3fe26116871731c5077ee3d66a2c67ef5"
+            ],
+            "date": "2026-12-14T14:30:49+08:00",
+            "title": "新一将刘协【天命】、新一将严畯【逊贤】fix",
+            "body": "resolve #307\nresolve #308"
+        },
+        {
+            "hash": "25a005d3fe26116871731c5077ee3d66a2c67ef5",
+            "parents": [
+                "42acda2cbc7a45b13d753d7cb3bae9d8c62a5e50"
+            ],
+            "date": "2026-12-12T21:57:14+08:00",
+            "title": "花甄姬调整；欢杀星张让体力更正",
+            "body": ""
+        },
+        {
+            "hash": "42acda2cbc7a45b13d753d7cb3bae9d8c62a5e50",
+            "parents": [
+                "6292973e0a01741bd9207714824a5972fe1e13b9"
+            ],
+            "date": "2026-12-11T22:43:27+08:00",
+            "title": "志曹丕、志夏侯徽分包修改；版本号更新",
+            "body": ""
+        },
+        {
+            "hash": "6292973e0a01741bd9207714824a5972fe1e13b9",
+            "parents": [
+                "40d319b4dc1eeba4ff4c6451a932eb10e7de561f"
+            ],
+            "date": "2026-12-11T22:29:09+08:00",
+            "title": "念董卓牌【理烦】tip补全",
+            "body": ""
+        },
+        {
+            "hash": "40d319b4dc1eeba4ff4c6451a932eb10e7de561f",
+            "parents": [
+                "fb212118b1a951cae8359f38a16c3a74dd1f7df6"
+            ],
+            "date": "2026-12-11T22:13:54+08:00",
+            "title": "极何太后、极辛宪英、极貂蝉、极马云騄图图；战赵云战场图图；文综命题组、理综实验员分包补充",
+            "body": ""
+        },
+        {
+            "hash": "fb212118b1a951cae8359f38a16c3a74dd1f7df6",
+            "parents": [
+                "51da61f8bc37653481d18b82b9069bb05e27d7aa"
+            ],
+            "date": "2026-12-11T21:07:04+08:00",
+            "title": "极司马昭【昭威】、极王元姬【素简】fix",
+            "body": ""
+        },
+        {
+            "hash": "51da61f8bc37653481d18b82b9069bb05e27d7aa",
+            "parents": [
+                "86b9b30d563e98c52fe362915ebcbb991c6509ba"
+            ],
+            "date": "2026-12-10T13:19:08+08:00",
+            "title": "花甄姬【三醉】、新一将蔡文姬【悲歌】、新一将神刘备【连营】、新一将吕虔【赠刀】、新一将公孙瓒【趫猛】fix",
+            "body": ""
+        },
+        {
+            "hash": "86b9b30d563e98c52fe362915ebcbb991c6509ba",
+            "parents": [
+                "323154a626666f7423196a3f1ca549c2ee990958"
+            ],
+            "date": "2026-12-09T23:34:00+08:00",
+            "title": "新一将张星彩【枪舞】fix",
+            "body": ""
+        },
+        {
+            "hash": "323154a626666f7423196a3f1ca549c2ee990958",
+            "parents": [
+                "6e9136ac91ff78eed2c27dc4538643e33c9c1e5d"
+            ],
+            "date": "2026-12-09T19:07:07+08:00",
+            "title": "素材补充；武将转型",
+            "body": "极马云、极何太后、极辛宪英、极貂蝉图图；志曹丕、志夏侯徽、花甄姬素材；志贾诩更正为志姜维"
+        },
+        {
+            "hash": "6e9136ac91ff78eed2c27dc4538643e33c9c1e5d",
+            "parents": [
+                "8a7f0338554a45b27b13656513b2918dc7793ef9"
+            ],
+            "date": "2026-12-09T17:39:20+08:00",
+            "title": "喵董白补全",
+            "body": ""
+        },
+        {
+            "hash": "8a7f0338554a45b27b13656513b2918dc7793ef9",
+            "parents": [
+                "6ae90e167ce7eaa9bf61d530f5ceef660f545aa9"
+            ],
+            "date": "2026-12-09T15:06:54+08:00",
+            "title": "虎孙鲁班【嘤咛】调整",
+            "body": ""
+        },
+        {
+            "hash": "6ae90e167ce7eaa9bf61d530f5ceef660f545aa9",
+            "parents": [
+                "6428fe5e07d757e0106e3682a142032ef7e70643"
+            ],
+            "date": "2026-12-09T14:51:12+08:00",
+            "title": "虎孙鲁班、虎孙鲁育补全",
+            "body": ""
+        },
+        {
+            "hash": "6428fe5e07d757e0106e3682a142032ef7e70643",
+            "parents": [
+                "25a051421a53f222513c731f1dfc771f60942c24"
+            ],
+            "date": "2026-12-09T13:10:37+08:00",
+            "title": "新一将踏顿、公孙瓒",
+            "body": "打完收工"
+        },
+        {
+            "hash": "25a051421a53f222513c731f1dfc771f60942c24",
+            "parents": [
+                "96aeb8c65e411c62b2d5b5ccb396d44464e2e329"
+            ],
+            "date": "2026-12-09T02:07:38+08:00",
+            "title": "新一将张梁",
+            "body": ""
+        },
+        {
+            "hash": "96aeb8c65e411c62b2d5b5ccb396d44464e2e329",
+            "parents": [
+                "8cb4103085fb915e13a0efd0873b525b69c3c552"
+            ],
+            "date": "2026-12-09T01:25:01+08:00",
+            "title": "新一将徐氏、吕虔",
+            "body": ""
+        },
+        {
+            "hash": "8cb4103085fb915e13a0efd0873b525b69c3c552",
+            "parents": [
+                "138b6957848e7fd72cb503e884818d1a254902f2"
+            ],
+            "date": "2026-12-08T23:57:46+08:00",
+            "title": "新一将关银屏、祖茂",
+            "body": ""
+        },
+        {
+            "hash": "138b6957848e7fd72cb503e884818d1a254902f2",
+            "parents": [
+                "d000f3dc31b70b73fe15f272f60c2f92df661619"
+            ],
+            "date": "2026-12-08T23:30:14+08:00",
+            "title": "新一将严畯、滚木董允",
+            "body": "新一将董允和欢乐三国杀版本一致所以不制作"
+        },
+        {
+            "hash": "d000f3dc31b70b73fe15f272f60c2f92df661619",
+            "parents": [
+                "a38a24f3bd5abda15d2e4e78018f0e93ab0fa88f"
+            ],
+            "date": "2026-12-08T23:00:48+08:00",
+            "title": "新一将步骘、诸葛瑾",
+            "body": ""
+        },
+        {
+            "hash": "a38a24f3bd5abda15d2e4e78018f0e93ab0fa88f",
+            "parents": [
+                "efa5dada710d41611bd616516639405dbde16d8d"
+            ],
+            "date": "2026-12-08T22:48:43+08:00",
+            "title": "新一将张星彩、吴苋",
+            "body": ""
+        },
+        {
+            "hash": "efa5dada710d41611bd616516639405dbde16d8d",
+            "parents": [
+                "107da7ee9abdd98af0dff87bc1841d3184bd8e2f"
+            ],
+            "date": "2026-12-08T22:06:35+08:00",
+            "title": "新一将司马懿、关羽",
+            "body": ""
+        },
+        {
+            "hash": "107da7ee9abdd98af0dff87bc1841d3184bd8e2f",
+            "parents": [
+                "4e862e1530b0cba84d7231e8871948e48a077b61"
+            ],
+            "date": "2026-12-08T02:26:22+08:00",
+            "title": "新一将孟获、蔡文姬",
+            "body": "星火燎原的白天再补，睡觉了"
+        },
+        {
+            "hash": "4e862e1530b0cba84d7231e8871948e48a077b61",
+            "parents": [
+                "5c539d4bb218f44d73bc919ebe889ee201fa2c11"
+            ],
+            "date": "2026-12-08T02:02:43+08:00",
+            "title": "新一将段煨、神刘备",
+            "body": ""
+        },
+        {
+            "hash": "5c539d4bb218f44d73bc919ebe889ee201fa2c11",
+            "parents": [
+                "297630b3c7345d23d220de121cbdd2576f3f63a1"
+            ],
+            "date": "2026-12-08T01:35:47+08:00",
+            "title": "念董卓【理烦】修复",
+            "body": "【理烦】改为有解开绳子即刻结算\n【理烦】改为每种标记各一个且每局游戏绳子固定且不会出现已经解开的绳子\n修复失去【理烦】报错bug"
+        },
+        {
+            "hash": "297630b3c7345d23d220de121cbdd2576f3f63a1",
+            "parents": [
+                "4764b190ffbe73e11dd6dd106875581986ebd36f"
+            ],
+            "date": "2026-12-07T23:10:19+08:00",
+            "title": "念董卓【理烦】小游戏优化",
+            "body": "物理引擎8000行我**********"
+        },
+        {
+            "hash": "4764b190ffbe73e11dd6dd106875581986ebd36f",
+            "parents": [
+                "fb1c947cec48bf823d20afa2f92cd15a5bef449e"
+            ],
+            "date": "2026-12-07T12:02:05+08:00",
+            "title": "虎孙鲁班【嘤咛】",
+            "body": ""
+        },
+        {
+            "hash": "fb1c947cec48bf823d20afa2f92cd15a5bef449e",
+            "parents": [
+                "4a097636dd717f25a63d747f8c460223b63613e0"
+            ],
+            "date": "2026-12-07T11:38:28+08:00",
+            "title": "念董卓调整",
+            "body": ""
+        },
+        {
+            "hash": "4a097636dd717f25a63d747f8c460223b63613e0",
+            "parents": [
+                "002a8a1a53b3eb99832e97452d3bb3234f1380fc"
+            ],
+            "date": "2026-12-07T00:58:56+08:00",
+            "title": "念董卓补全",
+            "body": ""
+        },
+        {
+            "hash": "002a8a1a53b3eb99832e97452d3bb3234f1380fc",
+            "parents": [
+                "1b56c2a2e6214aed650a9d78e93f5282dceaac60"
+            ],
+            "date": "2026-12-06T20:42:56+08:00",
+            "title": "念董卓小游戏",
+            "body": "剩余技能实现等牢骚哥写\n\nCo-Authored-By: xizifu <165245042+xizifu@users.noreply.github.com>"
+        },
+        {
+            "hash": "1b56c2a2e6214aed650a9d78e93f5282dceaac60",
+            "parents": [
+                "579b044853f2052951fabe899ab5fb64ffa11b72"
+            ],
+            "date": "2026-12-06T15:14:48+08:00",
+            "title": "喵董白、虎孙鲁班、虎孙鲁育占位",
+            "body": ""
+        },
+        {
+            "hash": "579b044853f2052951fabe899ab5fb64ffa11b72",
+            "parents": [
+                "a2b99c09d6e1c7c42275121e6c44e9670b58f783"
+            ],
+            "date": "2026-12-06T14:03:53+08:00",
+            "title": "念董卓（一技能等牢骚哥）",
+            "body": ""
+        },
+        {
+            "hash": "a2b99c09d6e1c7c42275121e6c44e9670b58f783",
+            "parents": [
+                "e189a82d89ab22433d701e81dea993bb22766c69"
+            ],
+            "date": "2026-12-06T13:16:46+08:00",
+            "title": "狂神重置",
+            "body": ""
+        },
+        {
+            "hash": "e189a82d89ab22433d701e81dea993bb22766c69",
+            "parents": [
+                "5a0c4c5acf7346a3a3559f920cf706791bd4a605"
+            ],
+            "date": "2026-12-05T23:50:28+08:00",
+            "title": "调整魁拔、戚宦之争、合纵抗秦、诸侯伐董几个包里剩余和判断己方敌方的技能",
+            "body": ""
+        },
+        {
+            "hash": "5a0c4c5acf7346a3a3559f920cf706791bd4a605",
+            "parents": [
+                "2ebb1f40492af5179b7f5b13c2898c642905a15f"
+            ],
+            "date": "2026-12-05T23:29:38+08:00",
+            "title": "灵乱军【灵乱】fix",
+            "body": ""
+        },
+        {
+            "hash": "2ebb1f40492af5179b7f5b13c2898c642905a15f",
+            "parents": [
+                "e6bcec3f19da68b3917129877e9778ba11a479e9"
+            ],
+            "date": "2026-12-05T23:28:12+08:00",
+            "title": "戚宦之争曹节【荒暴】fix",
+            "body": ""
+        },
+        {
+            "hash": "e6bcec3f19da68b3917129877e9778ba11a479e9",
+            "parents": [
+                "37c24ab31883c99df689aec4933120e110e6c25e"
+            ],
+            "date": "2026-12-05T23:19:29+08:00",
+            "title": "戚宦之争袁术【伪帝】fix",
+            "body": ""
+        },
+        {
+            "hash": "37c24ab31883c99df689aec4933120e110e6c25e",
+            "parents": [
+                "e269bf2ede3a1bc56d6d5d4a1718ad5b1c426aab"
+            ],
+            "date": "2026-12-05T23:14:37+08:00",
+            "title": "凤瑶军【凤营】fix",
+            "body": ""
+        },
+        {
+            "hash": "e269bf2ede3a1bc56d6d5d4a1718ad5b1c426aab",
+            "parents": [
+                "3ae0b4bfd80e0114e5f2580e498c19de82158a84"
+            ],
+            "date": "2026-12-05T23:07:55+08:00",
+            "title": "芈月【掌政】、蝶设韩韶【连和】调整",
+            "body": ""
+        },
+        {
+            "hash": "3ae0b4bfd80e0114e5f2580e498c19de82158a84",
+            "parents": [
+                "a13f1cb988583ce7bc0bb7b12efd231210f466b3"
+            ],
+            "date": "2026-12-05T22:56:21+08:00",
+            "title": "龙舟唐咨【兴棹】fix",
+            "body": ""
+        },
+        {
+            "hash": "a13f1cb988583ce7bc0bb7b12efd231210f466b3",
+            "parents": [
+                "516b60b7793c14f223d00502080a3690feda110b"
+            ],
+            "date": "2026-12-05T19:47:51+08:00",
+            "title": "龙舟刘琦【屯江】fix",
+            "body": ""
+        },
+        {
+            "hash": "516b60b7793c14f223d00502080a3690feda110b",
+            "parents": [
+                "c7edabcb8b5438b2bce9cb441b37ae56b9992cc1"
+            ],
+            "date": "2026-12-05T19:43:02+08:00",
+            "title": "龙舟黄权【点虎】fix",
+            "body": ""
+        },
+        {
+            "hash": "c7edabcb8b5438b2bce9cb441b37ae56b9992cc1",
+            "parents": [
+                "d978ae19e646bae10d65f6eb394354894dbb1d0f"
+            ],
+            "date": "2026-11-30T14:47:07+08:00",
+            "title": "战赵云补全",
+            "body": ""
+        },
+        {
+            "hash": "d978ae19e646bae10d65f6eb394354894dbb1d0f",
+            "parents": [
+                "c174aba29dff4c43c6e94165ee2f6a42de71f7fc"
+            ],
+            "date": "2026-11-29T15:07:02+08:00",
+            "title": "图图",
+            "body": ""
+        },
+        {
+            "hash": "c174aba29dff4c43c6e94165ee2f6a42de71f7fc",
+            "parents": [
+                "efb6b64ae5e939c7891b92ba4a65bd7956ed29ba"
+            ],
+            "date": "2026-11-29T14:59:28+08:00",
+            "title": "欢杀星张让",
+            "body": ""
+        },
+        {
+            "hash": "efb6b64ae5e939c7891b92ba4a65bd7956ed29ba",
+            "parents": [
+                "7a911d3858e9849a6edbaeb5c27ce308864e0405"
+            ],
+            "date": "2026-11-29T14:34:55+08:00",
+            "title": "欢杀谋诸葛亮",
+            "body": ""
+        },
+        {
+            "hash": "7a911d3858e9849a6edbaeb5c27ce308864e0405",
+            "parents": [
+                "00d7e8ae8305e77da4cb999098fee4a340b0a3e5"
+            ],
+            "date": "2026-11-29T13:41:45+08:00",
+            "title": "欢杀谋曹昂",
+            "body": ""
+        },
+        {
+            "hash": "00d7e8ae8305e77da4cb999098fee4a340b0a3e5",
+            "parents": [
+                "ec8eaadd35ec949af30dc50d68cada8f2fce7e1f"
+            ],
+            "date": "2026-11-29T11:15:51+08:00",
+            "title": "欢杀谋袁绍加强",
+            "body": ""
+        },
+        {
+            "hash": "ec8eaadd35ec949af30dc50d68cada8f2fce7e1f",
+            "parents": [
+                "a9df554756469f75758240d98650e569a88860f4"
+            ],
+            "date": "2026-11-29T10:52:50+08:00",
+            "title": "欢杀张翼",
+            "body": ""
+        },
+        {
+            "hash": "a9df554756469f75758240d98650e569a88860f4",
+            "parents": [
+                "8373de919ba2733b5dbedafde0b5dd3206cdb383"
+            ],
+            "date": "2026-11-28T18:31:17+08:00",
+            "title": "欢杀神刘备加强",
+            "body": ""
+        },
+        {
+            "hash": "8373de919ba2733b5dbedafde0b5dd3206cdb383",
+            "parents": [
+                "f04a09649341d453d82f6005a31df27cef662256"
+            ],
+            "date": "2026-11-28T18:16:34+08:00",
+            "title": "欢杀神关羽加强",
+            "body": ""
+        },
+        {
+            "hash": "f04a09649341d453d82f6005a31df27cef662256",
+            "parents": [
+                "99f364854bce46186e030dc92a88ee0a5612fa43"
+            ],
+            "date": "2026-11-28T18:03:29+08:00",
+            "title": "花甄姬",
+            "body": ""
+        },
+        {
+            "hash": "99f364854bce46186e030dc92a88ee0a5612fa43",
+            "parents": [
+                "3e2eb2d934c66ea184f4d4bbff37b6c1d0fbc0b5"
+            ],
+            "date": "2026-11-27T18:36:38+08:00",
+            "title": "志甄姬？",
+            "body": ""
+        },
+        {
+            "hash": "3e2eb2d934c66ea184f4d4bbff37b6c1d0fbc0b5",
+            "parents": [
+                "f016e6d8e04f60766af51e31505c8309677a5246"
+            ],
+            "date": "2026-11-27T16:53:09+08:00",
+            "title": "极陈宫；志张角【众信】一处拼写fix",
+            "body": ""
+        },
+        {
+            "hash": "f016e6d8e04f60766af51e31505c8309677a5246",
+            "parents": [
+                "ea07d32fe19c03b0d5e563e8ba3bdcddccbce132"
+            ],
+            "date": "2026-11-26T14:58:25+08:00",
+            "title": "极司马昭、极王元姬",
+            "body": ""
+        },
+        {
+            "hash": "ea07d32fe19c03b0d5e563e8ba3bdcddccbce132",
+            "parents": [
+                "ecc52e3b7a2ffe293e482a695b3251dabe5cf40e"
+            ],
+            "date": "2026-11-24T16:09:21+08:00",
+            "title": "小程序霍峻重置",
+            "body": ""
+        },
+        {
+            "hash": "ecc52e3b7a2ffe293e482a695b3251dabe5cf40e",
+            "parents": [
+                "4d0f5bc6cf164a8de2c91c643e07a54190ee8b1a"
+            ],
+            "date": "2026-11-21T14:52:19+08:00",
+            "title": "极秦宓调整",
+            "body": ""
+        },
+        {
+            "hash": "4d0f5bc6cf164a8de2c91c643e07a54190ee8b1a",
+            "parents": [
+                "bba8ae21cd727aaddf49d1514578af0b2fd7d39c"
+            ],
+            "date": "2026-11-16T21:27:55+08:00",
+            "title": "云时亦雨称号补充",
+            "body": ""
+        },
+        {
+            "hash": "bba8ae21cd727aaddf49d1514578af0b2fd7d39c",
+            "parents": [
+                "c9bb5e42a2102cd2a9da6a4c00c86972c93bfc1f"
+            ],
+            "date": "2026-11-16T21:16:09+08:00",
+            "title": "云时亦雨狂神占位",
+            "body": ""
+        },
+        {
+            "hash": "c9bb5e42a2102cd2a9da6a4c00c86972c93bfc1f",
+            "parents": [
+                "08c467f56b203cfbc4ddc4e268def6e7e11a1242"
+            ],
+            "date": "2026-11-16T20:06:03+08:00",
+            "title": "熏鱼牢宁骚哥调整；新武将云时亦雨占位；重做狂神占位",
+            "body": ""
+        },
+        {
+            "hash": "08c467f56b203cfbc4ddc4e268def6e7e11a1242",
+            "parents": [
+                "bd4567113e2c809946a7cdb363ace9e4e41e1eae"
+            ],
+            "date": "2026-11-15T21:46:26+08:00",
+            "title": "欢杀界夏侯惇、新一将夏侯惇【清俭】、TW张让【滔乱】fix；交换蝶设韩融和蝶设韩韶翻译",
+            "body": ""
+        },
+        {
+            "hash": "bd4567113e2c809946a7cdb363ace9e4e41e1eae",
+            "parents": [
+                "d35bc3fa254162387031502179687714ce851697"
+            ],
+            "date": "2026-11-13T18:08:01+08:00",
+            "title": "欢杀邢道荣【虚猲】、小程序谋郭嘉【遗计】fix",
+            "body": ""
+        },
+        {
+            "hash": "d35bc3fa254162387031502179687714ce851697",
+            "parents": [
+                "2f4c83e73e858adde377804eb6af1df6cd4aa84f"
+            ],
+            "date": "2026-11-12T16:38:29+08:00",
+            "title": "进入/退出战场事件化",
+            "body": ""
+        },
+        {
+            "hash": "2f4c83e73e858adde377804eb6af1df6cd4aa84f",
+            "parents": [
+                "263314633f3bc17e57fc7407289e891a72666010"
+            ],
+            "date": "2026-11-10T20:13:40+08:00",
+            "title": "调整神大小乔【同蒂】",
+            "body": "#304 修复神大小乔"
+        },
+        {
+            "hash": "263314633f3bc17e57fc7407289e891a72666010",
+            "parents": [
+                "32f6a120c088af849cdc2eb4496915032833f111"
+            ],
+            "date": "2026-11-09T22:23:10+08:00",
+            "title": "乐周瑜；欢杀谋庞统图图",
+            "body": ""
+        },
+        {
+            "hash": "32f6a120c088af849cdc2eb4496915032833f111",
+            "parents": [
+                "af441a51d79bf2f00458db1097da5f23f9b7241b"
+            ],
+            "date": "2026-11-09T22:00:37+08:00",
+            "title": "战赵云占位",
+            "body": ""
+        },
+        {
+            "hash": "af441a51d79bf2f00458db1097da5f23f9b7241b",
+            "parents": [
+                "42bb599053c24ae7493bf3f6f02cea257607d85d"
+            ],
+            "date": "2026-11-08T23:03:26+08:00",
+            "title": "欢杀谋庞统",
+            "body": ""
+        },
+        {
+            "hash": "42bb599053c24ae7493bf3f6f02cea257607d85d",
+            "parents": [
+                "4f268e4c9a26596a7822787e54bde2f5c58aa246"
+            ],
+            "date": "2026-11-08T22:03:33+08:00",
+            "title": "欢杀神大小乔调整",
+            "body": ""
+        },
+        {
+            "hash": "4f268e4c9a26596a7822787e54bde2f5c58aa246",
+            "parents": [
+                "c4e66d2edbdc7038f8684cd832252135e3e710e5"
+            ],
+            "date": "2026-11-08T21:54:34+08:00",
+            "title": "SP欢杀徐晃调整",
+            "body": ""
+        },
+        {
+            "hash": "c4e66d2edbdc7038f8684cd832252135e3e710e5",
+            "parents": [
+                "567a0ab98f8fa857b065851a86164a6280e62992"
+            ],
+            "date": "2026-11-08T20:58:17+08:00",
+            "title": "诸葛若雪调整",
+            "body": ""
+        },
+        {
+            "hash": "567a0ab98f8fa857b065851a86164a6280e62992",
+            "parents": [
+                "15acd328378aa5cfbc0a6a169af89e23b7312e69"
+            ],
+            "date": "2026-11-03T22:25:04+08:00",
+            "title": "欢杀神吕布【无前】、【神愤】调整",
+            "body": ""
+        },
+        {
+            "hash": "15acd328378aa5cfbc0a6a169af89e23b7312e69",
+            "parents": [
+                "633311e0139a53bdc3e8905d15ce593c1066b84e"
+            ],
+            "date": "2026-11-01T23:29:18+08:00",
+            "title": "御吴夫人【权御】fix",
+            "body": ""
+        },
+        {
+            "hash": "633311e0139a53bdc3e8905d15ce593c1066b84e",
+            "parents": [
+                "7cd0e6d002a375c171eaecd5afbf2caae9c7a874"
+            ],
+            "date": "2026-11-01T21:33:35+08:00",
+            "title": "御卞夫人【清啸】描述调整",
+            "body": ""
+        },
+        {
+            "hash": "7cd0e6d002a375c171eaecd5afbf2caae9c7a874",
+            "parents": [
+                "98e957199aac9c080ab1308ceae77a1f87c1d2c0"
+            ],
+            "date": "2026-11-01T19:10:45+08:00",
+            "title": "调整更新公告和版本号",
+            "body": ""
+        },
+        {
+            "hash": "98e957199aac9c080ab1308ceae77a1f87c1d2c0",
+            "parents": [
+                "bf425a7fabfaf8d0b8745a22b0e7056892e77c93"
+            ],
+            "date": "2026-11-01T19:10:28+08:00",
+            "title": "小程序谋曹仁图",
+            "body": ""
+        },
+        {
+            "hash": "bf425a7fabfaf8d0b8745a22b0e7056892e77c93",
+            "parents": [
+                "452718600f66210a48729d7a510aae9b23471e68"
+            ],
+            "date": "2026-11-01T15:31:55+08:00",
+            "title": "完善隐贾诩",
+            "body": ""
+        },
+        {
+            "hash": "452718600f66210a48729d7a510aae9b23471e68",
+            "parents": [
+                "07cefc4e954c1310463abd430ab5da25eee89f47"
+            ],
+            "date": "2026-11-01T01:55:43+08:00",
+            "title": "微调小程序谋曹仁【据守】",
+            "body": "小程序谋曹仁【据守】ai微调\n\n谋曹仁更新公告"
+        },
+        {
+            "hash": "07cefc4e954c1310463abd430ab5da25eee89f47",
+            "parents": [
+                "006ef9da63aec5ec92c44c19e1e01297bb376366"
+            ],
+            "date": "2026-11-01T01:39:39+08:00",
+            "title": "小程序谋貂蝉调整",
+            "body": ""
+        },
+        {
+            "hash": "006ef9da63aec5ec92c44c19e1e01297bb376366",
+            "parents": [
+                "b84285cd57fb6ece78161567604598fc61ffafe6"
+            ],
+            "date": "2026-11-01T01:27:09+08:00",
+            "title": "小程序谋曹仁",
+            "body": ""
+        },
+        {
+            "hash": "b84285cd57fb6ece78161567604598fc61ffafe6",
+            "parents": [
+                "84304a5c98d38e949fe8c43fce5043bbefc525d3"
+            ],
+            "date": "2026-11-01T00:30:35+08:00",
+            "title": "极赵娥调整",
+            "body": ""
+        },
+        {
+            "hash": "84304a5c98d38e949fe8c43fce5043bbefc525d3",
+            "parents": [
+                "3ec6bca6be6fbd51c31c969af65e57eee5efd99e"
+            ],
+            "date": "2026-11-01T00:15:10+08:00",
+            "title": "志羊祜调整",
+            "body": ""
+        },
+        {
+            "hash": "3ec6bca6be6fbd51c31c969af65e57eee5efd99e",
+            "parents": [
+                "8c7be6eecd57d359b963a4a37dd371842e3d6dd9"
+            ],
+            "date": "2026-11-01T00:10:15+08:00",
+            "title": "极吕蒙调整",
+            "body": ""
+        },
+        {
+            "hash": "8c7be6eecd57d359b963a4a37dd371842e3d6dd9",
+            "parents": [
+                "bac0c2ff2594258a1154d1940d4c1c55f6682177"
+            ],
+            "date": "2026-10-31T23:57:01+08:00",
+            "title": "志夏侯徽调整",
+            "body": ""
+        },
+        {
+            "hash": "bac0c2ff2594258a1154d1940d4c1c55f6682177",
+            "parents": [
+                "9e165984849933f45f38845f3f5a96ab6339e6c9"
+            ],
+            "date": "2026-10-31T23:47:33+08:00",
+            "title": "修复御吴夫人【势语】、【权御】、御蔡夫人【娇吟】",
+            "body": "#303"
+        },
+        {
+            "hash": "9e165984849933f45f38845f3f5a96ab6339e6c9",
+            "parents": [
+                "9e1ae154589296123b0da4a61119dabdd6ee1bab"
+            ],
+            "date": "2026-10-31T23:30:40+08:00",
+            "title": "小程序阮咸调整",
+            "body": ""
+        },
+        {
+            "hash": "9e1ae154589296123b0da4a61119dabdd6ee1bab",
+            "parents": [
+                "7d2fa8530147dbca0f10e7ab3ad02c7862182605"
+            ],
+            "date": "2026-10-31T22:49:05+08:00",
+            "title": "极诸葛恪调整",
+            "body": ""
+        },
+        {
+            "hash": "7d2fa8530147dbca0f10e7ab3ad02c7862182605",
+            "parents": [
+                "d7451bdea5d797129f9fa548c9a0079f1fd2a975"
+            ],
+            "date": "2026-10-31T22:33:43+08:00",
+            "title": "新一将曹操【奸雄】、新一将孙登【匡弼】、新一将大乔【流离】、新一将颜良文丑【双雄】、自嗨包谋黄盖【诈降】fix",
+            "body": ""
+        },
+        {
+            "hash": "d7451bdea5d797129f9fa548c9a0079f1fd2a975",
+            "parents": [
+                "c63764c1d79ee0288cd4763c5970b1c0dcf6295e"
+            ],
+            "date": "2026-10-31T19:53:06+08:00",
+            "title": "欢杀邢道荣",
+            "body": ""
+        },
+        {
+            "hash": "c63764c1d79ee0288cd4763c5970b1c0dcf6295e",
+            "parents": [
+                "6410b2bb20460eccbde3aa199d1d7e40b718844f"
+            ],
+            "date": "2026-10-31T19:34:25+08:00",
+            "title": "欢杀谋邓艾",
+            "body": ""
+        },
+        {
+            "hash": "6410b2bb20460eccbde3aa199d1d7e40b718844f",
+            "parents": [
+                "9d72da11354d042892476c52132ff219b977c69c"
+            ],
+            "date": "2026-10-30T13:13:38+08:00",
+            "title": "志贾诩调整",
+            "body": ""
+        },
+        {
+            "hash": "9d72da11354d042892476c52132ff219b977c69c",
+            "parents": [
+                "9068bc9811a41e703b4944f947851f0e2b6ed529"
+            ],
+            "date": "2026-10-30T00:16:07+08:00",
+            "title": "极何太后【覆胤】、情吕布貂蝉【情援】调整",
+            "body": ""
+        },
+        {
+            "hash": "9068bc9811a41e703b4944f947851f0e2b6ed529",
+            "parents": [
+                "e6d377d932808d83666e79de170d2e8257c9a56c"
+            ],
+            "date": "2026-10-29T23:29:46+08:00",
+            "title": "理综实验员",
+            "body": ""
+        },
+        {
+            "hash": "e6d377d932808d83666e79de170d2e8257c9a56c",
+            "parents": [
+                "ef7b200580e1f811e73e3cec57d38a19f19cf5c8",
+                "4353649480c75fe432a9b192f8a4cb22d5cb9484"
+            ],
+            "date": "2026-10-29T22:47:35+08:00",
+            "title": "Merge branch 'main' of https://github.com/xizifu/HuoDong-update",
+            "body": ""
+        },
+        {
+            "hash": "ef7b200580e1f811e73e3cec57d38a19f19cf5c8",
+            "parents": [
+                "776e04cde11714e04d4f0f452748ff9b577a721a"
+            ],
+            "date": "2026-10-29T22:47:11+08:00",
+            "title": "文综命题组",
+            "body": ""
+        },
+        {
+            "hash": "4353649480c75fe432a9b192f8a4cb22d5cb9484",
+            "parents": [
+                "776e04cde11714e04d4f0f452748ff9b577a721a"
+            ],
+            "date": "2026-10-29T21:49:23+08:00",
+            "title": "我觉得这么写好看一些",
+            "body": ""
+        },
+        {
+            "hash": "776e04cde11714e04d4f0f452748ff9b577a721a",
+            "parents": [
+                "b987bbe8bc4f14ba2ea0ca010a9cca4f6878cf89"
+            ],
+            "date": "2026-10-29T16:00:40+08:00",
+            "title": "删除多余的念影介绍",
+            "body": ""
+        },
+        {
+            "hash": "b987bbe8bc4f14ba2ea0ca010a9cca4f6878cf89",
+            "parents": [
+                "5fd7ab1c305babeb7164cf25b330addbedab7ec7"
+            ],
+            "date": "2026-10-29T15:47:16+08:00",
+            "title": "牢骚哥经典偷贼",
+            "body": ""
+        },
+        {
+            "hash": "5fd7ab1c305babeb7164cf25b330addbedab7ec7",
+            "parents": [
+                "6d698594263108ff200873318021e2b5dd1aa47f"
+            ],
+            "date": "2026-10-29T10:45:55+08:00",
+            "title": "简化武将资料页的双重欢杀将池显示",
+            "body": ""
+        },
+        {
+            "hash": "6d698594263108ff200873318021e2b5dd1aa47f",
+            "parents": [
+                "a8d121612469e632f0ed875e6f427fed8c4e9fc0"
+            ],
+            "date": "2026-10-29T01:17:58+08:00",
+            "title": "战袁绍、御系列、隐贾诩、欢杀蒋琬素材",
+            "body": ""
+        },
+        {
+            "hash": "a8d121612469e632f0ed875e6f427fed8c4e9fc0",
+            "parents": [
+                "c47b4f564e53ccd01c8cbb66d1d7aebdd3116f9f"
+            ],
+            "date": "2026-10-28T23:28:07+08:00",
+            "title": "界张恭；欢杀谋戏志才命名和技能调整",
+            "body": ""
+        },
+        {
+            "hash": "c47b4f564e53ccd01c8cbb66d1d7aebdd3116f9f",
+            "parents": [
+                "6f2f5e04dee71b739e0f9706bfbf22f3a1b686c8"
+            ],
+            "date": "2026-10-28T22:06:02+08:00",
+            "title": "欢杀蒋琬；欢杀黄舞蝶调整命名",
+            "body": ""
+        },
+        {
+            "hash": "6f2f5e04dee71b739e0f9706bfbf22f3a1b686c8",
+            "parents": [
+                "71623f3b13330acdc065e33f128dda0d3d788735"
+            ],
+            "date": "2026-10-28T11:34:23+08:00",
+            "title": "隐贾诩fix2",
+            "body": "修复“隐策”牌均用出去后仍无法出别的牌的bug\n修复【深谋】标记牌非“隐策”的bug"
+        },
+        {
+            "hash": "71623f3b13330acdc065e33f128dda0d3d788735",
+            "parents": [
+                "3ebbabef42244afd222e70457428f34ca48482de"
+            ],
+            "date": "2026-10-28T11:12:20+08:00",
+            "title": "隐贾诩【隐策】fix",
+            "body": "修复背面选button会亮出“隐策”牌的bug"
+        },
+        {
+            "hash": "3ebbabef42244afd222e70457428f34ca48482de",
+            "parents": [
+                "b8f854a7f5deffb1327565cb2813db4b1095deaa"
+            ],
+            "date": "2026-10-28T02:08:47+08:00",
+            "title": "隐贾诩",
+            "body": ""
+        },
+        {
+            "hash": "b8f854a7f5deffb1327565cb2813db4b1095deaa",
+            "parents": [
+                "5911feeae1ef687b1bc56bcc660ffb8695538cca"
+            ],
+            "date": "2026-10-27T23:24:35+08:00",
+            "title": "隐贾诩占位；御卞夫人【聆御】调整",
+            "body": ""
+        },
+        {
+            "hash": "5911feeae1ef687b1bc56bcc660ffb8695538cca",
+            "parents": [
+                "233e870392e7a2d31f5c16c0d5e6a250167c1e6d"
+            ],
+            "date": "2026-10-27T21:51:40+08:00",
+            "title": "御吴夫人",
+            "body": ""
+        },
+        {
+            "hash": "233e870392e7a2d31f5c16c0d5e6a250167c1e6d",
+            "parents": [
+                "7e0b87b0917c3fdbf4c31f981401f93e93f0ef14"
+            ],
+            "date": "2026-10-26T23:18:51+08:00",
+            "title": "御卞夫人",
+            "body": ""
+        },
+        {
+            "hash": "7e0b87b0917c3fdbf4c31f981401f93e93f0ef14",
+            "parents": [
+                "4af430191a22313253329ac6ad9a30385a0a07cc"
+            ],
+            "date": "2026-10-26T22:22:22+08:00",
+            "title": "御甘夫人；一些拼写错误",
+            "body": ""
+        },
+        {
+            "hash": "4af430191a22313253329ac6ad9a30385a0a07cc",
+            "parents": [
+                "79cb392599313ef880c1f090db694ec281bf349e"
+            ],
+            "date": "2026-10-25T03:28:31+08:00",
+            "title": "四御增添花色选择",
+            "body": "Co-Authored-By: xizifu <165245042+xizifu@users.noreply.github.com>"
+        },
+        {
+            "hash": "79cb392599313ef880c1f090db694ec281bf349e",
+            "parents": [
+                "7cbfe2513d3931d58d7398a6cc9fe329d7be20a1"
+            ],
+            "date": "2026-10-24T11:57:17+08:00",
+            "title": "御蔡夫人",
+            "body": ""
+        },
+        {
+            "hash": "7cbfe2513d3931d58d7398a6cc9fe329d7be20a1",
+            "parents": [
+                "280e86191ba97f613a0016c1b50f8a979547a79c"
+            ],
+            "date": "2026-10-24T11:05:43+08:00",
+            "title": "御系列占位",
+            "body": ""
+        },
+        {
+            "hash": "280e86191ba97f613a0016c1b50f8a979547a79c",
+            "parents": [
+                "b25dc0d35abd8d6d62f483de823bd8308412af11"
+            ],
+            "date": "2026-10-23T19:45:26+08:00",
+            "title": "战袁绍【迫战】语音fix",
+            "body": ""
+        },
+        {
+            "hash": "b25dc0d35abd8d6d62f483de823bd8308412af11",
+            "parents": [
+                "eda74b9000295e3f0c3a2cded835703a8afde130"
+            ],
+            "date": "2026-10-23T16:37:38+08:00",
+            "title": "恢复下【异兆】注释",
+            "body": ""
+        },
+        {
+            "hash": "eda74b9000295e3f0c3a2cded835703a8afde130",
+            "parents": [
+                "d7798fa60188b778172d3b3219dd8d239dcf2f6f"
+            ],
+            "date": "2026-10-23T16:36:16+08:00",
+            "title": "新一将刘禅【放权】、新一将姜维【挑衅】、新一将张郃【巧变】、diy袁绍【乱击】fix",
+            "body": ""
+        },
+        {
+            "hash": "d7798fa60188b778172d3b3219dd8d239dcf2f6f",
+            "parents": [
+                "2d123125b09dc8c0ba9bcb8fcad39000e61ccb41"
+            ],
+            "date": "2026-10-23T16:36:16+08:00",
+            "title": "战袁绍",
+            "body": "- 迫战：游戏开始选2~5为“迫”，累计失去6-X张牌进入界桥战场；全场累计使用/打出X张杀后结算，可摸4张并令当前回合角色发动乱击，随后退出并重选\n- 合斗：多目标普通锦囊指定目标后每回合各限一次：①在原用牌事件上以 effectCount+excluded 令一名目标结算两次、其余无效；②令一名目标无效并在实体牌进入弃牌堆后获得\n- 乱击：共用一套执行逻辑，摸至X后以恰好X张手牌当【万箭齐发】使用，不设主动入口\n- 状态存于角色 storage，经 markSkill/intro 展示；新增 tools 测试夹具，25/25 通过\n\n战袁绍\n\n先调整分包、命名以及技能描述\n\n战袁绍【迫战】【合斗】fix\n\n- 迫战：按 loseAsync/lose 直接父子关系去重，组内 lose 交由 loseAsyncAfter 统一按实体牌计数，普通失牌仍走 loseAfter\n- 合斗②：待获得实体牌改为逐张跟踪，分批入弃牌堆分别获得；补死亡、失去技能、用牌结束与新对局清理\n- 合斗：整体结算型锦囊（multitarget，如【大师】）明确不适用并注释；AI 按 get.effect 立场修正目标与选项方向\n- 测试：新增真实父子事件、分批弃牌、双角色隔离、生命周期清理、整体结算型锦囊与 AI 方向用例（29/29）\n\n战袁绍【合斗】AI收益计算fix\n\n- 选项①按 2*effect-total 计算收益变化并选择变化最大的目标，不再仅凭单个目标收益判断是否发动\n- 选项②按 -effect+gainValue 计算；获得价值按实体材料累加并保守折算，无实体材料或必然销毁时记0\n- 选项与目标AI共用同一组收益，均无正收益时取消；限次时只评估剩余选项；玩家手动选择不变\n- 新增AI收益/限次/手动选择用例（旧实现28/31，新实现31/31）\n\n战袁绍【合斗】调整\n\n战袁绍【迫战】调整"
+        },
+        {
+            "hash": "2d123125b09dc8c0ba9bcb8fcad39000e61ccb41",
+            "parents": [
+                "788d4fa7a60b881f6068ae462fa5fcadb70830ac"
+            ],
+            "date": "2026-10-15T18:59:07+08:00",
+            "title": "数学压轴人；微信谋小乔【天香】fix",
+            "body": ""
+        },
+        {
+            "hash": "788d4fa7a60b881f6068ae462fa5fcadb70830ac",
+            "parents": [
+                "841b6a4d6342225b8f58ec8aa82f4d2f2e389478"
+            ],
+            "date": "2026-10-11T20:55:14+08:00",
+            "title": "简化念孙权【权衡】重置【念影】写法",
+            "body": "改为有重置标记则usable为无限次，避免技能嵌套发动导致刷新不及时的问题"
+        },
+        {
+            "hash": "841b6a4d6342225b8f58ec8aa82f4d2f2e389478",
+            "parents": [
+                "75c4f8ccc31f1c7cb10bc6f12c388d699195355a"
+            ],
+            "date": "2026-10-11T18:49:45+08:00",
+            "title": "欢杀孙亮【溃诛】写法优化",
+            "body": "改为bilibili_chooseTargetControl"
+        },
+        {
+            "hash": "75c4f8ccc31f1c7cb10bc6f12c388d699195355a",
+            "parents": [
+                "c855243f5442478825775740805d210b25855ef6"
+            ],
+            "date": "2026-10-11T18:18:22+08:00",
+            "title": "欢杀孙亮【溃诛】修复",
+            "body": ""
+        },
+        {
+            "hash": "c855243f5442478825775740805d210b25855ef6",
+            "parents": [
+                "29a1e770750a2077780c98b24b5698ad54d49843"
+            ],
+            "date": "2026-10-11T01:08:11+08:00",
+            "title": "念曹丕【登阶】优化",
+            "body": "优化念曹丕【登阶】为全场可看，同时优化AI操作\n修复张仪【连横】报错bug"
+        },
+        {
+            "hash": "29a1e770750a2077780c98b24b5698ad54d49843",
+            "parents": [
+                "42bd90628ee58bcf05d08409614a22fc6edd3370"
+            ],
+            "date": "2026-10-10T19:52:49+08:00",
+            "title": "闹动导近来袭",
+            "body": ""
+        },
+        {
+            "hash": "42bd90628ee58bcf05d08409614a22fc6edd3370",
+            "parents": [
+                "2a71223745a5dd92e6c693d25ee2e76e5e72115f"
+            ],
+            "date": "2026-10-10T19:51:52+08:00",
+            "title": "小程序语文阅卷人",
+            "body": ""
+        },
+        {
+            "hash": "2a71223745a5dd92e6c693d25ee2e76e5e72115f",
+            "parents": [
+                "c34050fbb19009e6f1ee3833d809c924158731d2"
+            ],
+            "date": "2026-10-10T18:15:48+08:00",
+            "title": "极辛宪英【言正】调整",
+            "body": ""
+        },
+        {
+            "hash": "c34050fbb19009e6f1ee3833d809c924158731d2",
+            "parents": [
+                "6a22e30b5852e16b9ae0a5d9819e282995751dc4"
+            ],
+            "date": "2026-10-10T17:27:56+08:00",
+            "title": "删除没引用的两个stat",
+            "body": "宁静致远没有钱充赛尔号怎么办？\n宁静致远会向学生索取贿赂来充赛尔号\n很符合我对宁静致远的刻板印象(憋笑)"
+        },
+        {
+            "hash": "6a22e30b5852e16b9ae0a5d9819e282995751dc4",
+            "parents": [
+                "1df766b1dc0a5a7c5f5bc656a13a588cbb476b6d"
+            ],
+            "date": "2026-10-10T17:06:25+08:00",
+            "title": "小程序阮咸写法优化",
+            "body": "曼巴我早已麻痹😭😭😭\n牢戏下午复活力😋😋😋"
+        },
+        {
+            "hash": "1df766b1dc0a5a7c5f5bc656a13a588cbb476b6d",
+            "parents": [
+                "240349a96df38ec48310f7c30a72b5d89c60909f"
+            ],
+            "date": "2026-10-10T17:06:13+08:00",
+            "title": "小程序阮咸（正律/酣饮/辞辟）",
+            "body": "将原 5af1dab9..d5e2bb23 的 13 个提交压缩为一个提交，内容完全不变：\n- js/precontent/WeChatkill.js: 新增小程序武将阮咸及技能【正律】【酣饮】【辞辟】，补充 pack 列表与武将简介\n- js/file.json: 同步 WeChatkill.js 体积（1522234 -> 1530624）\n- info.json: 更新 lastEditTime（2026/10/10 01:24:49）\n\n被压缩的提交：\n5af1dab9 Update WeChatkill.js\n7977f992 Revert \"Update WeChatkill.js\"\n7d0fada8 Reapply \"Update WeChatkill.js\"\nb4d481fe Update file.json\nd2d1ee46 Update WeChatkill.js\n4ffbe40b Update WeChatkill.js\naa73aae7 1\n7b0dbbe7 feat: 阮咸，还有上次是我手动写的标题\ne4e86ba8 Update file.json\nb48cc5a0 Update file.json\nd9867341 Update file.json\nca86be2d Update file.json\nd5e2bb23 什么狗皮膏药"
+        },
+        {
+            "hash": "240349a96df38ec48310f7c30a72b5d89c60909f",
+            "parents": [
+                "134ac630df92bd74297a7c90f84010b6087e5eae"
+            ],
+            "date": "2026-10-09T16:39:09+08:00",
+            "title": "孙寒华【冲虚】fix",
+            "body": "修复获得5分后在50ms内仍可加减分的bug"
+        },
+        {
+            "hash": "134ac630df92bd74297a7c90f84010b6087e5eae",
+            "parents": [
+                "ffff8b584b8a83a206f7d741ffc099b07ec22367"
+            ],
+            "date": "2026-10-08T22:48:36+08:00",
+            "title": "郑玄小游戏优化",
+            "body": "所有角色视角均为小游戏\n优化界面视觉体验和切水果划刀手感"
+        },
+        {
+            "hash": "ffff8b584b8a83a206f7d741ffc099b07ec22367",
+            "parents": [
+                "e4ab655429c9020fd5ab363e3dc83167f94e9b3d"
+            ],
+            "date": "2026-10-08T20:58:12+08:00",
+            "title": "孙寒华/马钧小游戏优化",
+            "body": "所有角色视角均为小游戏\n孙寒华为其他人增加助力/妨碍可选项\n优化界面视觉体验"
+        },
+        {
+            "hash": "e4ab655429c9020fd5ab363e3dc83167f94e9b3d",
+            "parents": [
+                "3897a91327dc763ced9fd0117e6dfb577aa12c2b"
+            ],
+            "date": "2026-10-08T19:38:20+08:00",
+            "title": "小修复",
+            "body": ""
+        },
+        {
+            "hash": "3897a91327dc763ced9fd0117e6dfb577aa12c2b",
+            "parents": [
+                "e165bdb8c3c46ae20604a27879cbc9cb88453bfa"
+            ],
+            "date": "2026-10-08T19:36:04+08:00",
+            "title": "废弃函数引用修复",
+            "body": ""
+        },
+        {
+            "hash": "e165bdb8c3c46ae20604a27879cbc9cb88453bfa",
+            "parents": [
+                "dc0b6854dc1a86be8af2e8c9f01061c592d49bce"
+            ],
+            "date": "2026-10-08T17:52:15+08:00",
+            "title": "神张角184彩蛋fix",
+            "body": ""
+        },
+        {
+            "hash": "dc0b6854dc1a86be8af2e8c9f01061c592d49bce",
+            "parents": [
+                "920ef20947956ae09818fe08992f6e83a772e296"
+            ],
+            "date": "2026-10-08T17:40:23+08:00",
+            "title": "缄殆描述fix",
+            "body": ""
+        },
+        {
+            "hash": "920ef20947956ae09818fe08992f6e83a772e296",
+            "parents": [
+                "b9f6497e943c992e151b76925ff5828daa005932"
+            ],
+            "date": "2026-10-08T10:19:43+08:00",
+            "title": "素材补充",
+            "body": ""
+        },
+        {
+            "hash": "b9f6497e943c992e151b76925ff5828daa005932",
+            "parents": [
+                "f4d8b3d4272f4586c3450108c12bd34eb46dbed8"
+            ],
+            "date": "2026-10-07T23:09:04+08:00",
+            "title": "feat: 欢杀黄舞蝶谋戏志才",
+            "body": ""
+        },
+        {
+            "hash": "f4d8b3d4272f4586c3450108c12bd34eb46dbed8",
+            "parents": [
+                "f8ed872adc77a802bee1adce391b00b0fac58a6c"
+            ],
+            "date": "2026-09-24T10:04:40+08:00",
+            "title": "新一将大乔【流离】fix",
+            "body": ""
+        },
+        {
+            "hash": "f8ed872adc77a802bee1adce391b00b0fac58a6c",
+            "parents": [
+                "8d40451ffc601a6b8f1b5ecf456ce7ba367e11c6"
+            ],
+            "date": "2026-09-20T13:44:55+08:00",
+            "title": "极小乔技能名调整",
+            "body": ""
+        },
+        {
+            "hash": "8d40451ffc601a6b8f1b5ecf456ce7ba367e11c6",
+            "parents": [
+                "7b327298cf1b2b38a30b43f4f50bd8fbe5ba4843"
+            ],
+            "date": "2026-09-19T00:07:04+08:00",
+            "title": "111，加强神张辽",
+            "body": ""
+        },
+        {
+            "hash": "7b327298cf1b2b38a30b43f4f50bd8fbe5ba4843",
+            "parents": [
+                "0e8e7afde5d986fede54833956ca3c46ff08a9a2"
+            ],
+            "date": "2026-09-18T21:34:34+08:00",
+            "title": "微信小程序神张辽加强",
+            "body": ""
+        },
+        {
+            "hash": "0e8e7afde5d986fede54833956ca3c46ff08a9a2",
+            "parents": [
+                "5bba92486918705e64ece9bf4da136002f44e109"
+            ],
+            "date": "2026-09-09T10:42:35+08:00",
+            "title": "飞鸿张温【颂蜀】fix",
+            "body": ""
+        },
+        {
+            "hash": "5bba92486918705e64ece9bf4da136002f44e109",
+            "parents": [
+                "034e72ef0972e038f4a8c27c1b3b12d1dd01461d"
+            ],
+            "date": "2026-09-09T09:14:20+08:00",
+            "title": "精简部分技能写法",
+            "body": ""
+        },
+        {
+            "hash": "aa03867d405740aab43f1afa63e41181bd1dca80",
+            "parents": [
+                "8eaa31b9f5d3127b86a26444e9577ccfb339bd14",
+                "eb8242e86f68e5b146fc8d0c331775f49031b642"
+            ],
+            "date": "2026-09-09T09:06:46+08:00",
+            "title": "加强谋夏侯氏樵拾与燕语",
+            "body": "按官方实现谋夏侯氏加强版樵拾与燕语"
+        },
+        {
+            "hash": "6ed11bf3d64e9a383feeedaef1cea7b0d7e4f580",
+            "parents": [
+                "ee9ee1b151da7ec282b83a376addb4f43e8ba417",
+                "883ff5f616a29e524aa45da898217b7298a9d4aa"
+            ],
+            "date": "2026-09-09T09:06:06+08:00",
+            "title": "同步神郭嘉辉逝加强效果",
+            "body": "按官方实现同步神郭嘉辉逝加强效果"
+        },
+        {
+            "hash": "ee9ee1b151da7ec282b83a376addb4f43e8ba417",
+            "parents": [
+                "60b6b17070dcfde3cc52ed99403ca9b4988e9323",
+                "cf57c1db0a60c1652a8bbd89ffc7188a8229fc61"
+            ],
+            "date": "2026-09-09T09:05:54+08:00",
+            "title": "修复谋徐晃加强版势迫结算",
+            "body": "按官方实现修复谋徐晃加强版势迫结算"
+        },
+        {
+            "hash": "60b6b17070dcfde3cc52ed99403ca9b4988e9323",
+            "parents": [
+                "895ebd87176169e0a9c00fec64fa8ec5b0ff03e2",
+                "8d1d556e3cdac6038e4e5b2c8cf6284e41f047d6"
+            ],
+            "date": "2026-09-09T09:05:35+08:00",
+            "title": "修复神庞统完整技能结算",
+            "body": "按官方实现修复神庞统完整技能结算"
+        },
+        {
+            "hash": "70b3533180bdba36ce18878872edc76d1ff4850c",
+            "parents": [
+                "7f4b9cf1d9cef6efb1cbbae505e7954bd4db80f0",
+                "fcc897cff507cac364be2defcacf752cef3254a4"
+            ],
+            "date": "2026-09-09T09:04:48+08:00",
+            "title": "修复战典韦狂戟与战场结算",
+            "body": "按官方实现修复战典韦狂戟与战场结算"
+        },
+        {
+            "hash": "7f4b9cf1d9cef6efb1cbbae505e7954bd4db80f0",
+            "parents": [
+                "93e1be566641ac65c58bc2e28bf278929801d232",
+                "1dff57f79af4032e922a6451e96ef99b0497edce"
+            ],
+            "date": "2026-09-09T09:04:32+08:00",
+            "title": "Merge pull request #281 from Jiahui-Gu/jiahui-gu-apk-wuyi-implementation",
+            "body": "feat: 新增吴懿"
+        },
+        {
+            "hash": "79c14130a6125106b7d948f9488eec7ed1116e71",
+            "parents": [
+                "193ac8b5a7ea43cf2b157e9c70fa0408476613ec",
+                "c124dff8e0436985502f338ed301d09985321f90"
+            ],
+            "date": "2026-09-09T09:03:44+08:00",
+            "title": "修复新一将贾诩完杀封桃失效",
+            "body": "按官方实现修复新一将贾诩完杀封桃失效"
+        },
+        {
+            "hash": "193ac8b5a7ea43cf2b157e9c70fa0408476613ec",
+            "parents": [
+                "baaeab05660f886ad936d54b7e14232d1316dc06",
+                "8bb6948e36e8b36a10e6c679b40a273adea74b1c"
+            ],
+            "date": "2026-09-09T09:03:31+08:00",
+            "title": "修复谋张角技能结算",
+            "body": "按官方实现修复谋张角技能结算"
+        },
+        {
+            "hash": "eb8242e86f68e5b146fc8d0c331775f49031b642",
+            "parents": [
+                "baaeab05660f886ad936d54b7e14232d1316dc06"
+            ],
+            "date": "2026-09-08T23:18:15+08:00",
+            "title": "fix: sync strengthened Xiahou skills with official behavior",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "883ff5f616a29e524aa45da898217b7298a9d4aa",
+            "parents": [
+                "baaeab05660f886ad936d54b7e14232d1316dc06"
+            ],
+            "date": "2026-09-08T23:15:22+08:00",
+            "title": "fix: 按官方实现同步神郭嘉辉逝",
+            "body": "取消辉逝的人数门槛，先扣除体力上限并令目标摸四张牌，同时定向解除一项觉醒条件。同步目标提示与AI，保持各角色觉醒资格独立。\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "cf57c1db0a60c1652a8bbd89ffc7188a8229fc61",
+            "parents": [
+                "baaeab05660f886ad936d54b7e14232d1316dc06"
+            ],
+            "date": "2026-09-08T23:13:18+08:00",
+            "title": "fix: correct strengthened Mou Xuhuang Shipo settlement",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "fcc897cff507cac364be2defcacf752cef3254a4",
+            "parents": [
+                "ae2a277f5ee6cd11cc624306b2b23910974bfc5c"
+            ],
+            "date": "2026-09-08T22:48:44+08:00",
+            "title": "fix: 完善战典韦战场重入与狂戟换牌结算",
+            "body": "修复目标转移后的重入记录、不同使用者计数干扰及狂戟监听器残留，并修正开局随机换牌。\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "c124dff8e0436985502f338ed301d09985321f90",
+            "parents": [
+                "baaeab05660f886ad936d54b7e14232d1316dc06"
+            ],
+            "date": "2026-09-08T22:28:06+08:00",
+            "title": "fix: correct Jiaxu Wansha peach restriction",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "ae2a277f5ee6cd11cc624306b2b23910974bfc5c",
+            "parents": [
+                "baaeab05660f886ad936d54b7e14232d1316dc06"
+            ],
+            "date": "2026-09-08T22:27:16+08:00",
+            "title": "fix: 修复战典韦狂戟用杀结算报错",
+            "body": "Closes #282\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "8d1d556e3cdac6038e4e5b2c8cf6284e41f047d6",
+            "parents": [
+                "a18e82f715ea9170c8308eca7921fb1a8dc6c27b"
+            ],
+            "date": "2026-09-08T22:13:32+08:00",
+            "title": "fix: show Pangtong strategy progress and align lower-strategy AI",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "8bb6948e36e8b36a10e6c679b40a273adea74b1c",
+            "parents": [
+                "437657bfec2050e3daadfb88ac72fa70f198f29e"
+            ],
+            "date": "2026-09-08T20:39:27+08:00",
+            "title": "fix: rely on lord skill registration for Huangtian",
+            "body": "Remove redundant self hasZhuSkill checks while preserving the Guidao prerequisite and mark limits.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "a18e82f715ea9170c8308eca7921fb1a8dc6c27b",
+            "parents": [
+                "a01a288c3b64a738522736acf543b1caec7bbc05"
+            ],
+            "date": "2026-09-08T20:39:27+08:00",
+            "title": "fix: implement strengthened Pangtong strategy rules",
+            "body": "Restore round and own-turn activation; resolve upper and lower strategies through their source, allow middle strategy to take from Sha targets, and apply per-turn success and paired-failure rewards.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "1da218fa31b715e11be28deb47389b0e26dca46b",
+            "parents": [
+                "e4398552e3e4a3a7ae2372f380e02a0b4698778c",
+                "e3c5fcb592d5c2a18179cf73479f742959e2d94d"
+            ],
+            "date": "2026-09-08T11:00:47+08:00",
+            "title": "修复关樾",
+            "body": "fix: 按官方实现修复关樾"
+        },
+        {
+            "hash": "4cf297b0098640713ba94c998548dbce5eda7542",
+            "parents": [
+                "126c830806de711bf292c978304859c8f5d1587f",
+                "ae622224fcc4e0aab9d8d0f24b3d645161c2a4f7"
+            ],
+            "date": "2026-09-08T11:00:24+08:00",
+            "title": "修复张温技能结算与文案",
+            "body": "按官方实现修复张温技能结算与文案"
+        },
+        {
+            "hash": "ebfc8e973057b044bc513b55d7ebaff69515ae52",
+            "parents": [
+                "0644f07e002248645c99c7d0dc61f9e50e370309",
+                "bab047a67b14a80c6da61e5506c95c57488dae4d"
+            ],
+            "date": "2026-09-08T10:51:26+08:00",
+            "title": "修复孟获技能",
+            "body": "fix: 按官方实现修复孟获技能"
+        },
+        {
+            "hash": "79bbd6cce79484c25c9df06a08bebb97d4d6c8f9",
+            "parents": [
+                "788418fb5200458515e275dbd88bac43fb97a956",
+                "e42825072292bcda1d0bc74c1dc317a82a2f3b11"
+            ],
+            "date": "2026-09-08T10:46:34+08:00",
+            "title": "修复界廖化技能结算",
+            "body": "fix: 按官方实现修复界廖化技能结算"
+        },
+        {
+            "hash": "8c307131e858c3bd42d17d4a32cfffc03b02ba4e",
+            "parents": [
+                "67ca36380e54f3bd17f986ae7ff1f762b3368022",
+                "3f98d426c0621345b87bcc6b8d62dbad46e449ac"
+            ],
+            "date": "2026-09-08T10:44:45+08:00",
+            "title": "修复南华老仙技能结算",
+            "body": "按官方实现修复南华老仙技能结算"
+        },
+        {
+            "hash": "e55e6a21c3443d3c83c4b25e4a129fda3e07cd5a",
+            "parents": [
+                "4593e7ece2e3f14d764fe6d03bba2368cc646f58",
+                "ca4a0e350afc6b824ad729ea142a44d569583a47"
+            ],
+            "date": "2026-09-08T10:43:26+08:00",
+            "title": "修复界公孙渊怀异",
+            "body": "按官方实现修复界公孙渊怀异"
+        },
+        {
+            "hash": "1dff57f79af4032e922a6451e96ef99b0497edce",
+            "parents": [
+                "cf06708ed2e345b2bae51490f7c8fc3a71bbdc85"
+            ],
+            "date": "2026-09-08T00:54:18+08:00",
+            "title": "fix: 对齐奔袭选项并隔离技能状态",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "cf06708ed2e345b2bae51490f7c8fc3a71bbdc85",
+            "parents": [
+                "8a0934ac908cc2849e89948d52874dc0a4212f97"
+            ],
+            "date": "2026-09-08T00:31:00+08:00",
+            "title": "fix: 提前结算奔袭本次用牌距离减免",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "8a0934ac908cc2849e89948d52874dc0a4212f97",
+            "parents": [
+                "b3995aeec773e6519df2f637444ec423bb2b8870"
+            ],
+            "date": "2026-09-08T00:15:38+08:00",
+            "title": "fix: 修复奔袭子技能初始化顺序",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "b3995aeec773e6519df2f637444ec423bb2b8870",
+            "parents": [
+                "f0620c41a3e3188c718bf5fc48f6f3d6b5ae08db"
+            ],
+            "date": "2026-09-07T23:28:42+08:00",
+            "title": "refactor: 继承本体奔袭并保留欢杀差异",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "f0620c41a3e3188c718bf5fc48f6f3d6b5ae08db",
+            "parents": [
+                "4593e7ece2e3f14d764fe6d03bba2368cc646f58"
+            ],
+            "date": "2026-09-07T23:18:48+08:00",
+            "title": "feat: 按官方实现新增吴懿",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "3f98d426c0621345b87bcc6b8d62dbad46e449ac",
+            "parents": [
+                "c5c009b3df0a2829d0e56e452493e278250e1e13"
+            ],
+            "date": "2026-09-07T22:58:50+08:00",
+            "title": "fix: retain extension skill pool per review feedback",
+            "body": "Keep the Lundao adaptation and Jinghe/Gongxiu settlement fixes; remove the standalone Leiji variant.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "a01a288c3b64a738522736acf543b1caec7bbc05",
+            "parents": [
+                "275e24349714580a4ee2812ace8e11be94242444"
+            ],
+            "date": "2026-09-07T22:38:46+08:00",
+            "title": "fix: preserve successful strategies across extra phases",
+            "body": "Correct recovery AI perspective for strategy targets.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "ca4a0e350afc6b824ad729ea142a44d569583a47",
+            "parents": [
+                "f55f1db3aa619c1e2105ce74a115473b88f5acab"
+            ],
+            "date": "2026-09-07T22:38:46+08:00",
+            "title": "fix: prefer discarding harmful cards in Huaiyi AI",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "c5c009b3df0a2829d0e56e452493e278250e1e13",
+            "parents": [
+                "2640037844c417c2807e54090a976a4f55152cf3"
+            ],
+            "date": "2026-09-07T22:38:46+08:00",
+            "title": "fix: reuse existing Leiji audio for granted skill",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "437657bfec2050e3daadfb88ac72fa70f198f29e",
+            "parents": [
+                "0b1665db72bfdf2ec09449c5703b083111ce81fc"
+            ],
+            "date": "2026-09-07T22:38:45+08:00",
+            "title": "fix: correct Mou Zhangjiao damage AI perspective",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "4f850ef318e7f193a962ee57454bd7a687a42a39",
+            "parents": [
+                "5cb22bd975c9aa489b38d0ee860b64bd8dab50be",
+                "1dec8751db3a8a752bdaca50a239b8706ac02567"
+            ],
+            "date": "2026-09-07T18:27:14+08:00",
+            "title": "修复谋夏侯惇",
+            "body": "fix: 按官方实现修复谋夏侯惇"
+        },
+        {
+            "hash": "bab047a67b14a80c6da61e5506c95c57488dae4d",
+            "parents": [
+                "9f7e54f9fb6308349208d417b618dcbd8bef51b4"
+            ],
+            "date": "2026-09-05T15:06:20+08:00",
+            "title": "fix: use random discard pile lookup",
+            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+        },
+        {
+            "hash": "e5b996ed888d2c64f0e4c766429429278f34b3ca",
+            "parents": [
+                "1b9ad3a66295f7eeaeae3b43a884a61466e61de5",
+                "c5ee6320c49991c7720864082292537c89ea90b2"
+            ],
+            "date": "2026-09-05T14:38:04+08:00",
+            "title": "蔡瑁张允fix",
+            "body": "fix: 按官方实现修复蔡瑁张允"
+        }
+    ]
+}
