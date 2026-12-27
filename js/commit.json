@@ -1,7 +1,25 @@
 {
-    "generatedAt": "2026/12/27 20:45:18",
-    "head": "d168a88b0ec80c2f811c6e9e3d58eb4874bc3471",
+    "generatedAt": "2026/12/27 21:08:00",
+    "head": "99570c8a0ec1d8402ea1308a61c0204b665b71ef",
     "commits": [
+        {
+            "hash": "99570c8a0ec1d8402ea1308a61c0204b665b71ef",
+            "parents": [
+                "9c21bf4e1483f53d3771cfd8ff0abf8be7dfd006"
+            ],
+            "date": "2026-12-27T21:07:58+08:00",
+            "title": "分包分离",
+            "body": "分离欢乐三国杀武将包的盟系列为御系列和虎系列"
+        },
+        {
+            "hash": "9c21bf4e1483f53d3771cfd8ff0abf8be7dfd006",
+            "parents": [
+                "d168a88b0ec80c2f811c6e9e3d58eb4874bc3471"
+            ],
+            "date": "2026-12-27T20:46:38+08:00",
+            "title": "调整梦张飞分包",
+            "body": ""
+        },
         {
             "hash": "d168a88b0ec80c2f811c6e9e3d58eb4874bc3471",
             "parents": [
@@ -1708,16 +1726,6 @@
             "date": "2026-09-07T22:38:45+08:00",
             "title": "fix: correct Mou Zhangjiao damage AI perspective",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
-        },
-        {
-            "hash": "4f850ef318e7f193a962ee57454bd7a687a42a39",
-            "parents": [
-                "5cb22bd975c9aa489b38d0ee860b64bd8dab50be",
-                "1dec8751db3a8a752bdaca50a239b8706ac02567"
-            ],
-            "date": "2026-09-07T18:27:14+08:00",
-            "title": "修复谋夏侯惇",
-            "body": "fix: 按官方实现修复谋夏侯惇"
         }
     ]
 }
