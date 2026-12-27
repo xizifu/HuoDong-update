@@ -1,13 +1,22 @@
 {
-    "generatedAt": "2026/12/27 21:08:00",
-    "head": "99570c8a0ec1d8402ea1308a61c0204b665b71ef",
+    "generatedAt": "2026/12/27 21:25:20",
+    "head": "a0e644453cdf38d1c7c75b280b55002bfcef0231",
     "commits": [
         {
-            "hash": "99570c8a0ec1d8402ea1308a61c0204b665b71ef",
+            "hash": "a0e644453cdf38d1c7c75b280b55002bfcef0231",
+            "parents": [
+                "1e806cdcfa7bf27443e04ccbb8101a968249c5be"
+            ],
+            "date": "2026-12-27T21:25:17+08:00",
+            "title": "极赵娥调整为志赵娥",
+            "body": ""
+        },
+        {
+            "hash": "1e806cdcfa7bf27443e04ccbb8101a968249c5be",
             "parents": [
                 "9c21bf4e1483f53d3771cfd8ff0abf8be7dfd006"
             ],
-            "date": "2026-12-27T21:07:58+08:00",
+            "date": "2026-12-27T21:08:01+08:00",
             "title": "分包分离",
             "body": "分离欢乐三国杀武将包的盟系列为御系列和虎系列"
         },
@@ -1716,15 +1725,6 @@
             ],
             "date": "2026-09-07T22:38:46+08:00",
             "title": "fix: reuse existing Leiji audio for granted skill",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
-        },
-        {
-            "hash": "437657bfec2050e3daadfb88ac72fa70f198f29e",
-            "parents": [
-                "0b1665db72bfdf2ec09449c5703b083111ce81fc"
-            ],
-            "date": "2026-09-07T22:38:45+08:00",
-            "title": "fix: correct Mou Zhangjiao damage AI perspective",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
         }
     ]

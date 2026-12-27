@@ -60,11 +60,11 @@ const packs = function () {
                 wechat_zhiyin_zhi: ['luxun', 'xunyou', 'jiaxu', 'wangyi', 'jiangwei', 'xunyu', 'lusu', 'guojia', 'zhugeliang', 'zhouyu'].map(i => `wechat_zhiyin_${i}`),
                 wechat_zhiyin_quan: ['caorui', 'sunquan', 'simayi', 'yuanshu', 'zhugeke', 'guohuanghou', 'caopi', 'dongzhuo', 'hetaihou', 'liubei', 'yuanshao', 'caocao'].map(i => `wechat_zhiyin_${i}`),
                 wechat_zhiyin_cai: ['qinmi', 'caiwenji', 'huangyueying', 'xiaoqiao', 'bulianshi', 'diaochan', 'xinxianying', 'kongrong', 'zhangchunhua', 'caozhi', 'zhenji', 'daqiao'].map(i => `wechat_zhiyin_${i}`),
-                wechat_zhiyin: ['chengong', 'simazhao', 'wangyuanji', 'lvmeng', 'pangtong', 'zhaoe'].map(i => `wechat_zhiyin_${i}`),
+                wechat_zhiyin: ['chengong', 'simazhao', 'wangyuanji', 'lvmeng', 'pangtong'].map(i => `wechat_zhiyin_${i}`),
                 wechat_zhi_sui: ['caopi', 'zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['xiahouhui', 'fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe'].map(i => `wechat_zhi_${i}`),
                 wechat_shengzhiyifa: ['lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
@@ -269,7 +269,6 @@ const packs = function () {
             wechat_zhiyin_caorui: ['male', 'wei', 3, ['wechatzhaoshou', 'wechathongye']],
             wechat_zhiyin_yuanshu: ['male', 'qun', 4, ['wechatfangming', 'wechatpizu']],
             wechat_zhiyin_lvmeng: ['male', 'wu', 4, ['wechatqiuxue', 'wechatfuyuan']],
-            wechat_zhiyin_zhaoe: ['female', 'qun', 3, ['wechatqianren', 'wechatjueshi', 'wechatxuechou']],
             wechat_zhiyin_simazhao: ['male', 'wei', 4, ['wechatzhaowei', 'wechatdengji'], ['name:司马|昭', 'border:jin']],
             wechat_zhiyin_wangyuanji: ['female', 'wei', 3, ['wechatshuwen', 'wechatsujian'], ['border:jin']],
             wechat_zhiyin_chengong: ['male', 'qun', 3, ['wechatzhaoshi', 'wechatjueju']],
@@ -312,6 +311,7 @@ const packs = function () {
             wechat_zhi_liubiao: ['male', 'qun', 3, ['wechatguanji', 'wechatxiyang']],
             wechat_zhi_zhushixing: ['male', 'wei', 4, ['wechatxunjing', 'wechatqiusuo']],
             wechat_zhi_yanghu: ['male', 'wei', 4, ['wechatsuigong', 'wechatyuansi', 'wechatyilve']],
+            wechat_zhi_zhaoe: ['female', 'qun', 3, ['wechatqianren', 'wechatjueshi', 'wechatxuechou']],
             wechat_zhi_jiangwei: ['male', 'shu', 4, ['wechatruping', 'wechatjueyi']],
             wechat_zhi_xiahouhui: ['female', 'wei', 3, ['wechatjieqing', 'wechatxhhxiangzhi', 'wechatzheyuan'], ['name:夏侯|徽']],
             wechat_hua_zhenji: ['female', 'wei', 3, ['wechatyishuang', 'wechatsanzui', 'wechatfuyu'], ['name:甄|宓']],
@@ -23188,13 +23188,12 @@ const packs = function () {
                     },
                 },
             },
-            //极赵娥
+            //志赵娥
             wechatqianren: {
                 audio: 'ext:活动武将/audio/skill:2',
-                enable: 'phaseUse',
-                usable: 1,
+                enable: 'chooseToUse',
                 onChooseToUse(event) {
-                    if (!game.online && !event.wechatqianren) {
+                    if (!game.online) {
                         const player = event.player;
                         event.set('wechatqianren', player.getHistory('gain').map(evt => evt.cards ?? []).flat());
                     }
@@ -23225,6 +23224,14 @@ const packs = function () {
                 },
                 prompt: () => lib.translate.wechatqianren_info,
                 ai: {
+                    respondSha: true,
+                    skillTagFilter(player, tag, arg) {
+                        if (arg === 'respond') return false;
+                        return player.hasCard(card => {
+                            if (player._start_cards?.includes(card) || get.event().wechatqianren?.includes(card)) return false;
+                            return true;
+                        }, 'he');
+                    },
                     order(item, player) {
                         const event = get.event(), info = get.info('wechatqianren');
                         if (player.hasCard(card => {
@@ -26969,9 +26976,9 @@ const packs = function () {
             wechat_sb_zhurong: '小程序谋祝融',
             wechatsblieren: '烈刃',
             wechatsblieren_info: '当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌并与其拼点。若你赢，此【杀】结算完毕后，你可以对另一名其他角色造成1点伤害。',
-            wechat_zhiyin_zhaoe: '极赵娥',
+            wechat_zhi_zhaoe: '志赵娥',
             wechatqianren: '潜刃',
-            wechatqianren_info: '出牌阶段限一次，你可以将一张非初始手牌且非本回合获得的牌当作刺【杀】使用。若转换前的牌为【杀】，你可秘密选择一项：1.造成伤害后，此【杀】不计入使用次数；2.目标角色抵消此【杀】时，你获得其因此【杀】弃置的牌并摸一张牌。',
+            wechatqianren_info: '你可以将一张非初始手牌且非本回合获得的牌当作刺【杀】使用。若转换前的牌为【杀】，你可秘密选择一项：1.造成伤害后，此【杀】不计入使用次数；2.目标角色抵消此【杀】时，你获得其因此【杀】弃置的牌并摸一张牌。',
             wechatjueshi: '决时',
             wechatjueshi_info: '一名角色的回合开始时，你可进行一次判定。若判定结果为【杀】，你获得之，且本回合结束时你可以执行一个额外回合并失去此技能。',
             wechatxuechou: '血仇',
