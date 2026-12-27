@@ -13469,7 +13469,7 @@ const packs = function () {
                                 case 'useCard':
                                     return !event.targets.includes(player) && lib.filter.targetEnabled2(event.card, event.player, player);
                                 case 'chooseToDiscard':
-                                    return event.player.hasCard(card => event.filterCard(card, event.player), event.discardPostion ?? 'h');
+                                    return event.player.hasCard(card => event.filterCard(card, event.player), event.discardPosition ?? 'h');
                             }
                         },
                         silent: true,

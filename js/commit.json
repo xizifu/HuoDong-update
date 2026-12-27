@@ -1,13 +1,22 @@
 {
-    "generatedAt": "2026/12/27 21:25:20",
-    "head": "a0e644453cdf38d1c7c75b280b55002bfcef0231",
+    "generatedAt": "2026/12/27 23:51:59",
+    "head": "343e01a751e94f614d37b22771a27c158f2d21a5",
     "commits": [
         {
-            "hash": "a0e644453cdf38d1c7c75b280b55002bfcef0231",
+            "hash": "343e01a751e94f614d37b22771a27c158f2d21a5",
+            "parents": [
+                "436ee87ee1c898baa299bf2769cc90754cc09650"
+            ],
+            "date": "2026-12-27T23:51:56+08:00",
+            "title": "志孙亮",
+            "body": ""
+        },
+        {
+            "hash": "436ee87ee1c898baa299bf2769cc90754cc09650",
             "parents": [
                 "1e806cdcfa7bf27443e04ccbb8101a968249c5be"
             ],
-            "date": "2026-12-27T21:25:17+08:00",
+            "date": "2026-12-27T21:25:21+08:00",
             "title": "极赵娥调整为志赵娥",
             "body": ""
         },
@@ -1716,15 +1725,6 @@
             ],
             "date": "2026-09-07T22:38:46+08:00",
             "title": "fix: prefer discarding harmful cards in Huaiyi AI",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
-        },
-        {
-            "hash": "c5c009b3df0a2829d0e56e452493e278250e1e13",
-            "parents": [
-                "2640037844c417c2807e54090a976a4f55152cf3"
-            ],
-            "date": "2026-09-07T22:38:46+08:00",
-            "title": "fix: reuse existing Leiji audio for granted skill",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
         }
     ]

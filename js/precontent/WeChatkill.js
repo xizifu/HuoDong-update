@@ -64,7 +64,7 @@ const packs = function () {
                 wechat_zhi_sui: ['caopi', 'zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['xiahouhui', 'fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe', 'sunliang'].map(i => `wechat_zhi_${i}`),
                 wechat_shengzhiyifa: ['lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
@@ -314,6 +314,8 @@ const packs = function () {
             wechat_zhi_zhaoe: ['female', 'qun', 3, ['wechatqianren', 'wechatjueshi', 'wechatxuechou']],
             wechat_zhi_jiangwei: ['male', 'shu', 4, ['wechatruping', 'wechatjueyi']],
             wechat_zhi_xiahouhui: ['female', 'wei', 3, ['wechatjieqing', 'wechatxhhxiangzhi', 'wechatzheyuan'], ['name:夏侯|徽']],
+            wechat_zhi_sunliang: ['male', 'wu', 3, ['wechatdaizhi', 'wechatzhuidang']],
+            //花系列
             wechat_hua_zhenji: ['female', 'wei', 3, ['wechatyishuang', 'wechatsanzui', 'wechatfuyu'], ['name:甄|宓']],
             //限时武将
             wechat_nailong: ['male', 'qun', 4, ['wechatdunshi', 'wechattanchi']],
@@ -25627,6 +25629,293 @@ const packs = function () {
                     return player.countMark('spwuku') < (event.name === 'useCard' ? 3 : 1);
                 },
             },
+            // 志孙亮
+            wechatdaizhi: {
+                audio: 'ext:活动武将/audio/skill:2',
+                trigger: { player: ['phaseZhunbeiBegin', 'phaseJieshuBegin'] },
+                direct: true,
+                async content(event, trigger, player) {
+                    if (trigger.name == 'phaseZhunbei') {
+                        const storage = player.getStorage(event.name);
+                        const list = ['选项一：弃置其他角色牌', '选项二：交给其他角色牌', `选项三：对其他角色使用牌`, `${get.poptip('rule_qianggong')}：对其他角色造成伤害`];
+                        const filter = [0, 1, 2, 3].map(index => !storage.includes(index));
+                        const result = await player.chooseButton([
+                            `殆治：请选择一项目标`,
+                            [
+                                list.map((item, i) => [i, item]),
+                                'textbutton',
+                            ],
+                        ], true).set('filterButton', button => {
+                            const { player, storage, } = get.event();
+                            const { link } = button;
+                            if (storage.includes(link)) return false;
+                            if (link == 3) return storage.length < 2;
+                            return true;
+                        }).set('storage', storage).set('ai', button => {
+                            const { player, storage, } = get.event();
+                            const { link } = button;
+                            if (link == 3) return 2;
+                            if (link == 2) return 1.5;
+                            return Math.random();
+                        }).forResult();
+                        if (result?.bool) {
+                            player.logSkill(event.name);
+                            const link = result.links[0];
+                            player.addTempSkill(event.name + '_task');
+                            player.markAuto(event.name + '_task', [link]);
+                            if (link == 3) {
+                                for (let i = 0; i < 3; i++) {
+                                    await get.info(event.name).effect[i].content(player);
+                                }
+                                const result = await player.chooseButton([
+                                    '殆治：选择一项移除',
+                                    [
+                                        ['选项一：弃置其他角色牌', '选项二：交给其他角色牌', `选项三：对其他角色使用牌`].map((item, i) => [i, item]),
+                                        'textbutton',
+                                    ],
+                                ], true).set('ai', button => {
+                                    const { link } = button;
+                                    if (link === 0) return 2;
+                                    return 1;
+                                }).set('direct', true).forResult();
+                                if (result?.links?.length) {
+                                    const [link] = result.links;
+                                    player.markAuto(event.name, [link]);
+                                    game.log(player, '移除了', '#g【殆治】', '的', '#y选项' + get.cnNumber(1 + link, true));
+                                }
+                            }
+                        }
+                    } else {
+                        let num = 0;
+                        const task = player.getStorage(event.name + '_task');
+                        if (task.includes(0) && game.hasPlayer2(current => {
+                            return current.hasHistory('lose', evt => {
+                                if (evt.type != 'discard') return false;
+                                if ((evt.discarder || evt.getParent(2).player) != player) return false;
+                                return true;
+                            });
+                        })) num++;
+                        if (task.includes(1) && game.hasPlayer2(current => {
+                            return current.hasHistory('gain', evt => {
+                                if ((evt.giver || evt.source) != player) return false;
+                                return evt.cards?.length;
+                            });
+                        })) num++;
+                        if (task.includes(2) && player.hasHistory('useCard', evt => evt.targets?.some(target => target != player))) num++;
+                        if (task.includes(3) && player.hasHistory('sourceDamage', evt => evt.player != player)) num++;
+                        if (!num) {
+                            player.logSkill(event.name);
+                            await player.loseHp();
+                        }
+                        else {
+                            const sha = get.autoViewAs({ name: 'sha', isCard: true });
+                            let logged = false;
+                            while (num-- && player.hasUseTarget(sha)) {
+                                const next = player.chooseUseTarget(sha, false, '殆治：你可以视为使用一张【杀】');
+                                if (!logged) next.set('logSkill', event.name);
+                                const result = await next.forResult();
+                                if (result?.bool && !logged) logged = true
+                            }
+                        }
+                    }
+                },
+
+                marktext: '殆',
+                intro: {
+                    content: (storage, player) => `已移除选项：${storage.map(item => {
+                        return {
+                            0: '弃牌',
+                            1: '给牌',
+                            2: '使用牌',
+                        }[item]
+                    }).join('、')}`,
+                },
+                onremove: true,
+                effect: {
+                    0: {
+                        async content(player) {
+                            const targets = game.filterPlayer(current => current !== player && current.hasDiscardableCards(current, 'he'));
+                            if (targets.length) {
+                                const result = await player.chooseTarget('殆治：弃置一名其他角色一张牌', (card, player, target) => {
+                                    return get.event().targets.includes(target);
+                                }, true).set('targets', targets).set('ai', target => {
+                                    const player = get.player();
+                                    return get.effect(target, { name: 'guohe_copy2' }, player, player);
+                                }).forResult();
+                                if (result?.bool) {
+                                    const target = result.targets[0];
+                                    player.line(target);
+                                    await player.discardPlayerCard(target, true, 'he');
+                                }
+                            }
+                        },
+                    },
+                    1: {
+                        async content(player) {
+                            if (game.hasPlayer(current => current !== player && player.hasCards('he'))) {
+                                const result = await player.chooseCardTarget({
+                                    prompt: '殆治：交给一名其他角色一张牌',
+                                    position: 'he',
+                                    filterTarget: lib.filter.notMe,
+                                    forced: true,
+                                    ai1(card) {
+                                        return 5 - get.value(card);
+                                    },
+                                    ai2(target) {
+                                        const player = get.player();
+                                        return get.attitude(player, target);
+                                    }
+                                }).forResult();
+                                if (result?.bool) {
+                                    const target = result.targets[0];
+                                    player.line(target);
+                                    await player.give(result.cards, target);
+                                }
+                            }
+                        },
+                    },
+                    2: {
+                        async content(player) {
+                            if (game.hasPlayer(current => current !== player)) {
+                                await await player.chooseToUse({
+                                    prompt: '殆治：对一名其他角色使用一张牌',
+                                    filterCard(card, player) {
+                                        return lib.filter.filterCard.apply(this, arguments);
+                                    },
+                                    filterTarget(card, player, target) {
+                                        return target !== player && lib.filter.filterTarget.apply(this, arguments);
+                                    },
+                                    addCount: false
+                                }).set('targetRequired', true).set('complexSelect', true).set('complexTarget', true);
+                            }
+                        },
+                    },
+                    3: {
+                        async content(player) {
+                            if (game.hasPlayer(current => current !== player)) {
+                                const result = await player.chooseTarget('殆治：对一名其他角色造成1点伤', (card, player, target) => {
+                                    return player !== target;
+                                }, true).set('ai', target => {
+                                    const player = get.player();
+                                    return get.damageEffect(target, player, player);
+                                }).forResult();
+                                if (result?.bool) {
+                                    const target = result.targets[0];
+                                    player.line(target);
+                                    await target.damage(player);
+                                }
+                            }
+                        },
+                    },
+                },
+                subSkill: {
+                    task: {
+                        charlotte: true,
+                        onremove: true,
+                    }
+                },
+            },
+            wechatzhuidang: {
+                audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                usable: 1,
+                filter(event, player) {
+                    return player.hasCards('h');
+                },
+                viewAs: { name: 'juedou', storage: { wechatzhuidang: true } },
+                filterCard: true,
+                position: 'h',
+                selectCard() {
+                    const player = get.player();
+                    return [1, Math.ceil(player.countCards('h') / 2)];
+                },
+                allowChooseAll: true,
+                check(card) {
+                    return 6 - get.value(card);
+                },
+                async precontent(event, trigger, player) {
+                    player.addTempSkill('wechatzhuidang_effect');
+                },
+                subSkill: {
+                    effect: {
+                        charlotte: true,
+                        trigger: { player: 'useCard' },
+                        filter(event, player) {
+                            return event.skill == 'wechatzhuidang' && game.hasPlayer(current => current != player && !event.targets.includes(current));
+                        },
+                        async cost(event, trigger, player) {
+                            event.result = await player.chooseTarget('殆治：你可以令一名除此牌目标外的其他角色代替你打出【杀】').set('ai', target => {
+                                const player = get.player();
+                                return get.attitude(player, target);
+                            }).forResult();
+                        },
+                        popup: false,
+                        async content(event, trigger, player) {
+                            player.line(event.targets);
+                            const target = event.targets[0];
+                            target.addTempSkill('wechatzhuidang_jijiang');
+                            target.markAuto('wechatzhuidang_jijiang', [trigger]);
+                        },
+                    },
+                    jijiang: {
+                        charlotte: true,
+                        onremove: true,
+                        trigger: { global: ['chooseToRespondBefore', 'damageEnd', 'damageSource'] },
+                        filter(event, player, name) {
+                            const target = event.getParent(2).player;
+                            if (event.name == 'chooseToRespond') {
+                                if (event.responded) return false;
+                                return player.getStorage('wechatzhuidang_jijiang').includes(event.getParent(2)) && event.player === target;
+                            }
+                            if (!event.card?.storage?.wechatzhuidang || !player.getStorage('wechatzhuidang_jijiang').includes(event.getParent(2))) return false;
+                            if (name == 'damageEnd') return player.hasCards('h') && event.player === target;
+                            return event.cards.filterInD() && event.source === target && event.source.isIn() && event.player != target;
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            if (trigger.name == 'chooseToRespond') {
+                                const target = trigger.player;
+                                const next = player.chooseToRespond('是否替' + get.translation(target) + '打出一张【杀】？');
+                                next.set('filterCard', function (card, player) {
+                                    if (get.name(card) !== 'sha') return false;
+                                    return lib.filter.cardRespondable(card, player);
+                                });
+                                next.set('ai', () => {
+                                    const { player, source } = get.event();
+                                    const evt = get.event().getTrigger();
+                                    let eff = 1;
+                                    if (Array.isArray(evt.respondTo) && evt.respondTo.length === 2) eff = -get.effect(source, evt.respondTo[1], evt.respondTo[0], player);
+                                    return get.attitude(player, source) * eff;
+                                });
+                                next.set('source', target);
+                                next.set('wechatzhuidang', true);
+                                next.set('skillwarn', '替' + get.translation(target) + '打出一张【杀】');
+                                next.noOrdering = true;
+                                next.autochoose = lib.filter.autoRespondSha;
+                                const result = await next.forResult();
+                                if (result?.bool) {
+                                    trigger.result = { bool: true, card: result.card, cards: result.cards };
+                                    trigger.responded = true;
+                                    trigger.animate = false;
+                                    if (typeof player.ai.shown == 'number' && player.ai.shown < 0.95) player.ai.shown = Math.min(player.ai.shown + 0.3, 0.95);
+                                    await game.delayx();
+                                }
+                            } else if (event.triggername == 'damageEnd') {
+                                if (player.hasCards('h')) {
+                                    const num = Math.ceil(player.countCards('h') / 2);
+                                    await player.chooseToDiscard('h', num, true, 'allowChooseAll');
+                                }
+                            } else if (trigger.cards?.someInD() && trigger.source?.isIn()) {
+                                const next = player.gain(trigger.cards.filterInD(), 'gain2');
+                                next.giver = trigger.source;
+                                await next;
+                            }
+                        },
+                    },
+                },
+            },
+
         },
         dynamicTranslate: {
             wechatxiangzhi(player) {
@@ -27061,6 +27350,11 @@ const packs = function () {
             wechat_sp_duyu: '小程序杜预',
             wechatwuku: '武库',
             wechatwuku_info: '每轮开始时，若你的“武库”标记数小于1，或一名角色使用装备牌时，若你的“武库”标记数小于3，你获得1枚“武库”标记。',
+            wechat_zhi_sunliang: '志孙亮',
+            wechatdaizhi: '殆治',
+            wechatdaizhi_info: `准备阶段，你须选择一项：1.弃置其他角色牌；2.交给其他角色牌；对其他角色使用牌；${get.poptip('rule_qianggong')}：对其他角色造成伤害。结束阶段，若你有完成的项，你可以视为依次使用完成项数张【杀】，否则你失去1点体力。`,
+            wechatzhuidang: '惴党',
+            wechatzhuidang_info: '出牌阶段限一次，你可以将一半手牌（向上取整）当【决斗】使用。若如此做，你可以令一名除此牌目标外的其他角色代替你打出【杀】，且当你受到此【决斗】的伤害后，其弃置一半手牌（向上取整）；你因此【决斗】对其他角色伤害后，你将此【决斗】对应的所有实体牌交给其。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',
