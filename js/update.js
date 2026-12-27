@@ -32,6 +32,42 @@ console.log(`本次commit提交时间: ${info.lastEditTime}`);
 const commitLogPath = path.join(rootDir, 'js', 'commit.json');
 //记录的最大commit数量，客户端会从中找出比本地版本更新的commit
 const MAX_COMMIT_COUNT = 200;
+//批量读取每个提交 Git Tree 中 info.json 的 lastEditTime（不读取工作区文件），
+//使用 git cat-file --batch 一次进程完成，避免为每条提交单独启动 git
+const getCommitLastEditTimes = hashes => {
+    const result = new Map();
+    if (!hashes.length) return result;
+    const input = `${hashes.map(hash => `${hash}:info.json`).join('\n')}\n`;
+    let output;
+    try {
+        output = execFileSync('git', ['cat-file', '--batch'], {
+            cwd: rootDir,
+            input,
+            maxBuffer: 64 * 1024 * 1024,
+        });
+    }
+    catch (e) {
+        return result;
+    }
+    let offset = 0;
+    for (const hash of hashes) {
+        const lineEnd = output.indexOf(0x0a, offset);
+        if (lineEnd === -1) break;
+        const header = output.subarray(offset, lineEnd).toString('utf8');
+        offset = lineEnd + 1;
+        const match = header.match(/^[0-9a-fA-F]+ blob (\d+)$/);
+        if (!match) continue;
+        const size = Number(match[1]);
+        const content = output.subarray(offset, offset + size).toString('utf8');
+        offset += size + 1;
+        try {
+            const info = JSON.parse(content);
+            if (info && typeof info.lastEditTime === 'string') result.set(hash, info.lastEditTime);
+        }
+        catch (e) { }
+    }
+    return result;
+};
 const getCommitLog = () => {
     const format = '%H%x1f%P%x1f%cI%x1f%s%x1f%b%x1e';
     const output = execFileSync('git', ['log', `-n${MAX_COMMIT_COUNT}`, `--format=${format}`], {
@@ -57,9 +93,17 @@ const getCommitLog = () => {
                 body: (body || '').trim(),
             };
         })
-        //过滤掉自动更新元数据产生的commit
-        .filter(commit => commit.hash && commit.title !== 'chore: update extension metadata');
-    return { head, commits };
+        .filter(commit => commit.hash);
+    //保留机器人提交以保证提交图完整（客户端只在展示时隐藏），并为每条提交补充其
+    //Git Tree 内 info.json 的 lastEditTime，供客户端精确识别本地版本边界
+    const lastEditTimes = getCommitLastEditTimes(commits.map(commit => commit.hash));
+    return {
+        head,
+        commits: commits.map(commit => ({
+            ...commit,
+            lastEditTime: lastEditTimes.get(commit.hash) || '',
+        })),
+    };
 };
 try {
     const commitLog = getCommitLog();

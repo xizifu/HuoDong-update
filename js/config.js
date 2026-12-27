@@ -78,53 +78,135 @@ export let config = {
 					if (!match) return 0;
 					return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]) - 8, Number(match[5]), Number(match[6]));
 				};
-				//从commit日志中找出比本地版本更新的commit，按时间从新到旧排列
-				const getNewCommits = (logData, localEditTime) => {
+				//归一化 commit.json：保留机器人提交作为图节点，仅在选择展示结果时过滤
+				const normalizeCommits = logData => {
 					const log = Array.isArray(logData && logData.commits) ? logData.commits : [];
-					const commits = log
+					return log
 						.filter(item => item && typeof item === 'object' && item.hash)
 						.map(item => ({
 							hash: String(item.hash),
-							parents: Array.isArray(item.parents) ? item.parents.map(String) : [],
+							parents: Array.isArray(item.parents) ? item.parents.map(String).filter(Boolean) : [],
 							time: Date.parse(item.date) || 0,
 							date: String(item.date || ''),
 							title: String(item.title || ''),
 							body: String(item.body || ''),
+							lastEditTime: typeof item.lastEditTime === 'string' ? item.lastEditTime : '',
+							isBot: String(item.title || '') === 'chore: update extension metadata',
 						}))
 						.sort((a, b) => b.time - a.time);
-					if (!commits.length) return [];
+				};
+				//沿所有 parents 收集祖先（包含起点自身），不只处理第一父提交
+				const collectAncestors = (start, commitMap) => {
+					const result = new Set();
+					const stack = [start];
+					while (stack.length) {
+						const hash = stack.pop();
+						if (!hash || result.has(hash) || !commitMap.has(hash)) continue;
+						result.add(hash);
+						for (const parent of commitMap.get(hash).parents) stack.push(parent);
+					}
+					return result;
+				};
+				//确定图起点：优先 logData.head；否则取“未被任何节点引用为父提交”的最新节点
+				const resolveHeadHash = (logData, commits, commitMap) => {
+					const head = String((logData && logData.head) || '');
+					if (commitMap.has(head)) return head;
+					const referenced = new Set();
+					for (const item of commits) {
+						for (const parent of item.parents) {
+							if (parent !== item.hash) referenced.add(parent);
+						}
+					}
+					const roots = commits.filter(item => !referenced.has(item.hash));
+					const candidates = roots.length ? roots : commits;
+					return candidates.reduce((best, item) => (!best || item.time > best.time ? item : best), null).hash;
+				};
+				const intersectSets = sets => {
+					const [first, ...rest] = sets;
+					if (!first) return new Set();
+					const result = new Set(first);
+					for (const set of rest) {
+						for (const value of result) {
+							if (!set.has(value)) result.delete(value);
+						}
+					}
+					return result;
+				};
+				//计算待更新 Commit 列表，并返回识别模式（便于降级判断）
+				//返回：{ commits, mode, exact, degraded }
+				const resolveNewCommits = (logData, localEditTime) => {
+					const commits = normalizeCommits(logData);
+					if (!commits.length) {
+						return { commits: [], mode: 'empty-log', exact: false, degraded: false };
+					}
 					const boundaryTime = parseTimeAsShanghai(localEditTime);
-					if (!boundaryTime) return commits;
+					const display = commits.filter(item => !item.isBot);
+					if (!boundaryTime) {
+						//本地时间缺失或格式异常：无法确认边界，明确降级为展示当前窗口内全部提交
+						return { commits: display, mode: 'no-local-time', exact: false, degraded: true };
+					}
 					const commitMap = new Map(commits.map(item => [item.hash, item]));
-					const headHash = commitMap.has(String(logData.head || '')) ? String(logData.head) : commits[0].hash;
-					//沿主提交链（第一父提交）找到不晚于本地版本的最近一次commit作为分界
+					const headHash = resolveHeadHash(logData, commits, commitMap);
+					const newSet = collectAncestors(headHash, commitMap);
+					const finish = (mode, exact, degraded, selected) => ({
+						commits: selected.filter(item => !item.isBot),
+						mode,
+						exact,
+						degraded,
+					});
+
+					//1. 新结构：按每个提交树内 info.json 的 lastEditTime 精确匹配本地版本
+					const matchedMap = new Map();
+					for (const item of commits) {
+						if (item.lastEditTime && parseTimeAsShanghai(item.lastEditTime) === boundaryTime && newSet.has(item.hash) && !matchedMap.has(item.hash)) {
+							matchedMap.set(item.hash, item);
+						}
+					}
+					const matched = [...matchedMap.values()];
+					if (matched.length) {
+						const ancestorSets = matched.map(item => collectAncestors(item.hash, commitMap));
+						//匹配节点间存在祖先关系时（例如 merge 提交与其第一父提交继承同一 lastEditTime），
+						//只保留最靠后的、不是其他匹配节点祖先的唯一节点
+						const newest = matched.filter((item, index) => !ancestorSets.some((set, otherIndex) => otherIndex !== index && set.has(item.hash)));
+						if (newest.length === 1) {
+							const oldSet = collectAncestors(newest[0].hash, commitMap);
+							if (oldSet.has(headHash)) return finish('exact-head', true, false, []);
+							const result = commits.filter(item => newSet.has(item.hash) && !oldSet.has(item.hash));
+							return finish('exact-lastEditTime', true, false, result);
+						}
+						//多个互不为祖先的匹配节点：不能随意挑选，只排除它们共同的祖先（任何解释下都必已安装），
+						//可能多展示已安装提交，但不会漏掉真正新增的提交
+						const commonOld = intersectSets(ancestorSets);
+						const result = commits.filter(item => newSet.has(item.hash) && !commonOld.has(item.hash));
+						return finish('ambiguous-lastEditTime', false, true, result);
+					}
+					//新结构（存在 lastEditTime 字段）却没有任何提交匹配本地版本：
+					//说明本地版本不在当前已知提交中或元数据不完整，不猜测边界，明确降级为按时间筛选
+					if (commits.some(item => item.lastEditTime)) {
+						return finish('unmatched-version', false, true, display.filter(item => item.time > boundaryTime));
+					}
+
+					//2. 旧结构（无 lastEditTime）或未匹配到 lastEditTime：沿第一父链修正时间边界
 					const chain = [];
 					let current = headHash;
 					while (commitMap.has(current) && !chain.includes(current)) {
 						chain.push(current);
 						current = commitMap.get(current).parents[0] || '';
 					}
-					const boundary = chain.find(hash => commitMap.get(hash).time <= boundaryTime);
-					//日志被截断等原因找不到分界commit时，退化为按时间筛选
-					if (!boundary) return commits.filter(item => item.time > boundaryTime);
-					const collect = start => {
-						const result = new Set();
-						const stack = [start];
-						while (stack.length) {
-							const hash = stack.pop();
-							if (!hash || result.has(hash) || !commitMap.has(hash)) continue;
-							result.add(hash);
-							for (const parent of commitMap.get(hash).parents) stack.push(parent);
-						}
-						return result;
-					};
-					const newSet = collect(headHash);
-					const oldSet = collect(boundary);
-					//分界commit已经包含在本地版本中
-					if (oldSet.has(headHash)) return [];
-					//按照提交关系精确找出新增commit（包括分界之后合入的提交）
+					const boundaryIndex = chain.findIndex(hash => commitMap.get(hash).time <= boundaryTime);
+					if (boundaryIndex === -1) {
+						//找不到任何不晚于本地时间的提交（窗口截断、历史断链等），按时间降级筛选
+						return finish('time-filter', false, true, display.filter(item => item.time > boundaryTime));
+					}
+					if (boundaryIndex === 0) return finish('head-installed', false, false, []);
+					//本地 info.json 的时间在提交生成前写入，已安装提交 D 自身时间晚于 boundaryTime，
+					//因此边界取“<= localTime 的最新链节点 P”的下一跳（更靠后的子提交 D），
+					//并排除 D 及其全部祖先（包含所有 parents 的合并历史）
+					const localCandidate = chain[boundaryIndex - 1];
+					const oldSet = collectAncestors(localCandidate, commitMap);
+					if (oldSet.has(headHash)) return finish('time-boundary-head', false, false, []);
 					const result = commits.filter(item => newSet.has(item.hash) && !oldSet.has(item.hash));
-					return result.length ? result : commits.filter(item => item.time > boundaryTime);
+					return finish('time-boundary', false, false, result);
 				};
 				//带commit列表的更新确认框
 				const confirmUpdateWithCommits = (title, commits) => new Promise(resolve => {
@@ -254,7 +336,9 @@ export let config = {
 							if (!res.ok) throw new Error('获取commit.json失败');
 							return res.json();
 						});
-						newCommits = getNewCommits(commitLog, localTime);
+						const resolved = resolveNewCommits(commitLog, localTime);
+						if (resolved.degraded) console.warn(`commit 列表识别进入降级模式：${resolved.mode}`);
+						newCommits = resolved.commits;
 					}
 					catch (e) {
 						//获取不到commit信息时退化为原有确认框，不影响正常更新
