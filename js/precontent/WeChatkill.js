@@ -25626,7 +25626,7 @@ const packs = function () {
                 trigger: { global: ['useCard', 'roundStart'] },
                 filter(event, player) {
                     if (event.name === 'useCard' && get.type(event.card) !== 'equip') return false;
-                    return player.countMark('spwuku') < (event.name === 'useCard' ? 3 : 1);
+                    return player.countMark('spwuku') < (event.name === 'useCard' ? 3 : 2);
                 },
             },
             // 志孙亮
@@ -27349,7 +27349,7 @@ const packs = function () {
             wechatsbzhaxiang_info: '锁定技。你于回合内使用的前X张基本牌和普通锦囊牌无距离与次数限制且不能被响应。摸牌阶段，你多摸X张牌（X为你已损失的体力值）。',
             wechat_sp_duyu: '小程序杜预',
             wechatwuku: '武库',
-            wechatwuku_info: '每轮开始时，若你的“武库”标记数小于1，或一名角色使用装备牌时，若你的“武库”标记数小于3，你获得1枚“武库”标记。',
+            wechatwuku_info: '每轮开始时，若你的“武库”标记数小于等于1，或一名角色使用装备牌时，若你的“武库”标记数小于3，你获得1枚“武库”标记。',
             wechat_zhi_sunliang: '志孙亮',
             wechatdaizhi: '殆治',
             wechatdaizhi_info: `准备阶段，你须选择一项：1.弃置其他角色牌；2.交给其他角色牌；对其他角色使用牌；${get.poptip('rule_qianggong')}：对其他角色造成伤害。结束阶段，若你有完成的项，你可以视为依次使用完成项数张【杀】，否则你失去1点体力。`,
