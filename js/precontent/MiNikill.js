@@ -52,8 +52,8 @@ const packs = function () {
                 MiNi_yuKill: [
                     ...['ganfuren', 'bianfuren', 'wuguotai', 'caifuren'].map(i => `Myu_${i}`),
                     ...['sunluban', 'sunluyu'].map(i => `Mhu_${i}`),
-                    ...['zhangfei'].map(i => `Mmeng_${i}`),
                 ],
+                MiNi_mengKill: ['zhangfei'].map(i => `Mmeng_${i}`),
                 MiNi_shengzhiyifa: ['jingwei', 'sunwukong', 'dalanmao', 'libai', 'change', 'nvwa', 'tunxingmenglix', 'xiaoshan'].map(i => `Mbaby_${i}`),
             },
         },
@@ -61720,6 +61720,7 @@ const packs = function () {
             MiNi_fireKill: '欢乐三国杀·焰系列',
             MiNi_qingKill: '欢乐三国杀·七夕系列',
             MiNi_yuKill: '欢乐三国杀·盟系列',
+            MiNi_mengKill: '欢乐三国杀·梦系列',
             MiNi_shengzhiyifa: '欢乐三国杀·限时地主',
             //牌
             miniyanxiao_card: '言笑',

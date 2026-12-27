@@ -1,13 +1,13 @@
 {
-    "generatedAt": "2026/12/26 22:53:49",
-    "head": "accea8526dba2b29a3bca587bfc419ad16fd044b",
+    "generatedAt": "2026/12/27 20:45:18",
+    "head": "d168a88b0ec80c2f811c6e9e3d58eb4874bc3471",
     "commits": [
         {
-            "hash": "accea8526dba2b29a3bca587bfc419ad16fd044b",
+            "hash": "d168a88b0ec80c2f811c6e9e3d58eb4874bc3471",
             "parents": [
                 "9622500bf9a431b66c2ce52244c516f0c74ef677"
             ],
-            "date": "2026-12-26T22:53:48+08:00",
+            "date": "2026-12-26T22:53:50+08:00",
             "title": "欢乐杀/小程序预览界面修复",
             "body": "修复未开启欢乐杀/小程序包时对应武将包预览界面无法查看武将的bug"
         },
