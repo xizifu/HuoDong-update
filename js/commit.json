@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/28 03:24:00",
-    "head": "d8459450e6968aaeb7591548036a401475e71638",
+    "generatedAt": "2026/12/28 03:39:57",
+    "head": "6a1d3c212a0a0890a45439f77bbd74878b51ca85",
     "commits": [
         {
-            "hash": "d8459450e6968aaeb7591548036a401475e71638",
+            "hash": "6a1d3c212a0a0890a45439f77bbd74878b51ca85",
+            "parents": [
+                "a929fc4113d85faabf8c755ef2b540968efb3e10"
+            ],
+            "date": "2026-12-28T03:39:56+08:00",
+            "title": "吾猪万睡【史】fix",
+            "body": "将【史】更名为【笞】，防止与“史”标记冲突\n修复扔掉转化【笞】不失去体力的bug\n调整【笞】的卡牌效果\n军中无戏言，麾下无二令！",
+            "lastEditTime": "2026/12/28 03:39:56"
+        },
+        {
+            "hash": "a929fc4113d85faabf8c755ef2b540968efb3e10",
             "parents": [
                 "e018bbcf1c71dd951f5d97bf52a123017a725de9"
             ],
-            "date": "2026-12-28T03:23:58+08:00",
+            "date": "2026-12-28T03:24:01+08:00",
             "title": "在线更新Commit列表显示异常fix",
             "body": "优化在线更新 Commit 边界识别逻辑，避免将已安装的 Commit 重复显示为更新内容；\n修复特殊时间边界下新增 Commit 列表被错误清空的问题；\n完善多父提交、相同时间戳及旧版 Commit 数据的兼容处理。",
-            "lastEditTime": "2026/12/28 03:23:58"
+            "lastEditTime": "2026/12/28 03:24:00"
         },
         {
             "hash": "e018bbcf1c71dd951f5d97bf52a123017a725de9",
@@ -2006,16 +2016,6 @@
             "title": "feat: 按官方实现新增吴懿",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
             "lastEditTime": "2026/09/07 18:27:29"
-        },
-        {
-            "hash": "3f98d426c0621345b87bcc6b8d62dbad46e449ac",
-            "parents": [
-                "c5c009b3df0a2829d0e56e452493e278250e1e13"
-            ],
-            "date": "2026-09-07T22:58:50+08:00",
-            "title": "fix: retain extension skill pool per review feedback",
-            "body": "Keep the Lundao adaptation and Jinghe/Gongxiu settlement fixes; remove the standalone Leiji variant.\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-            "lastEditTime": "2026/09/04 16:50:12"
         }
     ]
 }

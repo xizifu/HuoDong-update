@@ -356,7 +356,7 @@ const packs = function () {
                 },
                 derivation: 'bilibili_xizhicaikobe',
             },
-            //史————OL的毒
+            //笞史
             bilibili_shi: {
                 image: 'ext:活动武将/image/card/bilibili_shi.png',
                 fullskin: true,
@@ -366,19 +366,16 @@ const packs = function () {
                 filterTarget: lib.filter.isMe,
                 selectTarget: -1,
                 cardcolor: 'black',
-                content() { },
+                content() {
+                    const cards = player.getDiscardableCards(player, 'he');
+                    if (cards.length) player.discard(cards.randomGet());
+                },
                 ai: {
                     value: -5,
                     useful: 6,
-                    result: {
-                        player(player, target) {
-                            if (player.hasSkillTag('usedu')) return 5;
-                            return -1;
-                        },
-                    },
-                    order: 7.5,
+                    result: { player: 1 },
+                    order: 0.001,
                 },
-                destroy: 'discardPile',
                 global: 'bilibili_shi',
                 derivation: 'bilibili_wuzhuwanshui',
             },
@@ -11864,34 +11861,25 @@ const packs = function () {
                 },
             },
             bilibili_shi: {
-                trigger: {
-                    player: ['loseAfter', 'compare'],
-                    global: ['equipAfter', 'addJudgeAfter', 'gainAfter', 'loseAsyncAfter', 'addToExpansionAfter'],
-                    target: 'compare',
-                },
                 cardSkill: true,
-                filter(event, player, name) {
-                    if (name === 'compare') {
-                        if (player == event.player) {
-                            if (event.iwhile > 0) return false;
-                            return event.card1.name === 'bilibili_shi';
-                        }
-                        return event.card2.name == 'bilibili_shi';
-                    }
-                    if (event.name !== 'equip' && !event.visible) return false;
-                    const evt = event.getl(player);
-                    return evt?.hs?.some(i => get.name(i, player) === 'shi' || i.name === 'bilibili_shi');
+                trigger: {
+                    player: 'loseAfter',
+                    global: 'loseAsyncAfter',
                 },
-                forced: true,
-                popup: false,
+                filter(event, player, name) {
+                    if (event.type !== 'discard') return false;
+                    const evt = event.getl(player);
+                    return evt?.hs?.some(i => get.name(i, player) === 'bilibili_shi' || i.name === 'bilibili_shi');
+                },
+                silent: true,
                 async content(event, trigger, player) {
                     if (trigger.delay === false) await game.delayx();
                     game.log('#g【史】', '是', player, '想丢就能丢的吗？？！');
                     let num = 1;
                     if (typeof trigger.getl == 'function') {
-                        num = trigger.getl(player).hs.filter(i => get.name(i, player) === 'shi' || i.name === 'bilibili_shi').length;
+                        num = trigger.getl(player).hs.filter(i => get.name(i, player) === 'bilibili_shi' || i.name === 'bilibili_shi').length;
                     }
-                    await player.loseHp(num);
+                    await player.loseHp(num * 2);
                 },
             },
             bilibili_banyun: {
@@ -15320,8 +15308,8 @@ const packs = function () {
             bilibili_qiajue: '跒倔',
             bilibili_qiajue_info: '摸牌阶段结束时/结束阶段，若你的手牌数点数和小于30，你可以弃置一张牌并执行一个额外的摸牌阶段；否则你将手牌上限调整为2。',
             bilibili_wuzhuwanshui: '吾猪万睡',
-            bilibili_shi: '史',
-            bilibili_shi_info: '①出牌阶段，对你自己使用。②当你从手牌区正面朝上失去此牌后，你失去1点体力。',
+            bilibili_shi: '笞',
+            bilibili_shi_info: '①出牌阶段，对自己使用，随机弃置一张牌。②此牌被弃置后，你失去2点体力。',
             bilibili_diaowen: '弔闻',
             bilibili_diaowen_info: `锁定技。①每轮开始时，你将牌堆顶三张牌称为“史”置于武将牌上。②每轮结束时，你可以任意分配“史”给场上本轮未使用过此“史”牌面的牌的角色并令这些角色获得一张${get.poptip('bilibili_shi')}。③一名角色使用牌后，你移去武将牌上与此牌牌名相同的“史”，然后将牌堆顶两张牌称为“史”置于武将牌上。④当你受到伤害时，你可以移去三张牌名不同的“史”，防止此伤害。`,
             bilibili_banyun: '搬运',
