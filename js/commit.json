@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/28 03:39:57",
-    "head": "6a1d3c212a0a0890a45439f77bbd74878b51ca85",
+    "generatedAt": "2026/12/28 15:14:24",
+    "head": "ba8997ce6236e846f6b2828631061ce1241b5810",
     "commits": [
         {
-            "hash": "6a1d3c212a0a0890a45439f77bbd74878b51ca85",
+            "hash": "ba8997ce6236e846f6b2828631061ce1241b5810",
+            "parents": [
+                "4e454135c491c807928b273eb481a85a115011a7"
+            ],
+            "date": "2026-12-28T15:14:21+08:00",
+            "title": "唐僧、白晶晶、二当家",
+            "body": "",
+            "lastEditTime": "2026/12/28 15:14:21"
+        },
+        {
+            "hash": "4e454135c491c807928b273eb481a85a115011a7",
             "parents": [
                 "a929fc4113d85faabf8c755ef2b540968efb3e10"
             ],
-            "date": "2026-12-28T03:39:56+08:00",
+            "date": "2026-12-28T03:39:58+08:00",
             "title": "吾猪万睡【史】fix",
             "body": "将【史】更名为【笞】，防止与“史”标记冲突\n修复扔掉转化【笞】不失去体力的bug\n调整【笞】的卡牌效果\n军中无戏言，麾下无二令！",
-            "lastEditTime": "2026/12/28 03:39:56"
+            "lastEditTime": "2026/12/28 03:39:57"
         },
         {
             "hash": "a929fc4113d85faabf8c755ef2b540968efb3e10",
@@ -2004,16 +2014,6 @@
             ],
             "date": "2026-09-07T23:28:42+08:00",
             "title": "refactor: 继承本体奔袭并保留欢杀差异",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-            "lastEditTime": "2026/09/07 18:27:29"
-        },
-        {
-            "hash": "f0620c41a3e3188c718bf5fc48f6f3d6b5ae08db",
-            "parents": [
-                "4593e7ece2e3f14d764fe6d03bba2368cc646f58"
-            ],
-            "date": "2026-09-07T23:18:48+08:00",
-            "title": "feat: 按官方实现新增吴懿",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
             "lastEditTime": "2026/09/07 18:27:29"
         }

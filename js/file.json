@@ -8533,6 +8533,10 @@
             "size": 18012
         },
         {
+            "path": "image/character/wechat_baijingjing.jpg",
+            "size": 114450
+        },
+        {
             "path": "image/character/wechat_baixiang.jpg",
             "size": 110096
         },
@@ -9485,10 +9489,6 @@
             "size": 185707
         },
         {
-            "path": "image/character/wehat_baijingjing.jpg",
-            "size": 114450
-        },
-        {
             "path": "image/character/yuanshao.jpg",
             "size": 226782
         },
@@ -9922,7 +9922,7 @@
         },
         {
             "path": "js/commit.json",
-            "size": 83389
+            "size": 83314
         },
         {
             "path": "js/config.js",
@@ -9962,7 +9962,7 @@
         },
         {
             "path": "js/precontent/WeChatkill.js",
-            "size": 1668685
+            "size": 1690110
         },
         {
             "path": "js/precontent/WeChatkill_sight.js",
@@ -9990,7 +9990,7 @@
         },
         {
             "path": "js/precontent/index.js",
-            "size": 47252
+            "size": 47313
         },
         {
             "path": "js/precontent/模板.js",

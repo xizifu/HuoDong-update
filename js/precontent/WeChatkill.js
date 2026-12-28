@@ -65,7 +65,7 @@ const packs = function () {
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['xiahouhui', 'fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe', 'sunliang'].map(i => `wechat_zhi_${i}`),
-                wechat_shengzhiyifa: ['lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
+                wechat_shengzhiyifa: ['erdangjia', 'baijingjing', 'tangseng', 'lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
         },
@@ -333,6 +333,9 @@ const packs = function () {
             wechat_shuxueyazhouren: ['none', 'qun', 6, ['wechathanshu', 'wechatjihe', 'wechatjixian'], ['name:牢|骚哥']],
             wechat_wenzongmingtizu: ['none', 'qun', 6, ['wechatdili', 'wechatlishi', 'wechatzhengzhi'], ['name:牢|骚哥']],
             wechat_lizongshiyanyuan: ['none', 'qun', 6, ['wechatshengwu', 'wechathuaxue', 'wechatwuli'], ['name:牢|骚哥']],
+            wechat_tangseng: ['male', 'qun', 3, ['wechatdangdang'], ['name:陈|祎']],
+            wechat_baijingjing: ['female', 'qun', 4, ['wechatzhuiqing']],
+            wechat_erdangjia: ['male', 'qun', 4, ['wechatfuyao', 'wechatxihuo'], ['name:null|null']],
         },
         characterIntro: {
             get wechat_nailong() {
@@ -25915,7 +25918,362 @@ const packs = function () {
                     },
                 },
             },
+            // 唐僧
+            wechatdangdang: {
+                audio: 'ext:活动武将/audio/skill:2',
+                trigger: { player: 'useCardAfter' },
+                filter(event, player) {
+                    const evt = lib.skill.dcjianying.getLastUsed(player, event);
+                    return evt?.card;
+                },
+                forced: true,
+                async content(event, trigger, player) {
+                    const evt = lib.skill.dcjianying.getLastUsed(player, trigger);
+                    const num1 = get.cardNameLength(evt.card);
+                    const num = Math.abs(get.cardNameLength(trigger.card) - get.cardNameLength(evt.card));
+                    const skill = 'wechatdangdang_abs';
+                    if (!player.getStorage(skill).includes(num)) {
+                        const next = player.draw();
+                        next.set('wechatdangdang', num);
+                        await next;
+                        player.addTempSkill(skill);
+                        player.markAuto(skill, [num]);
+                        player.storage[skill].sort((a, b) => a - b);
+                        player.addTip(skill, `${get.translation(skill)} ${player.getStorage(skill).map((num) => get.translation(num)).join('/')}`);
+                    }
+                    const targets = game.filterPlayer(current => current != player);
+                    if (player.countHistory('useSkill', evt => evt.skill == event.name) >= game.countPlayer() && targets.length) {
+                        const result = targets.length == 1 ? { bool: true, targets } : await player.chooseTarget('当当：选择一名其他角色对其造成1点伤害', lib.filter.notMe).set('ai', target => {
+                            const player = get.player();
+                            return get.damageEffect(target, player, player);
+                        }).forResult();
+                        if (result?.bool) {
+                            const target = result.targets[0];
+                            player.line(target);
+                            await target.damage();
+                        }
 
+                    }
+                },
+                group: 'wechatdangdang_mark',
+                init(player) {
+                    const history = player.getAllHistory('useCard');
+                    if (history.length) {
+                        const trigger = history[history.length - 1];
+                        const num = get.cardNameLength(trigger.card);
+                        const skill = 'wechatdangdang_mark';
+                        player.storage[skill] = num;
+                        player.markSkill(skill);
+                        player.addTip(skill, `上一张牌的字数 ${num}`);
+                    }
+                },
+                onremove(player) {
+                    const skill = 'wechatdangdang_mark';
+                    player.unmarkSkill(skill);
+                    delete player.storage[skill];
+                    player.removeTip(skill);
+                },
+                subSkill: {
+                    mark: {
+                        charlotte: true,
+                        trigger: { player: 'useCard1' },
+                        forced: true,
+                        popup: false,
+                        firstDo: true,
+                        intro: { content: '使用的上一张牌的字数：$' },
+                        async content(event, trigger, player) {
+                            const num = get.cardNameLength(trigger.card);
+                            const skill = event.name;
+                            player.storage[skill] = num;
+                            player.markSkill(skill);
+                            player.addTip(skill, `上一张牌的字数 ${num}`);
+                        },
+                    },
+                    abs: {
+                        charlotte: true,
+                        onremove(player, skill) {
+                            delete player.storage[skill];
+                            player.removeTip(skill);
+                        },
+                        intro: { content: '本回合已摸差值：$' },
+                    }
+                }
+            },
+            // 白晶晶
+            wechatzhuiqing: {
+                audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                filter(event, player) {
+                    return player.hasCards('he') && game.hasPlayer(target => get.info('wechatzhuiqing').filterTarget(null, player, target));
+                },
+                filterCard: lib.filter.cardDiscardable,
+                position: 'he',
+                filterTarget(card, player, target) {
+                    if (player == target || get.distance(player, target) > 2 || player.getStorage('wechatzhuiqing_untargeted').includes(target)) return false;
+                    return target.hasGainableCards(player, 'hej');
+                },
+                async content(event, trigger, player) {
+                    const { target, cards } = event;
+                    const suit = get.suit(cards[0]);
+                    const next = player.gainPlayerCard(target, 'hej', true).set('ai', button => {
+                        const { player, target } = get.event();
+                        const card = button.link;
+                        if (get.suit(card) == suit) return 20 - get.value(card);
+                        return get.value(card);
+                    }).set('suit', suit)
+                    next.gaintag.add(event.name);
+                    const result = await next.forResult();
+                    if (result?.cards?.length) {
+                        if (suit != get.suit(result.cards[0])) {
+                            const distance = event.name + '_distance'
+                            const storage = player.getStorage(distance, new Map());
+                            storage.set(target, (storage.get(target) ?? 0) + 1);
+                            player.addTempSkill(distance);
+                            player.setStorage(distance, storage, true);
+                        }
+                    }
+                },
+                group: 'wechatzhuiqing_target',
+                subSkill: {
+                    target: {
+                        audio: 'wechatzhuiqing',
+                        trigger: { player: 'useCardToPlayered' },
+                        filter(event, player) {
+                            return player.hasHistory('lose', evt => {
+                                const evtx = evt.relatedEvent || evt.getParent();
+                                return evtx == event.getParent() && Object.values(evt.gaintag_map).flat().includes('wechatzhuiqing');
+                            });
+                        },
+                        async cost(event, trigger, player) {
+                            const target = trigger.target;
+                            const result = await player.chooseButton([
+                                get.prompt(event.skill),
+                                [
+                                    [
+                                        ['losehp', `失去1点体力`],
+                                        ['mark', `本回合不能选择${get.translation(target)}为〖追情〗目标`]
+                                    ],
+                                    'textbutton'
+                                ]
+                            ]).set('filterButton', button => {
+                                const player = get.player();
+                                if (button.link == 'mark') return !player.getStorage('wechatzhuiqing_untargeted').includes(target);
+                                return true;
+                            }).set('target', target).set('ai', button => {
+                                const { player, target } = get.event();
+                                const link = button.link;
+                                const eff = get.effect(player, { name: 'losehp' }, player, player);
+                                const targets = game.filterPlayer(target => get.info('wechatzhuiqing').filterTarget(null, player, target));
+                                if (!targets.length) return 0;
+                                if (link == 'losehp') {
+                                    if (eff > 0 || player.getHp() > 2) return 2;
+                                    return 0;
+                                }
+                                if (get.attitude(player, target) > 0) return 1;
+                                return 0;
+                            }).forResult();
+                            event.result = {
+                                bool: result?.bool,
+                                cost_data: result?.links?.[0],
+                            };
+                        },
+                        async content(event, trigger, player) {
+                            const { cost_data } = event;
+                            const target = trigger.target;
+                            if (cost_data == 'losehp') await player.loseHp();
+                            else {
+                                player.addTempSkill('wechatzhuiqing_untargeted')
+                                player.markAuto('wechatzhuiqing_untargeted', [target]);
+                            }
+                            const skill = 'wechatzhuiqing_mashu';
+                            player.addTempSkill(skill);
+                            player.addMark(skill, 1, false);
+                        },
+                    },
+                    untargeted: {
+                        onremove: true,
+                        charlotte: true,
+                        intro: { content: '本回合不能选择$为〖追情〗目标' },
+                    },
+                    distance: {
+                        onremove: true,
+                        charlotte: true,
+                        mod: {
+                            globalFrom(player, target, distance) {
+                                const dis = player.getStorage('wechatzhuiqing_distance', new Map()).get(target);
+                                if (typeof dis == 'number') return distance + dis;
+                            },
+                        },
+                        intro: {
+                            content(storage = new Map(), player) {
+                                if (!storage?.size) return;
+                                let str = `你本回合：`;
+                                for (const [target, dis] of storage) str += '<li>至' + get.translation(target) + '的距离+' + dis;
+                                return str;
+                            },
+                        },
+                    },
+                    mashu: {
+                        onremove: true,
+                        charlotte: true,
+                        mod: {
+                            globalFrom(player, target, distance) {
+                                return distance - player.countMark('wechatzhuiqing_mashu');
+                            },
+                        },
+                        intro: { content: '本回合你计算与其他角色的距离-#' },
+                    }
+                }
+            },
+            // 二当家
+            wechatfuyao: {
+                audio: 'ext:活动武将/audio/skill:2',
+                init(player, skill) {
+                    player.addAdditionalSkill(skill, 'wechatdangxian');
+                },
+                onremove(player, skill) {
+                    player.removeAdditionalSkill(skill);
+                },
+                trigger: { global: 'useCard1' },
+                filter(event, player) {
+                    if (event.card.name !== 'sha' || get.color(event.card) != 'red') return false;
+                    const storage = player.getStorage('wechatfuyao_used');
+                    return (!storage.includes('sha') && !game.hasNature(event.card, 'fire')) || !storage.includes('huogong');
+                },
+                async cost(event, trigger, player) {
+                    const result = await player.chooseButton([
+                        get.prompt(event.skill),
+                        [
+                            [
+                                ['sha', `将${get.translation(trigger.card)}改为火【杀】`],
+                                ['huogong', `将${get.translation(trigger.card)}改为【火攻】`]
+                            ],
+                            'textbutton'
+                        ]
+                    ]).set('filterButton', button => {
+                        const player = get.player();
+                        const storage = player.getStorage('wechatfuyao_used');
+                        if (button.link == 'sha') return !storage.includes('sha') && !game.hasNature(_status.event.getTrigger().card, 'fire');
+                        return !storage.includes('huogong');
+                    }).set('target', trigger.player).set('ai', button => {
+                        const { player, target } = get.event();
+                        const link = button.link;
+                        const evt = get.event().getTrigger();
+                        let eff1 = 0, eff2 = 0;
+                        const nature = evt.card.nature;
+                        const name = evt.card.name;
+                        for (const targetx of evt.targets) {
+                            eff1 -= get.effect(targetx, evt.card, target, player);
+                            evt.card.nature = 'fire';
+                            eff1 += get.effect(targetx, evt.card, target, player);
+                            evt.card.nature = nature;
+                        }
+                        for (const target of evt.targets) {
+                            eff2 -= get.effect(targetx, evt.card, target, player);
+                            evt.card.name = 'huogong';
+                            eff2 += get.effect(targetx, evt.card, target, player);
+                            evt.card.name = name;
+                        }
+                        if (link == 'sha' && eff1 > 0 && eff1 >= eff2) return 1;
+                        if (link == 'huogong' && eff2 > 0 && eff2 > eff2) return 1;
+                        return 0;
+                    }).forResult();
+                    event.result = {
+                        bool: result?.bool,
+                        cost_data: result?.links?.[0],
+                    };
+                },
+                logTarget: 'player',
+                async content(event, trigger, player) {
+                    const { cost_data } = event;
+                    player.addTempSkill('wechatfuyao_used');
+                    player.markAuto('wechatfuyao_used', [cost_data]);
+                    if (cost_data == 'sha') {
+                        game.setNature(trigger.card, 'fire');
+                        if (get.itemtype(trigger.card) === 'card') {
+                            const next = game.createEvent('wechatfuyao_clear');
+                            next.card = trigger.card;
+                            event.next.remove(next);
+                            trigger.after.push(next);
+                            next.setContent(async (event, trigger, player) => {
+                                game.setNature(trigger.card, []);
+                            });
+                        }
+                    }
+                    else trigger.card.name = 'huogong';
+                },
+                derivation: 'wechatdangxian',
+                subSkill: {
+                    used: {
+                        charlotte: true,
+                        onremove: true,
+                    }
+                }
+            },
+            wechatxihuo: {
+                audio: 'ext:活动武将/audio/skill:2',
+                mark: true,
+                zhuanhuanji: true,
+                marktext: '☯',
+                intro: {
+                    content(storage, player) {
+                        return `一名角色受到火焰伤害时，你可以防止此伤害并令其${storage ? '减少等量点体力上限' : '下次受到的火焰伤害翻倍'}`;
+                    },
+                },
+                trigger: { global: 'damageBegin4' },
+                filter(event, player) {
+                    return event.hasNature('fire');
+                },
+                logTarget: 'player',
+                check(event, player) {
+                    const storage = player.storage.wechatxihuo;
+                    const target = event.player;
+                    const { num, source, card } = event;
+                    const damageEff = get.damageEffect(target, source, player);
+                    const att = get.attitude(player, target), attSource = get.attitude(player, source);
+                    const canFilterDamage = target.hasSkillTag('filterDamage', null, {
+                        player: source,
+                        card
+                    });
+                    if (storage) {
+                        if (att < 0) return true;
+                    } else {
+                        if (att > 0 && attSource >= 0) return true;
+                        if (damageEff > 0) {
+                            if (target.getHp() > trigger.num && attSource > 0) return true;
+                        } else {
+                            if (att > 0) {
+                                if (trigger.num >= target.getHp()) return true;
+                            } else if (target.hasSkillTag('maixie') && trigger.num === 1 && damageEff < -20) return true;
+                        }
+                    }
+                },
+                async content(event, trigger, player) {
+                    player.changeZhuanhuanji(event.name);
+                    trigger.cancel();
+                    const target = event.targets[0];
+                    if (player.storage[event.name]) target.addSkill(event.name + '_add');
+                    else await target.loseMaxHp(trigger.num);
+                },
+                subSkill: {
+                    add: {
+                        charlotte: true,
+                        onremove: true,
+                        trigger: { player: 'damageBegin3' },
+                        filter(event, player) {
+                            return event.hasNature('fire');
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            trigger.num *= 2;
+                            player.removeSkill(event.name);
+                        },
+                        mark: true,
+                        intro: { content: '下次受到的火焰伤害翻倍' },
+                    }
+                }
+            },
         },
         dynamicTranslate: {
             wechatxiangzhi(player) {
@@ -26112,6 +26470,14 @@ const packs = function () {
                 }
                 let start = `${get.poptip('rule_yunlvSkill')}。每回合限一次，当你失去手牌中或装备区中的非锦囊牌，你可以：`, end = '<br>转韵：你使用一张锦囊牌结算结束后（每回合每种花色限一次）。';
                 return `${start}${ping}；${ze}${end}`;
+            },
+            wechatxihuo(player, skill) {
+                const bool = player.storage[skill];
+                let yang = '下次受到的火焰伤害翻倍', yin = '减少等量点体力上限';
+                if (bool) yin = `<span class='bluetext'>${yin}</span>`;
+                else yang = `<span class='firetext'>${yang}</span>`;
+                let start = '转换技，一名角色受到火焰伤害时，你可以防止此伤害并令其：', end = '。';
+                return `${start}阳：${yang}；阴：${yin}${end}`;
             },
         },
         translate: {
@@ -27355,6 +27721,17 @@ const packs = function () {
             wechatdaizhi_info: `准备阶段，你须选择一项：1.弃置其他角色牌；2.交给其他角色牌；对其他角色使用牌；${get.poptip('rule_qianggong')}：对其他角色造成伤害。结束阶段，若你有完成的项，你可以视为依次使用完成项数张【杀】，否则你失去1点体力。`,
             wechatzhuidang: '惴党',
             wechatzhuidang_info: '出牌阶段限一次，你可以将一半手牌（向上取整）当【决斗】使用。若如此做，你可以令一名除此牌目标外的其他角色代替你打出【杀】，且当你受到此【决斗】的伤害后，其弃置一半手牌（向上取整）；你因此【决斗】对其他角色伤害后，你将此【决斗】对应的所有实体牌交给其。',
+            wechat_tangseng: '唐僧',
+            wechatdangdang: '当当',
+            wechatdangdang_info: '锁定技。当你使用牌结算结束后，你计算此牌与你使用的上一张牌的字数之差，若你本回合未因此字数之值摸过牌，则你摸一张牌。然后若本回合此技能发动次数大于X，则你对一名其他角色造成1点伤害（X为场上存活人数）。',
+            wechat_baijingjing: '白晶晶',
+            wechatzhuiqing: '追情',
+            wechatzhuiqing_info: '①出牌阶段，你可以弃置一张牌并并获得一名距离2以内的其他角色区域内的一张牌。若你以此法获得的牌与你因此弃置的牌花色均不相同，本回合你计算与其的距离+1。你使用以此法获得的牌指定其他角色为目标后，你可以选择一项：1.失去1点体力；2.本回合不能选择其为〖追情①〗目标。然后本回合你计算与其他角色的距离-1。',
+            wechat_erdangjia: '二当家',
+            wechatfuyao: '伏妖',
+            wechatfuyao_info: `①你视为拥有${get.poptip('wechatdangxian')}。②每回合各限一次，一名角色使用红色【杀】时，你可以将此【杀】改为火【杀】或者【火攻】。`,
+            wechatxihuo: '袭火',
+            wechatxihuo_info: '转换技，一名角色受到火焰伤害时，你可以防止此伤害并令其：阳：下次受到的火焰伤害翻倍；阴：减少等量点体力上限。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',
