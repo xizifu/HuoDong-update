@@ -64,7 +64,7 @@ const packs = function () {
                 wechat_zhi_sui: ['caopi', 'zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['xiahouhui', 'fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe', 'sunliang', 'liushan'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe', 'sunliang', 'liushan', 'fazheng'].map(i => `wechat_zhi_${i}`),
                 wechat_shengzhiyifa: ['erdangjia', 'baijingjing', 'tangseng', 'lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
@@ -316,6 +316,7 @@ const packs = function () {
             wechat_zhi_xiahouhui: ['female', 'wei', 3, ['wechatjieqing', 'wechatxhhxiangzhi', 'wechatzheyuan'], ['name:夏侯|徽']],
             wechat_zhi_sunliang: ['male', 'wu', 3, ['wechatdaizhi', 'wechatzhuidang']],
             wechat_zhi_liushan: ['male', 'shu', 3, ['wechattuzhi', 'wechatshiyu']],
+            wechat_zhi_fazheng: ['male', 'shu', 3, ['wechathuaice', 'wechatfuhong']],
             //花系列
             wechat_hua_zhenji: ['female', 'wei', 3, ['wechatyishuang', 'wechatsanzui', 'wechatfuyu'], ['name:甄|宓']],
             //限时武将
@@ -18175,7 +18176,7 @@ const packs = function () {
             wechatmaizhi: {
                 audio: 'ext:活动武将/audio/skill:2',
                 xizifuSkill: true,
-                categories: () => ['成器'],
+                categories: () => ['成器技'],
                 trigger: { source: 'damageSource' },
                 filter(event, player) {
                     if (!event.card || !event.cards || player.hasSkill('wechatmaizhi_xizifu') || player.countMark('wechatmaizhi') >= 3) return false;
@@ -18473,7 +18474,7 @@ const packs = function () {
             wechatlihai: {
                 audio: 'ext:活动武将/audio/skill:2',
                 xizifuSkill: true,
-                categories: () => ['成器'],
+                categories: () => ['成器技'],
                 trigger: { player: 'phaseUseEnd' },
                 filter(event, player) {
                     if (player.hasSkill('wechatlihai_xizifu') || player.countMark('wechatlihai') >= 2) return false;
@@ -19980,7 +19981,7 @@ const packs = function () {
             },
             wechatshizhu: {
                 xizifuSkill: true,
-                categories: () => ['成器'],
+                categories: () => ['成器技'],
                 audio: 'ext:活动武将/audio/skill:2',
                 trigger: { player: ['dying', 'phaseZhunbeiBegin'] },
                 filter(event, player) {
@@ -26485,6 +26486,261 @@ const packs = function () {
                     }
                 }
             },
+            // 志法正
+            wechathuaice: {
+                audio: 'ext:活动武将/audio/skill:2',
+                enable: 'phaseUse',
+                usable: 1,
+                filter(event, player) {
+                    const bool = player.storage.wechathuaice_rewrite;
+                    const num = bool ? player.maxHp : player.maxHp - player.countCards('h');
+                    return num > 0;
+                },
+                manualConfirm: true,
+                async content(event, trigger, player) {
+                    const bool = player.storage.wechathuaice_rewrite;
+                    const num = bool ? player.maxHp : player.maxHp - player.countCards('h');
+                    const cards = [];
+                    while (cards.length < num) {
+                        const card = get.cardPile(card => !cards.includes(card) && get.type2(card) == 'trick');
+                        if (card) cards.push(card);
+                        else break;
+                    }
+                    if (cards.length) {
+                        if (bool) player.addTempSkill('wechathuaice_effect');
+                        const next = player.gain(cards, 'gain2');
+                        if (bool) next.gaintag.add('wechathuaice');
+                        await next;
+                    }
+                },
+                ai: {
+                    order: 10,
+                    result: { player: 1 },
+                },
+                subSkill: {
+                    rewrite: {
+                        nopop: true,
+                        charlotte: true,
+                        init(player, skill) {
+                            player.storage[skill] = true;
+                        },
+                        onremove: true,
+                    },
+                    effect: {
+                        charlotte: true,
+                        mod: {
+                            ignoredHandcard(card, player) {
+                                if (card.hasGaintag('wechathuaice')) return true;
+                            },
+                            cardDiscardable(card, player, name) {
+                                if (name == 'phaseDiscard' && card.hasGaintag('wechathuaice')) return false;
+                            },
+                        },
+                        onremove(player) {
+                            player.removeGaintag('wechathuaice');
+                        },
+                    }
+                }
+            },
+            wechatfuhong: {
+                audio: 'ext:活动武将/audio/skill:2',
+                xizifuSkill: true,
+                categories: () => ['成器技'],
+                trigger: { player: 'phaseZhunbeiBegin' },
+                filter(event, player) {
+                    if (player.hasSkill('wechatlihai_xizifu')) return false;
+                    return player.hasCards('h') && game.hasPlayer(current => current != player && current.hasCards('h'));
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget(get.prompt2(event.skill), (card, player, target) => {
+                        return target != player && target.hasCards('h');
+                    }).set('ai', target => {
+                        const player = get.player();
+                        return get.attitude(player, target);
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    const skill = `${event.name}_${player.playerid}`;
+                    game.addTempTag(skill, `鸿·${get.translation(player.name)}`);
+                    player.addMark(event.name, 1, false);
+                    const target = event.targets[0];
+                    const num = Math.min(player.countCards('h'), target.countCards('h'), 4);
+                    if (!num) return;
+                    player.addSkill(`${event.name}_xizifu`);
+                    const num1 = player.getCards('h').map(card => get.type2(card)).toUniqued().length;
+                    let result = await target.chooseCard(true, 'h', [1, num], 'allowChooseAll').forResult();
+                    if (!result?.cards?.length) return;
+                    event.cards1 = result.cards;
+                    result = await player.chooseCard(true, 'h', event.cards1.length, 'allowChooseAll').forResult();
+                    if (!result?.cards?.length) return;
+                    event.cards2 = result.cards;
+                    target.addTempSkill(`${event.name}_mark`);
+                    await target.swapHandcards(player, event.cards1, event.cards2);
+                    const num2 = player.getCards('h').map(card => get.type2(card)).toUniqued().length;
+                    if (num1 < num2) {
+                        player.addTempSkill('wechatfuhong_effect');
+                        player.addAdditionalSkill('wechatfuhong_effect', 'wechatzhiyong');
+                    } else player.addTempSkill('wechathuaice_rewrite');
+                },
+                derivation: ['wechathuaice_rewrite', 'wechatzhiyong'],
+                subSkill: {
+                    mark: {
+                        charlotte: true,
+                        trigger: { player: 'gainBegin' },
+                        filter(event, player) {
+                            return event.getlx === false && event.getParent(2).name == 'swapHandcards' && event.getParent(3).name == 'wechatfuhong';
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            const playerid = trigger.getParent(3).player.playerid;
+                            trigger.gaintag.add(`wechatfuhong_${playerid}`);
+                        },
+                    },
+                    xizifu: {
+                        charlotte: true,
+                        trigger: { global: ['loseAfter', 'equipAfter', 'addJudgeAfter', 'gainAfter', 'loseAsyncAfter', 'addToExpansionAfter'] },
+                        filter(event, player) {
+                            return game.hasPlayer(target => {
+                                const evt = event.getl(target);
+                                if (!evt?.hs?.length) return false;
+                                return Object.values(evt.gaintag_map).flat().includes(`wechatfuhong_${player.playerid}`) && !target.hasCards('h', card => card.hasGaintag(`wechatfuhong_${player.playerid}`));
+                            });
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            player.removeSkill(event.name);
+                            player.popup('wechatfuhong');
+                            game.log(player, '完成了', `#g【${get.translation('wechatfuhong')}】`, '的', '#y进学', '条件');
+                        },
+                    },
+                    effect: {
+                        charlotte: true,
+                        mark: true,
+                        marktext: '鸿',
+                        intro: { content: '本回合视为拥有〖致用〗' },
+                    }
+                }
+            },
+            wechatzhiyong: {
+                audio: 'ext:活动武将/audio/skill:2',
+                enable: 'chooseToUse',
+                filter(event, player) {
+                    if (event.type == 'wuxie') return false;
+                    if (player.countCards('hes', card => {
+                        return get.type2(card) == 'trick';
+                    }) < 2) return false;
+                    return get.inpileVCardList(info => {
+                        if (!['basic', 'trick'].includes(info[0])) return false;
+                        if (player.getStorage('wechatzhiyong_used').includes(info[2])) return false;
+                        return event.filterCard(get.autoViewAs({ name: info[2], nature: info[3] }, 'unsure'), player, event);
+                    }).length;
+                },
+                chooseButton: {
+                    dialog(event, player) {
+                        const vcards = get.inpileVCardList(info => {
+                            if (!['basic', 'trick'].includes(info[0])) return false;
+                            return event.filterCard(get.autoViewAs({ name: info[2], nature: info[3] }, 'unsure'), player, event);
+                        });
+                        return ui.create.dialog('致用', [vcards, 'vcard']);
+                    },
+                    check(button) {
+                        if (get.event().getParent().type != 'phase') return 1;
+                        return get.player().getUseValue({ name: button.link[2], nature: button.link[3] });
+                    },
+                    backup(links, player) {
+                        return {
+                            audio: 'wechatzhiyong',
+                            popname: true,
+                            viewAs: { name: links[0][2], nature: links[0][3] },
+                            filterCard(card, player) {
+                                return get.type2(card) == 'trick';
+                            },
+                            selectCard: 2,
+                            position: 'hes',
+                            async precontent(event, trigger, player) {
+                                player.addTempSkill('wechatzhiyong_used');
+                                player.markAuto('wechatzhiyong_used', [event.result.card.name]);
+                            },
+                        };
+                    },
+                    prompt(links, player) {
+                        return '将两张锦囊牌当' + (get.translation(links[0][3]) || '') + get.translation(links[0][2]) + '使用';
+                    },
+                },
+                hiddenCard(player, name) {
+                    if (!lib.inpile.includes(name)) return false;
+                    return ['basic', 'trick'].includes(get.type(name)) && player.countCards('hes', card => {
+                        return get.type2(card) == 'trick';
+                    }) > 1;
+                },
+                ai: {
+                    respondSha: true,
+                    respondShan: true,
+                    skillTagFilter(player, tag, arg) {
+                        if (arg === 'respond') return false;
+                        const name = tag == 'respondSha' ? 'sha' : 'shan';
+                        return get.info('wechatzhiyong').hiddenCard(player, name);
+                    },
+                    order: 0.5,
+                    result: {
+                        player(player) {
+                            if (get.event().dying) return get.attitude(player, get.event().dying);
+                            return 1;
+                        },
+                    },
+                },
+                group: 'wechatzhiyong_fuhong',
+                subSkill: {
+                    used: { charlotte: true, onremove: true },
+                    backup: {},
+                    fuhong: {
+                        audio: 'wechatzhiyong',
+                        trigger: { player: 'useCardAfter' },
+                        filter(event, player) {
+                            if (get.type(event.card, null, false) !== 'trick') return false;
+                            const evts = player.getAllHistory('useSkill', evt => evt.skill == 'wechatfuhong');
+                            if (!evts?.length) return false;
+                            const target = evts.lastItem?.targets?.[0];
+                            if (!target?.isIn()) return;
+                            return player.getHistory('useCard', evt => {
+                                return evt.card.name === event.card.name;
+                            }).indexOf(event) == 1;
+                        },
+                        logTarget(event, player) {
+                            const evts = player.getAllHistory('useSkill', evt => evt.skill == 'wechatfuhong');
+                            return evts.lastItem.targets[0];
+                        },
+                        check(event, player) {
+                            const target = get.info('wechatzhiyong_fuhong').logTarget(event, player);
+                            const att = get.attitude(player, target);
+                            if (att > 0) return true;
+                            return !event.cards.someInD();
+                        },
+                        prompt2(event, player) {
+                            const target = get.info('wechatzhiyong_fuhong').logTarget(event, player);
+                            const cards = event.cards.filterInD();
+                            return `令其${cards.length ? `获得${get.translation(cards)}或` : ''}弃置所有锦囊牌`;
+                        },
+                        async content(event, trigger, player) {
+                            const target = event.targets[0];
+                            const cards = trigger.cards.filterInD();
+                            const bool1 = cards.length;
+                            const bool2 = target.countCards('h', card => get.type2(card) == 'trick');
+                            if (bool1 && bool2) {
+                                const result = await target.chooseToDiscard('h', bool2, card => get.type2(card) == 'trick', `弃置所有锦囊牌或者点击“取消”获得${get.translation(cards)}`).set('ai', () => {
+                                    return get.event().goon ? 1 : 0;
+                                }).set('goon', bool2 <= 2 && target.hasCards('h', card => card.hasGaintag(`wechatfuhong_${player.playerid}`))).forResult();
+                                if (!result?.bool) await target.gain(cards, 'gain2');
+                            } else if (bool1) await target.gain(cards, 'gain2');
+                            else await target.modedDiscard(target.getCards('h', card => get.type2(card) == 'trick'));
+
+                        },
+                    },
+                },
+
+            },
         },
         dynamicTranslate: {
             wechatxiangzhi(player) {
@@ -26697,6 +26953,11 @@ const packs = function () {
                 else xi = `<span class='firetext'>${xi}</span>`;
                 let start = `${get.poptip('rule_yizhiSkill')}，锁定技。每轮限一次，回合结束后，你${player.storage.wechattuzhi_self ? '' : '令一名角色'}执行一个：`, end = `若其于未于此回合对另一名其他角色造成过伤害，你将此技能目标改为自己，然后${get.poptip('rule_yizhi')}。`;
                 return `${start}昔：${xi}；今：${jin}${end}`;
+            },
+            wechathuaice(player, skill) {
+                const rewrite = skill + '_rewrite';
+                if (player.storage[rewrite]) return lib.translate[`${rewrite}_info`];
+                return lib.translate[`${skill}_info`];
             },
         },
         translate: {
@@ -27958,6 +28219,15 @@ const packs = function () {
             wechattuzhi_info: `${get.poptip('rule_yizhiSkill')}，锁定技。每轮限一次，回合结束后，你令一名其他角色执行一个：昔：仅出弃牌阶段的回合；今：没有出牌阶段的回合。若其于未于此回合对另一名其他角色造成过伤害，你将此技能目标改为自己，然后${get.poptip('rule_yizhi')}。`,
             wechatshiyu: '饰愚',
             wechatshiyu_info: '弃牌阶段开始时，若你本回合使用牌数小于你的体力值，你可以弃置一张手牌并一名角色获得1枚“享乐”标记并获得以下效果：当拥有“享乐”标记的角色成为一名角色使用【杀】的目标后，使用者需弃置一张基本牌，否则此【杀】对其无效。此【杀】结算结束后，其移去“享乐”标记。',
+            wechat_zhi_fazheng: '志法正',
+            wechathuaice: '怀策',
+            wechathuaice_info: '出牌阶段限一次，你可以从牌堆或弃牌堆获得X张锦囊牌（X为你的体力上限-手牌数）。',
+            wechathuaice_rewrite: '怀策·改',
+            wechathuaice_rewrite_info: '出牌阶段限一次，你可以从牌堆或弃牌堆获得X张锦囊牌（X为你的体力上限），这些牌本回合不计入你的手牌上限。',
+            wechatfuhong: '附鸿',
+            wechatfuhong_info: `${get.poptip('rule_xizifuSkill')}。准备阶段，你可以令一名其他角色将至多四张手牌与你等量张手牌交换（至多交换你选择的牌数次）。若你手牌类型因此增加，你视为拥有${get.poptip('wechatzhiyong')}直到本回合结束，否则你修改${get.poptip('wechathuaice')}直到本回合结束。进学：目标角色失去所有因此获得的牌。`,
+            wechatzhiyong: '致用',
+            wechatzhiyong_info: `每回合每种牌名限一次，你可以将两张锦囊牌当一张基本牌或普通锦囊牌使用。当你于一回合内第二次使用一种牌名的普通锦囊牌后，你可以令上次${get.poptip('wechatfuhong')}的目标选择获得此牌对应的实体牌或弃置所有锦囊牌。`,
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',

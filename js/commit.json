@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/30 19:49:01",
-    "head": "dadeafd9e2e7d999d71572dec63ead52fbaea528",
+    "generatedAt": "2026/12/30 22:40:43",
+    "head": "b863f43682fbf1ad634f191e285a32c6431b7b9f",
     "commits": [
         {
-            "hash": "dadeafd9e2e7d999d71572dec63ead52fbaea528",
+            "hash": "b863f43682fbf1ad634f191e285a32c6431b7b9f",
+            "parents": [
+                "6dfacf88eebd1464573888f40ab2afb896cab8f0"
+            ],
+            "date": "2026-12-30T22:40:40+08:00",
+            "title": "志法正",
+            "body": "",
+            "lastEditTime": "2026/12/30 22:40:40"
+        },
+        {
+            "hash": "6dfacf88eebd1464573888f40ab2afb896cab8f0",
             "parents": [
                 "c861427e4c6463bbbf655384819bdaeafd18cf85"
             ],
-            "date": "2026-12-30T19:48:58+08:00",
+            "date": "2026-12-30T19:49:02+08:00",
             "title": "志刘禅；小程序谋于禁加强",
             "body": "",
-            "lastEditTime": "2026/12/30 19:48:58"
+            "lastEditTime": "2026/12/30 19:49:01"
         },
         {
             "hash": "c861427e4c6463bbbf655384819bdaeafd18cf85",
@@ -2004,16 +2014,6 @@
             ],
             "date": "2026-09-08T00:31:00+08:00",
             "title": "fix: 提前结算奔袭本次用牌距离减免",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-            "lastEditTime": "2026/09/07 18:27:29"
-        },
-        {
-            "hash": "8a0934ac908cc2849e89948d52874dc0a4212f97",
-            "parents": [
-                "b3995aeec773e6519df2f637444ec423bb2b8870"
-            ],
-            "date": "2026-09-08T00:15:38+08:00",
-            "title": "fix: 修复奔袭子技能初始化顺序",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
             "lastEditTime": "2026/09/07 18:27:29"
         }
