@@ -12715,7 +12715,7 @@ const packs = function () {
                 async cost(event, trigger, player) {
                     const result = await player.bilibili_chooseTargetControl({
                         prompt: get.prompt2(event.skill),
-                        filterTarget: lib.filter.noeMe,
+                        filterTarget: lib.filter.notMe,
                         controls: Array.from({ length: 13 }).map((_, i) => i + 1),
                         ai1(target) {
                             const player = get.player();

@@ -64,7 +64,7 @@ const packs = function () {
                 wechat_zhi_sui: ['caopi', 'zhushixing', 'xushi', 'sunquan'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_bei: ['caojie', 'caocao'].map(i => `wechat_zhi_${i}`),
                 wechat_zhi_han: ['xiahouhui', 'fuhuanghou', 'zhangjiao'].map(i => `wechat_zhi_${i}`),
-                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe', 'sunliang'].map(i => `wechat_zhi_${i}`),
+                wechat_zhi: ['liubiao', 'caozhi', 'old_yuanshu', 'liubei', 'yuanshu', 'yanghu', 'jiangwei', 'zhaoe', 'sunliang', 'liushan'].map(i => `wechat_zhi_${i}`),
                 wechat_shengzhiyifa: ['erdangjia', 'baijingjing', 'tangseng', 'lizongshiyanyuan', 'wenzongmingtizu', 'shuxueyazhouren', 'yuwenyuejuanren', 'baixiang', 'hema', 'gaoluji', 'mashe', 'yingjiang', 'yuehanniu', 'luotuo', 'hansimao', 'dihuangxia', 'yanlongxia', 'nailong'].map(i => `wechat_${i}`),//任何答辩，终将绳之以法！！！！！
                 wechat_hua: ['zhenji'].map(i => `wechat_hua_${i}`),
             },
@@ -289,7 +289,7 @@ const packs = function () {
             wechat_sb_xiaoqiao: ['female', 'wu', 3, ['wechatsbtianxiang', 'xinhongyan'], ['name:桥|null']],
             wechat_sb_sunquan: ['male', 'wu', 4, ['wechatsbzhiheng', 'wechatsbtongye']],
             wechat_sb_huaxiong: ['male', 'qun', '4/4/1', ['wechatsbyaowu', 'sbyangwei']],
-            wechat_sb_yujin: ['male', 'wei', 4, ['sbxiayuan', 'wechatsbjieyue']],
+            wechat_sb_yujin: ['male', 'wei', 4, ['wechatsbxiayuan', 'wechatsbjieyue']],
             wechat_sb_lvmeng: ['male', 'wu', 4, ['wechatsbkeji', 'wechatsbduojing']],
             wechat_sb_lvbu: ['male', 'qun', 5, ['sbwushuang', 'wechatsbliyu']],
             wechat_sb_sp_zhugeliang: ['male', 'shu', 3, ['wechatsbhuoji', 'wechatsbkanpo'], ['name:诸葛|亮', 'clan:琅琊诸葛氏']],
@@ -315,6 +315,7 @@ const packs = function () {
             wechat_zhi_jiangwei: ['male', 'shu', 4, ['wechatruping', 'wechatjueyi']],
             wechat_zhi_xiahouhui: ['female', 'wei', 3, ['wechatjieqing', 'wechatxhhxiangzhi', 'wechatzheyuan'], ['name:夏侯|徽']],
             wechat_zhi_sunliang: ['male', 'wu', 3, ['wechatdaizhi', 'wechatzhuidang']],
+            wechat_zhi_liushan: ['male', 'shu', 3, ['wechattuzhi', 'wechatshiyu']],
             //花系列
             wechat_hua_zhenji: ['female', 'wei', 3, ['wechatyishuang', 'wechatsanzui', 'wechatfuyu'], ['name:甄|宓']],
             //限时武将
@@ -13204,7 +13205,7 @@ const packs = function () {
                 async cost(event, trigger, player) {
                     const result = await player.bilibili_chooseTargetControl({
                         prompt: get.prompt2(event.skill),
-                        filterTarget: lib.filter.noeMe,
+                        filterTarget: lib.filter.notMe,
                         controls: ['回收装备', '获得杀', '背水！'],
                         filterControl(control, player, event) {
                             if (!ui.selected.targets[0]) return false;
@@ -15897,6 +15898,7 @@ const packs = function () {
             wechatweiqi: {
                 audio: 'ext:活动武将/audio/skill:2',
                 yizhiSkill: true,
+                categories: () => ['移志技'],
                 init(player, skill) {
                     player.addTip(skill, `${get.translation(skill)} ${(player.countMark(skill) % 2) ? '今' : '昔'}`);
                 },
@@ -16181,6 +16183,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:2',
                 audioname: ['wechat_zhi_caocao_shadow'],
                 yizhiSkill: true,
+                categories: () => ['移志技'],
                 init(player, skill) {
                     player.addTip(skill, `${get.translation(skill)} ${(player.countMark(skill) % 2) ? '今' : '昔'}`);
                 },
@@ -18638,19 +18641,51 @@ const packs = function () {
                 },
             },
             //谋于禁
+            wechatsbxiayuan: {
+                audio: 'sbxiayuan',
+                trigger: { global: 'damageEnd' },
+                round: 1,
+                filter(event, player) {
+                    return event.player !== player && event.hujia && !event.player.hujia && event.player.isIn() && player.countCards('he') > 1;
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseToDiscard({
+                        selectCard: 2,
+                        position: 'he',
+                        prompt: get.prompt(event.skill, trigger.player),
+                        prompt2: `弃置两张牌，令其获得${get.cnNumber(trigger.hujia)}点护甲`,
+                        chooseonly: true,
+                        allowChooseAll: true,
+                        ai: card => (_status.event.goon ? 5 - get.value(card) : 0),
+                    }).set('goon', get.attitude(player, trigger.player) > 0).forResult();
+                },
+                logTarget: 'player',
+                async content(event, trigger, player) {
+                    player.discard({ cards: event.cards });
+                    const target = trigger.player;
+                    await target.changeHujia(trigger.hujia, null, true);
+                    await game.delayx();
+                },
+                ai: { expose: 0.2 },
+            },
             wechatsbjieyue: {
                 audio: 'sbjieyue',
-                inherit: 'sbjieyue',
-                async content(event, trigger, player) {
-                    const result = await player.chooseTarget(get.prompt2(event.name), lib.filter.notMe).set("ai", target => {
+                trigger: { player: 'phaseJieshuBegin' },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseTarget(get.prompt2(event.skill), lib.filter.notMe).set('ai', target => {
                         return get.attitude(_status.event.player, target) / Math.sqrt(Math.min(1, target.hp + target.hujia));
                     }).forResult();
-                    if (result?.bool && result.targets?.length) {
-                        const target = result.targets[0];
-                        player.logSkill(event.name, target);
-                        await target.changeHujia(1, null, true);
-                        await target.draw();
-                    }
+                },
+                async content(event, trigger, player) {
+                    const target = event.targets[0];
+                    player.logSkill(event.name, target);
+                    await target.changeHujia(1, null, true);
+                    await target.draw(2);
+                    await target.chooseToGive('he', player, true);
+                },
+                ai: {
+                    threaten: 2.7,
+                    expose: 0.2,
                 },
             },
             //谋吕蒙
@@ -20253,6 +20288,7 @@ const packs = function () {
             //志刘表
             wechatguanji: {
                 yizhiSkill: true,
+                categories: () => ['移志技'],
                 init(player, skill) {
                     player.addTip(skill, `${get.translation(skill)} ${(player.countMark(skill) % 2) ? '今' : '昔'}`);
                 },
@@ -23796,6 +23832,7 @@ const packs = function () {
             wechatzheyuan: {
                 audio: 'ext:活动武将/audio/skill:2',
                 yizhiSkill: true,
+                categories: () => ['移志技'],
                 init(player, skill) {
                     player.addTip(skill, `${get.translation(skill)} ${(player.countMark(skill) % 2) ? '今' : '昔'}`);
                 },
@@ -23860,7 +23897,7 @@ const packs = function () {
                         filter(event, player) {
                             const currentPhase = _status.currentPhase;
                             const storage = player.getStorage('wechatxhhxiangzhi_effect');
-                            return currentPhase?.isIn() && storage.includes(currentPhase);
+                            return currentPhase?.isIn() && storage.includes(currentPhase) && !game.getAllGlobalHistory('everything', evt => evt.name == 'changeZhuanhuanji' && evt.skill == 'wechatzheyuan' && evt.player == player).length;
                         },
                         async content(event, trigger, player) {
                             player.changeZhuanhuanji('wechatzheyuan');
@@ -26274,6 +26311,180 @@ const packs = function () {
                     }
                 }
             },
+            // 志刘禅
+            wechattuzhi: {
+                audio: 'ext:活动武将/audio/skill:2',
+                yizhiSkill: true,
+                categories: () => ['移志技'],
+                init(player, skill) {
+                    player.addTip(skill, `${get.translation(skill)} ${(player.countMark(skill) % 2) ? '今' : '昔'}`);
+                },
+                onremove(player, skill) {
+                    player.removeTip(skill);
+                },
+                zhuanhuanji(player, skill) {
+                    player.addMark(skill, 1, false);
+                    get.info(skill).init(player, skill);
+                },
+                zhuanhuanji2: false,
+                mark: true,
+                marktext: '图',
+                intro: {
+                    content(storage, player) {
+                        const bool = (storage || 0) % 2;
+                        return `<li>当前志向：${bool ? '今' : '昔'}<br><li>回合结束后，你${player.storage.wechattuzhi_self ? '' : '令一名其他角色'}执行一个${bool ? '没有出牌阶段的回合' : '仅出弃牌阶段的回合'}。`;
+                    },
+                    markcount: (storage, player) => (storage || 0) % 2 ? '今' : '昔',
+                },
+                trigger: { player: 'phaseAfter' },
+                filter(event, player) {
+                    return !player.storage.wechattuzhi_self || game.hasPlayer(current => current != player);
+                },
+                round: 1,
+                forced: true,
+                direct: true,
+                async content(event, trigger, player) {
+                    const bool = player.storage.wechattuzhi_self;
+                    let result;
+                    if (bool) result = { bool: true, targets: [player] }
+                    else if (game.hasPlayer(current => current != player)) result = await player.chooseTarget('请选择【图治】的目标', lib.translate.wechattuzhi_info, true, lib.filter.notMe).set('ai', target => {
+                        const player = get.player();
+                        return get.attitude(player, target);
+                    }).forResult();
+                    if (result?.bool) {
+                        const target = result.targets[0];
+                        player.logSkill(event.name, target);
+                        const phaseList = player.storage.wechattuzhi_self ? lib.phaseName.slice().remove('phaseUse') : ['phaseUse'];
+                        const next = target.insertPhase(event.name).set('phaseList', phaseList);
+                        player.addSkill(event.name + '_yizhi');
+                        player.markAuto(event.name + '_yizhi', [next]);
+                    }
+                },
+                subSkill: {
+                    yizhi: {
+                        charlotte: true,
+                        onremove: true,
+                        trigger: { global: 'phaseEnd' },
+                        filter(event, player) {
+                            return event.skill == 'wechattuzhi' && player.getStorage('wechattuzhi_yizhi').includes(event);
+                        },
+                        forced: true,
+                        popup: false,
+                        content(event, trigger, player) {
+                            player.unmarkAuto(event.name, [trigger]);
+                            if (!player.getStorage(event.name).length) player.removeSkill(event.name);
+                            const target = trigger.player;
+                            if (!target.hasHistory('sourceDamage', evt => evt.player != target)) {
+                                if (!game.getAllGlobalHistory('everything', evt => evt.name == 'changeZhuanhuanji' && evt.skill == 'wechattuzhi' && evt.player == player).length) player.changeZhuanhuanji('wechattuzhi');
+                                if (!player.storage.wechattuzhi_self) {
+                                    game.log(player, '修改了', '#g【图治】');
+                                    player.storage.wechattuzhi_self = true;
+                                }
+
+                            }
+                        }
+                    }
+                }
+            },
+            wechatshiyu: {
+                audio: 'ext:活动武将/audio/skill:2',
+                trigger: { player: 'phaseDiscardBegin' },
+                filter(event, player) {
+                    return player.countHistory('useCard') < player.getHp() && player.hasCards('h');
+                },
+                async cost(event, trigger, player) {
+                    event.result = await player.chooseCardTarget({
+                        prompt: get.prompt2(event.skill),
+                        position: 'h',
+                        filterCard: lib.filter.cardDiscardable,
+                        filterTarget: true,
+                        ai1(card) {
+                            return 6.5 - get.value(card);
+                        },
+                        ai2(target) {
+                            const player = get.player();
+                            return get.attitude(player, target);
+                        },
+                    }).forResult();
+                },
+                async content(event, trigger, player) {
+                    await player.discard(event.cards);
+                    const target = event.targets[0];
+                    target.addSkill(event.name + '_xiangle');
+                    target.addMark(event.name + '_xiangle', 1);
+                },
+                derivation: 'xiangle',
+                subSkill: {
+                    xiangle: {
+                        charlotte: true,
+                        onremove: true,
+                        marktext: '享',
+                        intro: {
+                            mame: '享乐',
+                            mame2: '享乐',
+                            content: 'mark',
+                        },
+                        audio: 'xiangle',
+                        trigger: { target: 'useCardToTargeted' },
+                        forced: true,
+                        filter(event, player) {
+                            return event.card.name == 'sha';
+                        },
+                        async content(event, trigger, player) {
+                            player.addTempSkill('wechatshiyu_remove');
+                            player.markAuto('wechatshiyu_remove', [trigger.getParent()]);
+                            const eff = get.effect(player, trigger.card, trigger.player, trigger.player);
+                            const result = await trigger.player.chooseToDiscard('享乐：弃置一张基本牌，否则' + get.translation(trigger.card) + '对' + get.translation(player) + '无效', card => {
+                                return get.type(card) == 'basic';
+                            }).set('ai', card => {
+                                if (_status.event.eff > 0) return 10 - get.value(card);
+                                return 0;
+                            }).set('eff', eff).forResult();
+                            if (!result?.bool) trigger.getParent().excluded.add(player);
+                        },
+                        ai: {
+                            effect: {
+                                target(card, player, target, current) {
+                                    if (card.name == 'sha' && get.attitude(player, target) < 0) {
+                                        if (_status.event.name == 'wechatshiyu_xiangle') return;
+                                        if (get.attitude(player, target) > 0 && current < 0) return 'zerotarget';
+                                        const bs = player.getCards('h', { type: 'basic' });
+                                        bs.remove(card);
+                                        if (card.cards) bs.removeArray(card.cards);
+                                        else bs.removeArray(ui.selected.cards);
+                                        if (!bs.length) return 'zerotarget';
+                                        if (player.hasSkill('jiu') || player.hasSkill('tianxianjiu')) return;
+                                        if (bs.length <= 2) {
+                                            for (let i2 = 0; i2 < bs.length; i2++) {
+                                                if (get.value(bs[i2]) < 7) return [1, 0, 1, -0.5];
+                                            }
+                                            return [1, 0, 0.3, 0];
+                                        }
+                                        return [1, 0, 1, -0.5];
+                                    }
+                                },
+                            },
+                        }
+                    },
+                    remove: {
+                        charlotte: true,
+                        onremove: true,
+                        trigger: { global: 'useCardAfter' },
+                        filter(event, player) {
+                            return player.getStorage('wechatshiyu_remove').includes(event) && player.hasMark('wechatshiyu_xiangle');
+                        },
+                        forced: true,
+                        popup: false,
+                        async content(event, trigger, player) {
+                            player.unmarkAuto(event.name, [trigger]);
+                            if (!player.getStorage(event.name).length) player.removeSkill(event.name);
+                            const xiangle = 'wechatshiyu_xiangle';
+                            player.removeMark(xiangle, 1);
+                            if (!player.hasMark(xiangle)) player.removeSkill(xiangle);
+                        }
+                    }
+                }
+            },
         },
         dynamicTranslate: {
             wechatxiangzhi(player) {
@@ -26478,6 +26689,14 @@ const packs = function () {
                 else yang = `<span class='firetext'>${yang}</span>`;
                 let start = '转换技，一名角色受到火焰伤害时，你可以防止此伤害并令其：', end = '。';
                 return `${start}阳：${yang}；阴：${yin}${end}`;
+            },
+            wechattuzhi(player, skill) {
+                const storage = player.storage[skill];
+                let xi = '仅出弃牌阶段的回合', jin = '没有出牌阶段的回合';
+                if ((storage || 0) % 2) jin = `<span class='bluetext'>${jin}</span>`;
+                else xi = `<span class='firetext'>${xi}</span>`;
+                let start = `${get.poptip('rule_yizhiSkill')}，锁定技。每轮限一次，回合结束后，你${player.storage.wechattuzhi_self ? '' : '令一名角色'}执行一个：`, end = `若其于未于此回合对另一名其他角色造成过伤害，你将此技能目标改为自己，然后${get.poptip('rule_yizhi')}。`;
+                return `${start}昔：${xi}；今：${jin}${end}`;
             },
         },
         translate: {
@@ -27436,8 +27655,10 @@ const packs = function () {
             wechatqishi: '启事',
             wechatqishi_info: '你的回合内，当你的手牌首次因弃置进入弃牌堆后，你回复1点体力。若这些牌中存在非装备牌，你可以视为使用一张无距离和次数限制的同类型的非延时锦囊牌。',
             wechat_sb_yujin: '小程序谋于禁',
+            wechatsbxiayuan: '狭援',
+            wechatsbxiayuan_info: '每轮限一次。其他角色受到伤害后，若其因此伤害失去所有护甲，则你可弃置两张牌，令其获得其本次伤害失去的所有护甲。',
             wechatsbjieyue: '节钺',
-            wechatsbjieyue_info: '结束阶段，你可以令一名其他角色获得1点护甲，然后其摸一张牌。',
+            wechatsbjieyue_info: '结束阶段，你可以令一名其他角色获得1点护甲，然后其摸两张牌并交给你一张牌。',
             wechat_sb_lvmeng: '小程序谋吕蒙',
             wechatsbkeji: '克己',
             wechatsbkeji_info: '出牌阶段限一次，你可以弃置一张手牌并获得1点护甲，或失去1点体力并获得2点护甲；你的手牌上限+X（X为你的护甲数）；若你不处于濒死状态，你不能使用【桃】。',
@@ -27732,6 +27953,11 @@ const packs = function () {
             wechatfuyao_info: `①你视为拥有${get.poptip('wechatdangxian')}。②每回合各限一次，一名角色使用红色【杀】时，你可以将此【杀】改为火【杀】或者【火攻】。`,
             wechatxihuo: '袭火',
             wechatxihuo_info: '转换技，一名角色受到火焰伤害时，你可以防止此伤害并令其：阳：下次受到的火焰伤害翻倍；阴：减少等量点体力上限。',
+            wechat_zhi_liushan: '志刘禅',
+            wechattuzhi: '图治',
+            wechattuzhi_info: `${get.poptip('rule_yizhiSkill')}，锁定技。每轮限一次，回合结束后，你令一名其他角色执行一个：昔：仅出弃牌阶段的回合；今：没有出牌阶段的回合。若其于未于此回合对另一名其他角色造成过伤害，你将此技能目标改为自己，然后${get.poptip('rule_yizhi')}。`,
+            wechatshiyu: '饰愚',
+            wechatshiyu_info: '弃牌阶段开始时，若你本回合使用牌数小于你的体力值，你可以弃置一张手牌并一名角色获得1枚“享乐”标记并获得以下效果：当拥有“享乐”标记的角色成为一名角色使用【杀】的目标后，使用者需弃置一张基本牌，否则此【杀】对其无效。此【杀】结算结束后，其移去“享乐”标记。',
 
             // ----------------------- 台词部分 ----------------------- //
             '#ext:活动武将/audio/skill/wechatzhongxin1': '苍生之愿，即贫道所愿也。',
