@@ -5026,15 +5026,16 @@ const packs = function () {
                 },
                 async cost(event, trigger, player) {
                     var target = trigger.player;
-                    event.result = await player.chooseToDiscard(get.prompt2('minixiayuan', target), 'he', [1, 2]).set('allowChooseAll', true).set('ai', card => {
+                    event.result = await player.chooseToDiscard(get.prompt2('minixiayuan', target), 'he', [1, 2]).set('allowChooseAll', true).set('chooseonly', true).set('ai', card => {
                         var player = _status.event.player, target = _status.event.target;
                         if (get.attitude(player, target) <= 0) return 0;
                         return 7 - get.value(card);
-                    }).set('target', target).set('logSkill', ['minixiayuan', target]).forResult();
+                    }).set('target', target).forResult();
                 },
-                popup: false,
+                logTarget: 'player',
                 async content(event, trigger, player) {
                     player.addTempSkill('minixiayuan_used', 'roundStart');
+                    await player.discard(event.cards);
                     trigger.player.recover(event.cards.length);
                 },
                 subSkill: { used: { charlotte: true } },

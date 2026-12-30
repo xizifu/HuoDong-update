@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/30 22:40:43",
-    "head": "b863f43682fbf1ad634f191e285a32c6431b7b9f",
+    "generatedAt": "2026/12/30 22:48:43",
+    "head": "218f3d99bc9c43a6f23ed5a0a5a6d93d4a14cb33",
     "commits": [
         {
-            "hash": "b863f43682fbf1ad634f191e285a32c6431b7b9f",
+            "hash": "218f3d99bc9c43a6f23ed5a0a5a6d93d4a14cb33",
+            "parents": [
+                "ea97ea5cb71348cf57e92494d740ca1871446a2f"
+            ],
+            "date": "2026-12-30T22:48:40+08:00",
+            "title": "谋于禁【狭援】fix",
+            "body": "",
+            "lastEditTime": "2026/12/30 22:48:41"
+        },
+        {
+            "hash": "ea97ea5cb71348cf57e92494d740ca1871446a2f",
             "parents": [
                 "6dfacf88eebd1464573888f40ab2afb896cab8f0"
             ],
-            "date": "2026-12-30T22:40:40+08:00",
+            "date": "2026-12-30T22:40:44+08:00",
             "title": "志法正",
             "body": "",
-            "lastEditTime": "2026/12/30 22:40:40"
+            "lastEditTime": "2026/12/30 22:40:43"
         },
         {
             "hash": "6dfacf88eebd1464573888f40ab2afb896cab8f0",
@@ -2004,16 +2014,6 @@
             ],
             "date": "2026-09-08T00:54:18+08:00",
             "title": "fix: 对齐奔袭选项并隔离技能状态",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-            "lastEditTime": "2026/09/07 18:27:29"
-        },
-        {
-            "hash": "cf06708ed2e345b2bae51490f7c8fc3a71bbdc85",
-            "parents": [
-                "8a0934ac908cc2849e89948d52874dc0a4212f97"
-            ],
-            "date": "2026-09-08T00:31:00+08:00",
-            "title": "fix: 提前结算奔袭本次用牌距离减免",
             "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
             "lastEditTime": "2026/09/07 18:27:29"
         }

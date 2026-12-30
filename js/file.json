@@ -9922,7 +9922,7 @@
         },
         {
             "path": "js/commit.json",
-            "size": 83125
+            "size": 83030
         },
         {
             "path": "js/config.js",
@@ -9954,7 +9954,7 @@
         },
         {
             "path": "js/precontent/MiNikill.js",
-            "size": 4198220
+            "size": 4198266
         },
         {
             "path": "js/precontent/MiNikill_sight.js",
@@ -9962,7 +9962,7 @@
         },
         {
             "path": "js/precontent/WeChatkill.js",
-            "size": 1719925
+            "size": 1719931
         },
         {
             "path": "js/precontent/WeChatkill_sight.js",

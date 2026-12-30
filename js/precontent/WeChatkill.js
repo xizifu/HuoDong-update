@@ -18662,7 +18662,7 @@ const packs = function () {
                 },
                 logTarget: 'player',
                 async content(event, trigger, player) {
-                    player.discard({ cards: event.cards });
+                    await player.discard({ cards: event.cards });
                     const target = trigger.player;
                     await target.changeHujia(trigger.hujia, null, true);
                     await game.delayx();
