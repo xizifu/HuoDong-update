@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/30 22:48:43",
-    "head": "218f3d99bc9c43a6f23ed5a0a5a6d93d4a14cb33",
+    "generatedAt": "2026/12/30 22:52:45",
+    "head": "46e13f1ae5d6622a8b08d81f3d17d5edf5dca85c",
     "commits": [
         {
-            "hash": "218f3d99bc9c43a6f23ed5a0a5a6d93d4a14cb33",
+            "hash": "46e13f1ae5d6622a8b08d81f3d17d5edf5dca85c",
+            "parents": [
+                "ce5fab19aa3c0c5dd22b885ce88e77a69142eecc"
+            ],
+            "date": "2026-12-30T22:52:42+08:00",
+            "title": "小程序谋于禁【节钺】fix",
+            "body": "",
+            "lastEditTime": "2026/12/30 22:52:42"
+        },
+        {
+            "hash": "ce5fab19aa3c0c5dd22b885ce88e77a69142eecc",
             "parents": [
                 "ea97ea5cb71348cf57e92494d740ca1871446a2f"
             ],
-            "date": "2026-12-30T22:48:40+08:00",
+            "date": "2026-12-30T22:48:45+08:00",
             "title": "谋于禁【狭援】fix",
             "body": "",
-            "lastEditTime": "2026/12/30 22:48:41"
+            "lastEditTime": "2026/12/30 22:48:43"
         },
         {
             "hash": "ea97ea5cb71348cf57e92494d740ca1871446a2f",
@@ -2005,16 +2015,6 @@
             "date": "2026-09-08T10:43:26+08:00",
             "title": "修复界公孙渊怀异",
             "body": "按官方实现修复界公孙渊怀异",
-            "lastEditTime": "2026/09/07 18:27:29"
-        },
-        {
-            "hash": "1dff57f79af4032e922a6451e96ef99b0497edce",
-            "parents": [
-                "cf06708ed2e345b2bae51490f7c8fc3a71bbdc85"
-            ],
-            "date": "2026-09-08T00:54:18+08:00",
-            "title": "fix: 对齐奔袭选项并隔离技能状态",
-            "body": "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
             "lastEditTime": "2026/09/07 18:27:29"
         }
     ]

@@ -18679,7 +18679,6 @@ const packs = function () {
                 },
                 async content(event, trigger, player) {
                     const target = event.targets[0];
-                    player.logSkill(event.name, target);
                     await target.changeHujia(1, null, true);
                     await target.draw(2);
                     await target.chooseToGive('he', player, true);
