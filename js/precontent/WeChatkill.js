@@ -16951,7 +16951,7 @@ const packs = function () {
                     const colors = trigger.getl(target).hs.map(card => get.color(card)).toUniqued();
                     if (colors.some(color => {
                         return game.hasPlayer(current => game.hasPlayer(currentx => Object.keys(current.storage).some(skill => skill.startsWith(`wechatluntian_${currentx.playerid}_${color}`))))
-                    })) await player.draw(2);
+                    })) await player.draw();
                 },
             },
             wechatluntian: {
@@ -24590,7 +24590,7 @@ const packs = function () {
             // 极司马昭
             wechatzhaowei: {
                 getNum(player) {
-                    let num = 0;
+                    let num = 1;
                     const item = player.getStorage('wechatdengji_effect', new Map()).get('zhaowei');
                     if (typeof item == 'number') num += item;
                     return num;
@@ -24667,7 +24667,7 @@ const packs = function () {
                 audio: 'ext:活动武将/audio/skill:2',
                 trigger: {
                     player: ['useCardAfter', 'achieveDengji', 'removeDengjiItem'],
-                    source: 'dying',
+                    global: 'dying',
                 },
                 filter(event, player, name) {
                     const list = ['handcard', 'recover', 'zhaowei', 'damage'];
@@ -24689,7 +24689,7 @@ const packs = function () {
                     if (name == 'achieveDengji') return [...storage1].some(([type, value]) => !value.achieved);
                     if (player === event.player) return false;
                     return game.getAllGlobalHistory('everything', evt => {
-                        return evt.name === 'dying' && evt.source === player && evt.player !== player;
+                        return evt.name === 'dying' && evt.player !== player;
                     }).indexOf(event) == 0;
                 },
                 forced: true,
@@ -24962,9 +24962,25 @@ const packs = function () {
                     }
                     if (result?.targets?.length) {
                         await player.give(hs, result.targets[0]);
+                        const gain = [];
+                        const suits = lib.suit.slice().filter(suit => !player.hasCards('h', card => get.suit(card) == suit));
+                        while (suits.length) {
+                            const suit = suits.shift();
+                            const card = get.cardPile(card => get.suit(card) == suit);
+                            if (card) gain.add(card)
+                        }
+                        if (gain.length) await player.gain(gain, 'draw');
                         if (hs.length == cards.length) await player.draw(cards.length);
                     } else if (!result?.bool || result?.cards?.length) {
                         const result = await player.modedDiscard(hs).forResult();
+                        const gain = [];
+                        const suits = lib.suit.slice().filter(suit => !player.hasCards('h', card => get.suit(card) == suit));
+                        while (suits.length) {
+                            const suit = suits.shift();
+                            const card = get.cardPile(card => get.suit(card) == suit);
+                            if (card) gain.add(card)
+                        }
+                        if (gain.length) await player.gain(gain, 'draw');
                         if (result?.cards?.length == cards.length) await player.draw(cards.length);
                     }
                 },
@@ -24987,7 +25003,7 @@ const packs = function () {
                 enable: 'phaseUse',
                 filter(event, player) {
                     const storage = player.getStorage('wechatzhaoshi_used');
-                    const bool1 = !storage.includes('give') && game.hasPlayer(current => current != player) && player.hasCards('h');
+                    const bool1 = !storage.includes('give') /* && game.hasPlayer(current => current != player) && player.hasCards('h') */;
                     const bool2 = !storage.includes('gain') && game.hasPlayer(current => game.hasPlayer(currentx => currentx != current && currentx.hasCards('h')));
                     return bool1 || bool2;
                 },
@@ -24997,7 +25013,7 @@ const packs = function () {
                             `肇势：你可以选择一项`,
                             [
                                 [
-                                    ['give', '交给一名其他角色一张手牌'],
+                                    ['give', '摸两张牌并交给一名其他角色一张手牌'],
                                     ['gain', '令一名角色获得另一名角色一张手牌']
                                 ],
                                 'textbutton'
@@ -25010,7 +25026,7 @@ const packs = function () {
                     filter(button, player) {
                         const link = button.link;
                         if (player.getStorage('wechatzhaoshi_used').includes(link)) return false;
-                        if (button.link === 'give') return game.hasPlayer(current => current != player) && player.hasCards('h');
+                        if (button.link === 'give') return true/* game.hasPlayer(current => current != player) && player.hasCards('h') */;
                         return game.hasPlayer(current => game.hasPlayer(currentx => currentx != current && currentx.hasCards('h')));
                     },
                     check(button) {
@@ -25043,34 +25059,44 @@ const packs = function () {
                     backup: {},
                     give: {
                         audio: 'wechatzhaoshi',
-                        filterCard: true,
-                        position: 'h',
-                        filterTarget: lib.filter.notMe,
-                        discard: false,
-                        lose: false,
-                        delay: false,
+                        filterCard: () => false,
+                        selectCard: -1,
                         prompt() {
-                            return `你可以交给一名其他角色一张手牌，若此牌为其手牌中点数最大的牌，则其可以将此牌当【杀】使用。`;
+                            return `你可以摸两张牌并交给一名其他角色一张手牌，若此牌为其手牌中点数最大的牌，则其可以将此牌当【杀】使用。`;
                         },
-                        ai1(card) {
-                            return 6.5 - get.value(card);
-                        },
-                        ai2(target) {
-                            const player = get.player();
-                            return get.attitude(player, target);
-                        },
+                        manualConfirm: true,
                         async content(event, trigger, player) {
                             player.addTempSkill('wechatzhaoshi_used', 'phaseUseAfter');
                             player.markAuto('wechatzhaoshi_used', ['give']);
-                            const { cards, target } = event;
-                            await player.give(cards, target);
-                            const min = Math.min(...[target.getCards('h').map(card => get.number(card))]);
-                            if (get.number(cards[0]) == min && target.getCards('h').includes(cards[0])) {
-                                target.addGaintag(cards, 'wechatzhaoshi');
-                                target.addSkill('wechatzhaoshi_sha');
+                            await player.draw(2);
+                            if (!player.hasCards('h') || !game.hasPlayer(current => current != player)) return;
+                            const result = await player.chooseCardTarget({
+                                prompt: '肇势：交给一名其他角色一张手牌，若此牌为其手牌中点数最大的牌，则其可以将此牌当【杀】使用。',
+                                forced: true,
+                                position: 'h',
+                                filterCard: true,
+                                filterTarget: lib.filter.notMe,
+                                ai1(card) {
+                                    const player = get.player();
+                                    if (game.hasPlayer(current => current != player && get.attitude(player, current) > 0)) return get.number(card) * get.value(card) * 0.5;
+                                    return 6.5 - get.value(card);
+                                },
+                                ai2(target) {
+                                    const player = get.player();
+                                    return get.attitude(player, target);
+                                },
+                            }).forResult();
+                            if (result?.cards?.length && result.targets?.length) {
+                                const { cards, targets: [target] } = result;
+                                await player.give(cards, target);
+                                const max = Math.max(...target.getCards('h').map(card => get.number(card)));
+                                if (get.number(cards[0]) == max && target.getCards('h').includes(cards[0])) {
+                                    target.addGaintag(cards, 'wechatzhaoshi');
+                                    target.addSkill('wechatzhaoshi_sha');
+                                }
                             }
                         },
-                        ai: { result: { target: 1 } },
+                        ai: { result: { player: 1 } },
                     },
                     gain: {
                         audio: 'wechatzhaoshi',
@@ -25082,7 +25108,7 @@ const packs = function () {
                         multitarget: true,
                         targetprompt: ['拿牌', '被拿牌'],
                         prompt() {
-                            return `你可以令一名角色获得另一名角色一张手牌，若此牌为其后者手牌中点数最大的牌，则前者可以将此牌当【杀】使用。`;
+                            return `你可以令一名角色获得另一名角色一张手牌，若此牌为其前者手牌中点数最大的牌，则前者可以将此牌当【杀】使用。`;
                         },
                         ai1: (card) => 1,
                         ai2(target) {
@@ -25097,8 +25123,8 @@ const packs = function () {
                             const result = await target1.gainPlayerCard(target2, 'h', true).forResult();
                             if (result?.bool) {
                                 const card = result.cards[0];
-                                const min = Math.min(...[target2.getCards('h').concat([card]).map(card => get.number(card))]);
-                                if (get.number(card) == min && target1.getCards('h').includes(card)) {
+                                const max = Math.max(...target1.getCards('h').map(card => get.number(card)));
+                                if (get.number(card) == max && target1.getCards('h').includes(card)) {
                                     target1.addGaintag(card, 'wechatzhaoshi');
                                     target1.addSkill('wechatzhaoshi_sha');
                                 }
@@ -25139,9 +25165,7 @@ const packs = function () {
                 async content(event, trigger, player) {
                     const target = event.targets[0];
                     if (!target.hasCards('h')) return;
-                    let result = await player.choosePlayerCard(target, 'h', 'visible', [0, 1], true, '绝裾：你可以分配其中至多一张红色牌').set('filterButton', button => {
-                        return get.color(button.link) == 'red';
-                    }).set('ai', button => {
+                    let result = await player.choosePlayerCard(target, 'h', 'visible', [0, 1], true, '绝裾：你可以分配其中至多一张牌').set('ai', button => {
                         const player = get.player();
                         const card = button.link;
                         if (['tao', 'jiu'].includes(card.name)) return 10;
@@ -26934,7 +26958,7 @@ const packs = function () {
                     ping = `<br><span class='firetext'>${ping}</span>`;
                     ze = `<br>${ze}</span>`;
                 }
-                let start = `${get.poptip('rule_yunlvSkill')}。每回合限一次，当你失去手牌中或装备区中的非锦囊牌，你可以：`, end = '<br>转韵：你使用一张锦囊牌结算结束后（每回合每种花色限一次）。';
+                let start = `${get.poptip('rule_yunlvSkill')}。每回合限一次，当你失去手牌中或装备区中的非锦囊牌后，你可以：`, end = '<br>转韵：你使用一张锦囊牌结算结束后（每回合每种花色限一次）。';
                 return `${start}${ping}；${ze}${end}`;
             },
             wechatxihuo(player, skill) {
@@ -27868,7 +27892,7 @@ const packs = function () {
             wechatcipi_info: '每回合限一次，当你摸牌阶段外获得牌或者使用【酒】时，你可以将获得的牌置入弃牌堆或者令此牌无效，然后令一名其他角色摸两张牌。',
             wechat_zhiyin_qinmi: '极秦宓',
             wechatgaogai: '高概',
-            wechatgaogai_info: `锁定技。你的回合内内限两次，同阵营角色失去一种颜色的所有手牌后，你令其将手牌摸至X（X为你的体力上限），然后若场上有角色拥有与其中一种颜色的“天”标记，你摸两张牌。`,
+            wechatgaogai_info: `锁定技。你的回合内内限两次，同阵营角色失去一种颜色的所有手牌后，你令其将手牌摸至X（X为你的体力上限），然后若场上有角色拥有与其中一种颜色的“天”标记，你摸一张牌。`,
             wechatluntian: '论天',
             wechatluntian_info: '①摸牌阶段结束时，你可以与至多四名其他角色各弃置一张牌，然后你判定。因此弃置与判定结果颜色相同的牌角色获得与此牌颜色的“天”标记直到你的下回合开始。②拥有“天”标记的角色只能使用与其“天”标记相同颜色的【杀】或虚拟【杀】，且其使用与其“天”标记相同颜色【杀】不可被响应。',
             wechatjuejian: '决谏',
@@ -28169,19 +28193,19 @@ const packs = function () {
             wechatsidai_info: '限定技。出牌阶段，你可以将手牌区内的所有基本牌当做任意【杀】使用（无距离和次数限制）。若此牌对应的实体牌中：包含【闪】，则此牌不可被响应；包含【桃】，则当目标角色受到此牌的伤害后，其减1点体力上限；包含【酒】，则当目标角色受到此牌的伤害时，此伤害×2。',
             wechat_zhiyin_simazhao: '极司马昭',
             wechatzhaowei: '昭威',
-            wechatzhaowei_info: `出牌阶段限一次，你可以令攻击范围内所有角色交给你零至一张牌，然后若存活角色中交给你牌的角色数不大于剩余存活角色数，你令${get.poptip('wechatdengji')}中未达成的一项条件视为已达成。`,
+            wechatzhaowei_info: `出牌阶段限一次，你可以令攻击范围内所有角色交给你一至两张牌，然后若存活角色中交给你牌的角色数不大于剩余存活角色数，你令${get.poptip('wechatdengji')}中未达成的一项条件视为已达成。`,
             wechatdengji: '登极',
-            wechatdengji_info: `锁定技。①当你首次达成以下一项条件时：1.当你使用两种颜色的牌后；2.当你使用三种类型的牌后；3.当你使用四种花色的牌后；4.当你使用五种牌名字数的牌后，你令你以下一项数值+1并移除对应项：1.手牌上限；2.每回合首次回复体力的回复值；3.${get.poptip('wechatzhaowei')}交给牌数上下限；4.每回合首次造成伤害的伤害值。②当你首次令一名其他角色进入濒死状态后，你移除〖登极①〗的一项且你此后因〖登极①〗获得的数值翻倍。③当你移除〖登极①〗的所有项时，你获得${get.poptip('xinfu_zhaoxin')}。`,
+            wechatdengji_info: `锁定技。①当你首次达成以下一项条件时：1.当你使用两种颜色的牌后；2.当你使用三种类型的牌后；3.当你使用四种花色的牌后；4.当你使用五种牌名字数的牌后，你令你以下一项数值+1并移除对应项：1.手牌上限；2.每回合首次回复体力的回复值；3.${get.poptip('wechatzhaowei')}交给牌数上下限；4.每回合首次造成伤害的伤害值。②首次有其他角色进入濒死状态时，你移除〖登极①〗的一项且你此后因〖登极①〗获得的数值翻倍。③当你移除〖登极①〗的所有项时，你获得${get.poptip('xinfu_zhaoxin')}。`,
             wechat_zhiyin_wangyuanji: '极王元姬',
             wechatshuwen: '淑问',
-            wechatshuwen_info: `${get.poptip('rule_yunlvSkill')}。每回合限一次，当你失去手牌中或装备区中的非锦囊牌，你可以：<br>平：获得两张手牌中未拥有花色的牌；<br>仄：令一名其他角色交给你一张牌。<br>转韵：你使用一张锦囊牌结算结束后（每回合每种花色限一次）。`,
+            wechatshuwen_info: `${get.poptip('rule_yunlvSkill')}。每回合限一次，当你失去手牌中或装备区中的非锦囊牌后，你可以：<br>平：获得两张手牌中未拥有花色的牌；<br>仄：令一名其他角色交给你一张牌。<br>转韵：你使用一张锦囊牌结算结束后（每回合每种花色限一次）。`,
             wechatsujian: '素简',
-            wechatsujian_info: '出牌阶段限一次，你可以保留手牌每个花色各一张，然后将其余牌弃置或交给一名角色。若此次因此弃置的牌数或交出的牌数与保留的花色数相同，则你摸X张牌（X为你保留的花色数）。',
+            wechatsujian_info: '出牌阶段限一次，你可以保留手牌每个花色各一张，然后将其余牌弃置或交给一名角色并将手牌补至每个花色各一张。若此次因此弃置的牌数或交出的牌数与保留的花色数相同，则你摸X张牌（X为你保留的花色数）。',
             wechat_zhiyin_chengong: '极陈宫',
             wechatzhaoshi: '肇势',
-            wechatzhaoshi_info: `出牌阶段各限一次，你可以：1.交给一名其他角色一张手牌，若此牌为其手牌中点数最大的牌，则其可以将此牌当【杀】使用；2.令一名角色获得另一名角色一张手牌，若此牌为其后者手牌中点数最大的牌，则前者可以将此牌当【杀】使用。`,
+            wechatzhaoshi_info: `出牌阶段各限一次，你可以：1.摸两张牌并交给一名其他角色一张手牌，若此牌为其手牌中点数最大的牌，则其可以将此牌当【杀】使用；2.令一名角色获得另一名角色一张手牌，若此牌为其前者手牌中点数最大的牌，则前者可以将此牌当【杀】使用。`,
             wechatjueju: '绝裾',
-            wechatjueju_info: '每轮限一次，当你进入濒死时，你可以观看一名其他角色的手牌并分配其中至多一张红色牌。若如此做，本回合其他角色不能对你使用【桃】。',
+            wechatjueju_info: '每轮限一次，当你进入濒死时，你可以观看一名其他角色的手牌并分配其中至多一张牌。若如此做，本回合其他角色不能对你使用【桃】。',
             wechat_hua_zhenji: '花甄姬',
             wechatyishuang: '宜霜',
             wechatyishuang_info: '结束阶段，你可以令任意名勾玉颜色与你相同的角色失去1点体力。',

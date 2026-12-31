@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/30 22:52:45",
-    "head": "46e13f1ae5d6622a8b08d81f3d17d5edf5dca85c",
+    "generatedAt": "2026/12/31 11:50:41",
+    "head": "13ef42e980d447b8f1684b66131f1e742e69f1ae",
     "commits": [
         {
-            "hash": "46e13f1ae5d6622a8b08d81f3d17d5edf5dca85c",
+            "hash": "13ef42e980d447b8f1684b66131f1e742e69f1ae",
+            "parents": [
+                "8fc686e56665e9cbe4fbbaa5fd69fe1d4cc658c1"
+            ],
+            "date": "2026-12-31T11:50:38+08:00",
+            "title": "极秦宓、极司马昭、极王元姬、极陈宫调整",
+            "body": "",
+            "lastEditTime": "2026/12/31 11:50:38"
+        },
+        {
+            "hash": "8fc686e56665e9cbe4fbbaa5fd69fe1d4cc658c1",
             "parents": [
                 "ce5fab19aa3c0c5dd22b885ce88e77a69142eecc"
             ],
-            "date": "2026-12-30T22:52:42+08:00",
+            "date": "2026-12-30T22:52:47+08:00",
             "title": "小程序谋于禁【节钺】fix",
             "body": "",
-            "lastEditTime": "2026/12/30 22:52:42"
+            "lastEditTime": "2026/12/30 22:52:45"
         },
         {
             "hash": "ce5fab19aa3c0c5dd22b885ce88e77a69142eecc",
@@ -2005,17 +2015,6 @@
             "title": "chore: update extension metadata",
             "body": "",
             "lastEditTime": "2026/09/08 10:43:39"
-        },
-        {
-            "hash": "e55e6a21c3443d3c83c4b25e4a129fda3e07cd5a",
-            "parents": [
-                "4593e7ece2e3f14d764fe6d03bba2368cc646f58",
-                "ca4a0e350afc6b824ad729ea142a44d569583a47"
-            ],
-            "date": "2026-09-08T10:43:26+08:00",
-            "title": "修复界公孙渊怀异",
-            "body": "按官方实现修复界公孙渊怀异",
-            "lastEditTime": "2026/09/07 18:27:29"
         }
     ]
 }
