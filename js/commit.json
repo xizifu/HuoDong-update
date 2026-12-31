@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/31 17:42:06",
-    "head": "2f11c8288cd44c5f53702a57ce540aa408070ac9",
+    "generatedAt": "2026/12/31 21:19:10",
+    "head": "babba8762aff8c5637677369de10625f228032f3",
     "commits": [
         {
-            "hash": "2f11c8288cd44c5f53702a57ce540aa408070ac9",
+            "hash": "babba8762aff8c5637677369de10625f228032f3",
+            "parents": [
+                "043d89dcfa6f21e4bccc8c5fc3aaa6d80380b6e6"
+            ],
+            "date": "2026-12-31T21:19:08+08:00",
+            "title": "小程序谋黄盖护甲调整",
+            "body": "",
+            "lastEditTime": "2026/12/31 21:19:08"
+        },
+        {
+            "hash": "043d89dcfa6f21e4bccc8c5fc3aaa6d80380b6e6",
             "parents": [
                 "82dd12c693e42a5dc91df58944c0bddd97e5c1dc"
             ],
-            "date": "2026-12-31T17:42:02+08:00",
+            "date": "2026-12-31T17:42:08+08:00",
             "title": "更新版本号",
             "body": "",
-            "lastEditTime": "2026/12/31 17:42:02"
+            "lastEditTime": "2026/12/31 17:42:06"
         },
         {
             "hash": "82dd12c693e42a5dc91df58944c0bddd97e5c1dc",
@@ -2003,16 +2013,6 @@
             "date": "2026-09-08T10:46:34+08:00",
             "title": "修复界廖化技能结算",
             "body": "fix: 按官方实现修复界廖化技能结算",
-            "lastEditTime": "2026/09/08 10:44:59"
-        },
-        {
-            "hash": "788418fb5200458515e275dbd88bac43fb97a956",
-            "parents": [
-                "8c307131e858c3bd42d17d4a32cfffc03b02ba4e"
-            ],
-            "date": "2026-09-08T02:45:00Z",
-            "title": "chore: update extension metadata",
-            "body": "",
             "lastEditTime": "2026/09/08 10:44:59"
         }
     ]

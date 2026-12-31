@@ -210,7 +210,7 @@ const packs = function () {
             wechat_sb_zhangfei: ['male', 'shu', 4, ['wechatpaoxiao', 'wechatxieji']],
             wechat_sb_zhurong: ['female', 'shu', 4, ['sbjuxiang', 'wechatsblieren'], ['name:null|null']],
             wechat_sb_caoren: ['male', 'wei', 4, ['wechatsbjushou', 'wechatsbjiewei']],
-            wechat_sb_huanggai: ['male', 'wu', 4, ['wechatsbkurou', 'wechatsbzhaxiang']],
+            wechat_sb_huanggai: ['male', 'wu', '4/4/1', ['wechatsbkurou', 'wechatsbzhaxiang']],
             wechat_sp_duyu: ['male', 'qun', 4, ['wechatwuku', 'minisanchen'], ['border:jin']],
             //神武将
             wechat_shen_zhugeliang: ['male', 'shen', 3, ['wechatqixing', 'wechatjifeng', 'wechattianfa'], ['shu', 'name:诸葛|亮', 'clan:琅琊诸葛氏']],
