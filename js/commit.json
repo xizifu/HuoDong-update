@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/31 11:50:41",
-    "head": "13ef42e980d447b8f1684b66131f1e742e69f1ae",
+    "generatedAt": "2026/12/31 16:27:39",
+    "head": "57b77d922f6a2e26fe8f3097bde464944aad934b",
     "commits": [
         {
-            "hash": "13ef42e980d447b8f1684b66131f1e742e69f1ae",
+            "hash": "57b77d922f6a2e26fe8f3097bde464944aad934b",
+            "parents": [
+                "d58d11b5af92519fdcb84051e38e83a2e6a3dc54"
+            ],
+            "date": "2026-12-31T16:27:32+08:00",
+            "title": "欢杀关樾【兴门】补充",
+            "body": "",
+            "lastEditTime": "2026/12/31 16:27:33"
+        },
+        {
+            "hash": "d58d11b5af92519fdcb84051e38e83a2e6a3dc54",
             "parents": [
                 "8fc686e56665e9cbe4fbbaa5fd69fe1d4cc658c1"
             ],
-            "date": "2026-12-31T11:50:38+08:00",
+            "date": "2026-12-31T11:50:43+08:00",
             "title": "极秦宓、极司马昭、极王元姬、极陈宫调整",
             "body": "",
-            "lastEditTime": "2026/12/31 11:50:38"
+            "lastEditTime": "2026/12/31 11:50:41"
         },
         {
             "hash": "8fc686e56665e9cbe4fbbaa5fd69fe1d4cc658c1",
@@ -2004,16 +2014,6 @@
             "date": "2026-09-08T10:44:45+08:00",
             "title": "修复南华老仙技能结算",
             "body": "按官方实现修复南华老仙技能结算",
-            "lastEditTime": "2026/09/08 10:43:39"
-        },
-        {
-            "hash": "67ca36380e54f3bd17f986ae7ff1f762b3368022",
-            "parents": [
-                "e55e6a21c3443d3c83c4b25e4a129fda3e07cd5a"
-            ],
-            "date": "2026-09-08T02:43:40Z",
-            "title": "chore: update extension metadata",
-            "body": "",
             "lastEditTime": "2026/09/08 10:43:39"
         }
     ]
