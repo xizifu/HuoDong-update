@@ -1,16 +1,26 @@
 {
-    "generatedAt": "2026/12/31 16:27:39",
-    "head": "57b77d922f6a2e26fe8f3097bde464944aad934b",
+    "generatedAt": "2026/12/31 17:42:06",
+    "head": "2f11c8288cd44c5f53702a57ce540aa408070ac9",
     "commits": [
         {
-            "hash": "57b77d922f6a2e26fe8f3097bde464944aad934b",
+            "hash": "2f11c8288cd44c5f53702a57ce540aa408070ac9",
+            "parents": [
+                "82dd12c693e42a5dc91df58944c0bddd97e5c1dc"
+            ],
+            "date": "2026-12-31T17:42:02+08:00",
+            "title": "更新版本号",
+            "body": "",
+            "lastEditTime": "2026/12/31 17:42:02"
+        },
+        {
+            "hash": "82dd12c693e42a5dc91df58944c0bddd97e5c1dc",
             "parents": [
                 "d58d11b5af92519fdcb84051e38e83a2e6a3dc54"
             ],
-            "date": "2026-12-31T16:27:32+08:00",
+            "date": "2026-12-31T16:27:42+08:00",
             "title": "欢杀关樾【兴门】补充",
             "body": "",
-            "lastEditTime": "2026/12/31 16:27:33"
+            "lastEditTime": "2026/12/31 16:27:39"
         },
         {
             "hash": "d58d11b5af92519fdcb84051e38e83a2e6a3dc54",
@@ -2004,17 +2014,6 @@
             "title": "chore: update extension metadata",
             "body": "",
             "lastEditTime": "2026/09/08 10:44:59"
-        },
-        {
-            "hash": "8c307131e858c3bd42d17d4a32cfffc03b02ba4e",
-            "parents": [
-                "67ca36380e54f3bd17f986ae7ff1f762b3368022",
-                "3f98d426c0621345b87bcc6b8d62dbad46e449ac"
-            ],
-            "date": "2026-09-08T10:44:45+08:00",
-            "title": "修复南华老仙技能结算",
-            "body": "按官方实现修复南华老仙技能结算",
-            "lastEditTime": "2026/09/08 10:43:39"
         }
     ]
 }
